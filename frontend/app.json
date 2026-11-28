@@ -37,7 +37,9 @@
         {
           "cameraPermission": "Allow Paytm to access your camera to scan UPI QR codes."
         }
-      ]
+      ],
+      "expo-audio",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

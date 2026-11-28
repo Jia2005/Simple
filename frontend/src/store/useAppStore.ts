@@ -91,7 +91,8 @@ interface AppState {
   setLanguage: (lang: AppLanguage) => void;
   setAppMode: (mode: AppMode) => void;
   toggleAppMode: () => void;
-  addAiMessage: (msg: Omit<AiChatMessage, 'id' | 'timestamp'>) => void;
+  addAiMessage: (msg: Omit<AiChatMessage, 'id' | 'timestamp'>) => string;
+  updateAiMessage: (id: string, patch: Partial<AiChatMessage>) => void;
   clearAiChat: () => void;
   addBeneficiary: (ben: Omit<Beneficiary, 'id' | 'addedOn'>) => void;
   updateBeneficiary: (id: string, patch: Partial<Omit<Beneficiary, 'id'>>) => void;
@@ -119,6 +120,14 @@ interface AppState {
   addRecentSearch: (query: string) => void;
   clearRecentSearches: () => void;
   addDemoTransaction: (txn: Omit<Transaction, 'id' | 'date' | 'time' | 'upiRef'>) => void;
+  recordLoanDisbursementTransaction: (params: {
+    amount: number;
+    lenderName: string;
+    bankName: string;
+    bankAccountMasked: string;
+    referenceId: string;
+    applicationId: string;
+  }) => void;
   executeDemoPayment: (params: ExecutePaymentParams) => ExecutePaymentResult;
   executeSelfTransfer: (params: SelfTransferParams) => ExecutePaymentResult;
   showToast: (message: string, variant?: ToastVariant, description?: string) => void;
@@ -151,14 +160,9 @@ export const useAppStore = create<AppState>()(
         {
           id: 'ai-welcome',
           role: 'assistant',
-          text: 'Hi Srushti! I’m your Paytm AI Assistant. Ask me about Personal Loans, Merchant Loans, Health/Life/Motor Insurance, Bank & UPI Transfers, Recharges, or Bills — and tap any action card to jump right into the flow.',
+          text: 'Hey! How can I assist you?',
           timestamp: 'Just now',
-          actions: [
-            { label: 'Apply for Personal Loan', route: '/loans/personal', subtitle: 'Up to ₹10L demo journey' },
-            { label: 'Merchant Business Loan', route: '/loans/merchant', subtitle: 'Daily QR repayment' },
-            { label: 'Compare Insurance', route: '/insurance', subtitle: 'Health, Term, Car & Bike' },
-            { label: 'Bank & UPI Transfers', route: '/payments/bank-transfer', subtitle: 'IMPS, UPI, Self & Beneficiaries' },
-          ],
+          actions: [],
         },
       ],
       beneficiaries: INITIAL_BENEFICIARIES,
@@ -186,13 +190,20 @@ export const useAppStore = create<AppState>()(
             hour12: true,
           })
           .toUpperCase();
+        const id = `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
         set((state) => ({
           aiMessages: [
             ...state.aiMessages,
-            { ...msg, id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, timestamp },
+            { ...msg, id, timestamp },
           ],
         }));
+        return id;
       },
+
+      updateAiMessage: (id, patch) =>
+        set((state) => ({
+          aiMessages: state.aiMessages.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+        })),
 
       clearAiChat: () =>
         set({
@@ -200,14 +211,9 @@ export const useAppStore = create<AppState>()(
             {
               id: `ai-reset-${Date.now()}`,
               role: 'assistant',
-              text: 'Chat cleared! How can I assist you with Loans, Insurance, Transfers, Recharges, or Bills today?',
+              text: 'Hey! How can I assist you?',
               timestamp: 'Just now',
-              actions: [
-                { label: 'Personal Loans', route: '/loans/personal' },
-                { label: 'Merchant Loans', route: '/loans/merchant' },
-                { label: 'Insurance Hub', route: '/insurance' },
-                { label: 'Bank Transfer', route: '/payments/bank-transfer' },
-              ],
+              actions: [],
             },
           ],
         }),
@@ -423,6 +429,35 @@ export const useAppStore = create<AppState>()(
           date: 'Today',
           time: time.toUpperCase(),
           upiRef: `${Math.floor(400000000000 + Math.random() * 99999999999)}`,
+        };
+        set((state) => ({
+          transactions: [newTxn, ...state.transactions],
+        }));
+      },
+
+      recordLoanDisbursementTransaction: (params) => {
+        const now = new Date();
+        const time = now
+          .toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+          })
+          .toUpperCase();
+        const newTxn: Transaction = {
+          id: `txn-${Date.now()}`,
+          title: 'Personal Loan Disbursement',
+          subtitle: `${params.lenderName} • Successful — Demo (${params.applicationId})`,
+          amount: params.amount,
+          type: 'credit',
+          status: 'completed',
+          category: 'loan',
+          date: 'Today',
+          time,
+          upiRef: params.referenceId,
+          bankName: `${params.bankName} ${params.bankAccountMasked}`,
+          avatarInitials: 'PL',
+          avatarColor: '#059669',
         };
         set((state) => ({
           transactions: [newTxn, ...state.transactions],

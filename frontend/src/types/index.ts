@@ -265,6 +265,7 @@ export type AiIntent =
   | 'welcome'
   | 'merchant_loan'
   | 'personal_loan'
+  | 'existing_loans'
   | 'health_insurance'
   | 'life_insurance'
   | 'motor_insurance'
@@ -281,6 +282,12 @@ export interface AiActionChip {
   subtitle?: string;
 }
 
+export interface AiUiComponent {
+  id: string;
+  type: string;
+  props: Record<string, any>;
+}
+
 export interface AiChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -288,4 +295,6 @@ export interface AiChatMessage {
   timestamp: string;
   actions?: AiActionChip[];
   intent?: AiIntent;
+  uiComponents?: AiUiComponent[];
+  applicationId?: string | null;
 }
