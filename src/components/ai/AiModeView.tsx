@@ -17,7 +17,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react-native';
-import { buildAiAssistantReply } from '@/data/financialJourneys';
+import { sendAiMessage } from '@/services/aiApi';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
@@ -55,19 +55,34 @@ export function AiModeView() {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 60);
 
-    setTimeout(() => {
-      const reply = buildAiAssistantReply(trimmed);
-      addAiMessage({
-        role: 'assistant',
-        text: reply.text,
-        actions: reply.actions,
-      });
-      setThinking(false);
-      haptics.selection();
-      setTimeout(() => {
-        scrollRef.current?.scrollToEnd({ animated: true });
-      }, 80);
-    }, 520);
+    void (async () => {
+      try {
+        const reply = await sendAiMessage(trimmed);
+        addAiMessage({
+          role: 'assistant',
+          text: reply.text,
+          actions: reply.actions.map((action) => ({
+            label: action.label,
+            route: action.route as import('expo-router').Href,
+            subtitle: action.subtitle ?? undefined,
+          })),
+        });
+        haptics.selection();
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : 'Could not reach the AI service.';
+        addAiMessage({
+          role: 'assistant',
+          text: `I couldn't connect to the backend. ${message} Please check that the FastAPI server is running and your API URL is correct.`,
+        });
+        showToast('AI service unavailable', 'error', message);
+      } finally {
+        setThinking(false);
+        setTimeout(() => {
+          scrollRef.current?.scrollToEnd({ animated: true });
+        }, 80);
+      }
+    })();
   };
 
   return (
