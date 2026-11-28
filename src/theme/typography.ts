@@ -1,0 +1,110 @@
+import { Platform, TextStyle } from 'react-native';
+import { colors } from './colors';
+
+const fontFamilyBase = Platform.select({
+  ios: 'System',
+  android: 'Roboto',
+  default: 'System',
+});
+
+export const typography: Record<string, TextStyle> = {
+  screenTitle: {
+    fontFamily: fontFamilyBase,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    color: colors.textPrimary,
+  },
+  sectionTitle: {
+    fontFamily: fontFamilyBase,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+    color: colors.textPrimary,
+  },
+  cardTitle: {
+    fontFamily: fontFamilyBase,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  body: {
+    fontFamily: fontFamilyBase,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '400',
+    color: colors.textPrimary,
+  },
+  bodyMedium: {
+    fontFamily: fontFamilyBase,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '500',
+    color: colors.textPrimary,
+  },
+  bodySemibold: {
+    fontFamily: fontFamilyBase,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  caption: {
+    fontFamily: fontFamilyBase,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+    color: colors.textSecondary,
+  },
+  metadata: {
+    fontFamily: fontFamilyBase,
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '500',
+    color: colors.textSecondary,
+  },
+  currencyLarge: {
+    fontFamily: fontFamilyBase,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+    fontVariant: ['tabular-nums'],
+    color: colors.deepBlue,
+  },
+  currencyMedium: {
+    fontFamily: fontFamilyBase,
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    fontVariant: ['tabular-nums'],
+    color: colors.textPrimary,
+  },
+  currencySmall: {
+    fontFamily: fontFamilyBase,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    color: colors.textPrimary,
+  },
+  button: {
+    fontFamily: fontFamilyBase,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '600',
+    letterSpacing: 0.1,
+  },
+  badge: {
+    fontFamily: fontFamilyBase,
+    fontSize: 10,
+    lineHeight: 13,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+};
