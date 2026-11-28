@@ -2,9 +2,9 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Bus, Hotel, Plane, TrainFront } from 'lucide-react-native';
+import { Bus, Plane } from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
-import { PaytmDuotoneIcon } from '@/components/common/PaytmDuotoneIcon';
+import { PaytmServiceTile, type PaytmIconName } from '@/components/common/PaytmIcon';
 import { radius, spacing, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
@@ -12,12 +12,12 @@ const TRAVEL_ITEMS: {
   id: string;
   label: string;
   route: Href;
-  Icon: typeof Plane;
+  icon: PaytmIconName;
 }[] = [
-  { id: 'flight', label: 'Flight', route: '/travel?mode=flights', Icon: Plane },
-  { id: 'bus', label: 'Bus', route: '/travel?mode=bus', Icon: Bus },
-  { id: 'train', label: 'Train', route: '/travel?mode=trains', Icon: TrainFront },
-  { id: 'hotels', label: 'Hotels', route: '/travel?mode=hotels', Icon: Hotel },
+  { id: 'flight', label: 'Flight', route: '/travel?mode=flights', icon: 'flight' },
+  { id: 'bus', label: 'Bus', route: '/travel?mode=bus', icon: 'bus' },
+  { id: 'train', label: 'Train', route: '/travel?mode=trains', icon: 'train' },
+  { id: 'hotels', label: 'Hotels', route: '/travel?mode=hotels', icon: 'hotel' },
 ];
 
 export function TravelBookingSection() {
@@ -32,9 +32,9 @@ export function TravelBookingSection() {
 
         <View style={styles.grid}>
           {TRAVEL_ITEMS.map((item) => (
-            <PaytmDuotoneIcon
+            <PaytmServiceTile
               key={item.id}
-              Icon={item.Icon}
+              icon={item.icon}
               label={item.label}
               onPress={() => router.push(item.route)}
             />

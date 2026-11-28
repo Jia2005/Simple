@@ -2,19 +2,9 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import {
-  ArrowRight,
-  BadgeIndianRupee,
-  Car,
-  CreditCard,
-  Lightbulb,
-  PhoneCall,
-  SatelliteDish,
-  Smartphone,
-  Wifi,
-} from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
-import { PaytmDuotoneIcon } from '@/components/common/PaytmDuotoneIcon';
+import { PaytmServiceTile, type PaytmIconName } from '@/components/common/PaytmIcon';
 import { spacing, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
@@ -22,17 +12,16 @@ const SHORTCUTS: {
   id: string;
   label: string;
   route: Href;
-  Icon: typeof Smartphone;
-  badgeText?: string;
+  icon: PaytmIconName;
 }[] = [
-  { id: 'mob', label: 'Mobile\nRecharge', route: '/recharge', Icon: Smartphone },
-  { id: 'ft', label: 'FASTag\nRecharge', route: '/recharge/fastag', Icon: Car, badgeText: 'FASTag' },
-  { id: 'el', label: 'Electricity\nBill', route: '/bills/electricity', Icon: Lightbulb },
-  { id: 'dth', label: 'DTH\nRecharge', route: '/recharge/dth', Icon: SatelliteDish },
-  { id: 'cc', label: 'Credit Card\nBill', route: '/bills/credit-card', Icon: CreditCard },
-  { id: 'postpaid', label: 'Mobile\nPostpaid', route: '/bills/mobile-postpaid', Icon: PhoneCall },
-  { id: 'emi', label: 'Loan EMI\nPayment', route: '/bills/loan-emi', Icon: BadgeIndianRupee },
-  { id: 'broad', label: 'Broadband\n& Bills', route: '/bills', Icon: Wifi },
+  { id: 'mob', label: 'Mobile\nRecharge', route: '/recharge', icon: 'mobile-recharge' },
+  { id: 'ft', label: 'FASTag\nRecharge', route: '/recharge/fastag', icon: 'fastag' },
+  { id: 'el', label: 'Electricity\nBill', route: '/bills/electricity', icon: 'electricity' },
+  { id: 'dth', label: 'DTH\nRecharge', route: '/recharge/dth', icon: 'dth' },
+  { id: 'cc', label: 'Credit Card\nBill', route: '/bills/credit-card', icon: 'credit-card' },
+  { id: 'postpaid', label: 'Mobile\nPostpaid', route: '/bills/mobile-postpaid', icon: 'mobile-postpaid' },
+  { id: 'emi', label: 'Loan EMI\nPayment', route: '/bills/loan-emi', icon: 'loan-emi' },
+  { id: 'broad', label: 'Broadband\n& Bills', route: '/bills', icon: 'broadband' },
 ];
 
 export function RechargeBillsSection() {
@@ -60,11 +49,10 @@ export function RechargeBillsSection() {
 
         <View style={styles.grid}>
           {SHORTCUTS.map((item) => (
-            <PaytmDuotoneIcon
+            <PaytmServiceTile
               key={item.id}
-              Icon={item.Icon}
+              icon={item.icon}
               label={item.label}
-              badgeText={item.badgeText}
               onPress={() => router.push(item.route)}
             />
           ))}

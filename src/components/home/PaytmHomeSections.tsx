@@ -12,30 +12,20 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 import {
-  BadgeIndianRupee,
   Bike,
   Briefcase,
-  CalendarClock,
-  Car,
-  Coins,
-  CreditCard,
   Gauge,
   Gift,
   HeartPulse,
-  LayoutGrid,
-  Megaphone,
   Shield,
   ShieldCheck,
   Smartphone,
-  Sparkles,
-  Tag,
-  TrendingUp,
   Users,
   Wallet,
   Zap,
 } from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
-import { PaytmDuotoneIcon } from '@/components/common/PaytmDuotoneIcon';
+import { PaytmServiceTile, type PaytmIconName } from '@/components/common/PaytmIcon';
 import { radius, spacing, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
@@ -223,11 +213,11 @@ export function CreditReferBento() {
 // 3. Grow Your Money Card (Screenshot 2)
 export function GrowMoneyCard() {
   const { colors } = useThemeColors();
-  const items: { id: string; label: string; route: Href; Icon: typeof Coins }[] = [
-    { id: 'gold', label: 'Save in Gold', route: '/gold', Icon: Coins },
-    { id: 'silver', label: 'Save Silver\nDaily', route: '/gold', Icon: Sparkles },
-    { id: 'mf', label: 'Mutual Fund', route: '/gold', Icon: TrendingUp },
-    { id: 'ipo', label: 'Apply\nfor IPOs', route: '/services', Icon: Megaphone },
+  const items: { id: string; label: string; route: Href; icon: PaytmIconName }[] = [
+    { id: 'gold', label: 'Save in Gold', route: '/gold', icon: 'gold' },
+    { id: 'silver', label: 'Save Silver\nDaily', route: '/gold', icon: 'silver' },
+    { id: 'mf', label: 'Mutual Fund', route: '/gold', icon: 'mutual-fund' },
+    { id: 'ipo', label: 'Apply\nfor IPOs', route: '/services', icon: 'ipo' },
   ];
 
   return (
@@ -238,9 +228,9 @@ export function GrowMoneyCard() {
         </Text>
         <View style={styles.grid4}>
           {items.map((item) => (
-            <PaytmDuotoneIcon
+            <PaytmServiceTile
               key={item.id}
-              Icon={item.Icon}
+              icon={item.icon}
               label={item.label}
               onPress={() => router.push(item.route)}
             />
@@ -254,11 +244,11 @@ export function GrowMoneyCard() {
 // 4. Loans & Insurance Card (Screenshot 2)
 export function LoansInsuranceCard() {
   const { colors } = useThemeColors();
-  const top4: { id: string; label: string; route: Href; Icon: typeof BadgeIndianRupee }[] = [
-    { id: 'loan', label: 'Loan', route: '/loans', Icon: BadgeIndianRupee },
-    { id: 'postpaid', label: 'Paytm\nPostpaid', route: '/postpaid', Icon: CalendarClock },
-    { id: 'cc', label: 'Get Credit\nCard', route: '/bills/credit-card', Icon: CreditCard },
-    { id: 'car', label: 'Car\nInsurance', route: '/insurance/motor?vehicle=car', Icon: Car },
+  const top4: { id: string; label: string; route: Href; icon: PaytmIconName }[] = [
+    { id: 'loan', label: 'Loan', route: '/loans', icon: 'loan' },
+    { id: 'postpaid', label: 'Paytm\nPostpaid', route: '/postpaid', icon: 'postpaid' },
+    { id: 'cc', label: 'Get Credit\nCard', route: '/bills/credit-card', icon: 'credit-card' },
+    { id: 'car', label: 'Car\nInsurance', route: '/insurance/motor?vehicle=car', icon: 'car-insurance' },
   ];
 
   return (
@@ -269,9 +259,9 @@ export function LoansInsuranceCard() {
         </Text>
         <View style={[styles.grid4, { marginBottom: spacing.lg }]}>
           {top4.map((item) => (
-            <PaytmDuotoneIcon
+            <PaytmServiceTile
               key={item.id}
-              Icon={item.Icon}
+              icon={item.icon}
               label={item.label}
               onPress={() => router.push(item.route)}
             />
@@ -481,11 +471,11 @@ export function FreeToolsCard() {
 // 6. Do More with Paytm + App Store 4% Off Pill (Screenshot 3)
 export function DoMoreCard() {
   const { colors } = useThemeColors();
-  const items: { id: string; label: string; route: Href; Icon: typeof Tag }[] = [
-    { id: 'deals', label: 'Claim\nDeals', route: '/(tabs)/offers', Icon: Tag },
-    { id: 'vouchers', label: 'Gift\nVouchers', route: '/(tabs)/offers', Icon: Gift },
-    { id: 'cb', label: 'Cashback\n& Offers', route: '/(tabs)/offers', Icon: Sparkles },
-    { id: 'all', label: 'See All\nServices', route: '/services', Icon: LayoutGrid },
+  const items: { id: string; label: string; route: Href; icon: PaytmIconName }[] = [
+    { id: 'deals', label: 'Claim\nDeals', route: '/(tabs)/offers', icon: 'deals' },
+    { id: 'vouchers', label: 'Gift\nVouchers', route: '/(tabs)/offers', icon: 'vouchers' },
+    { id: 'cb', label: 'Cashback\n& Offers', route: '/(tabs)/offers', icon: 'cashback' },
+    { id: 'all', label: 'See All\nServices', route: '/services', icon: 'all-services' },
   ];
 
   return (
@@ -496,9 +486,9 @@ export function DoMoreCard() {
         </Text>
         <View style={[styles.grid4, { marginBottom: spacing.md }]}>
           {items.map((item) => (
-            <PaytmDuotoneIcon
+            <PaytmServiceTile
               key={item.id}
-              Icon={item.Icon}
+              icon={item.icon}
               label={item.label}
               onPress={() => router.push(item.route)}
             />

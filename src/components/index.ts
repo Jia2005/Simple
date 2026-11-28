@@ -9,6 +9,7 @@ export { ConsentCheckbox } from './common/ConsentCheckbox';
 export { EmptyState } from './common/EmptyState';
 export { LoadingSkeleton, TransactionListSkeleton } from './common/LoadingSkeleton';
 export { PaytmDuotoneIcon } from './common/PaytmDuotoneIcon';
+export { PaytmServiceTile, PaytmVectorIcon } from './common/PaytmIcon';
 export { PaytmLogo } from './common/PaytmLogo';
 export { PrimaryButton } from './common/PrimaryButton';
 export { ScreenContainer } from './common/ScreenContainer';
