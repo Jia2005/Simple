@@ -6,22 +6,22 @@ export const colors = {
 
   // Surfaces & neutrals
   white: '#FFFFFF',
-  background: '#F5F7FA',
-  surfaceSubtle: '#F0F6FC',
-  surfaceTint: '#E8F7FD',
-  surfaceBlueLight: '#E0F4FD',
+  background: '#F6F7F9',
+  surfaceSubtle: '#F2F5F9',
+  surfaceTint: '#EBF5FF',
+  surfaceBlueLight: '#E0F2FE',
   surfaceNavyTint: '#EDF2FA',
 
   // Text
-  textPrimary: '#172B4D',
-  textSecondary: '#667085',
-  textMuted: '#98A2B3',
+  textPrimary: '#111827',
+  textSecondary: '#6B7280',
+  textMuted: '#9CA3AF',
   textOnPrimary: '#FFFFFF',
 
   // Borders & dividers
-  border: '#E8EDF3',
-  borderStrong: '#D0D7E2',
-  divider: '#EEF2F6',
+  border: '#EDF0F5',
+  borderStrong: '#D5DCE6',
+  divider: '#F0F2F6',
 
   // Semantic
   success: '#16A34A',

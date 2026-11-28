@@ -9,9 +9,21 @@ import {
   INITIAL_TRANSACTIONS,
   INITIAL_USER,
 } from '@/data/mockData';
+import {
+  INITIAL_ACTIVE_LOANS,
+  INITIAL_BENEFICIARIES,
+  INITIAL_INSURANCE_APPLICATIONS,
+  INITIAL_LOAN_APPLICATIONS,
+} from '@/data/financialJourneys';
 import type {
+  ActiveLoan,
+  AiChatMessage,
+  AppMode,
   BankAccount,
+  Beneficiary,
   ConfirmationDialogConfig,
+  InsuranceApplication,
+  LoanApplication,
   NotificationItem,
   OfferItem,
   RewardItem,
@@ -62,12 +74,30 @@ interface AppState {
   notificationsEnabled: boolean;
   darkModeEnabled: boolean;
   hapticsEnabled: boolean;
+  appMode: AppMode;
+  aiMessages: AiChatMessage[];
+  beneficiaries: Beneficiary[];
+  loanApplications: LoanApplication[];
+  activeLoans: ActiveLoan[];
+  insuranceApplications: InsuranceApplication[];
 
   // Ephemeral UI state (not persisted)
   toast: ToastState | null;
   dialog: ConfirmationDialogConfig | null;
 
   // Actions
+  setAppMode: (mode: AppMode) => void;
+  toggleAppMode: () => void;
+  addAiMessage: (msg: Omit<AiChatMessage, 'id' | 'timestamp'>) => void;
+  clearAiChat: () => void;
+  addBeneficiary: (ben: Omit<Beneficiary, 'id' | 'addedOn'>) => void;
+  updateBeneficiary: (id: string, patch: Partial<Omit<Beneficiary, 'id'>>) => void;
+  deleteBeneficiary: (id: string) => void;
+  submitLoanApplication: (app: Omit<LoanApplication, 'id' | 'submittedDate'>) => LoanApplication;
+  recordLoanRepayment: (loanId: string, amount: number, isForeclosure?: boolean) => void;
+  submitInsuranceApplication: (
+    app: Omit<InsuranceApplication, 'id' | 'submittedDate'>
+  ) => InsuranceApplication;
   updateUserProfile: (patch: Partial<Pick<UserProfile, 'name' | 'email' | 'upiId'>>) => void;
   toggleBalanceVisibility: () => void;
   toggleUpiLite: () => void;
@@ -112,8 +142,175 @@ export const useAppStore = create<AppState>()(
       notificationsEnabled: true,
       darkModeEnabled: false,
       hapticsEnabled: true,
+      appMode: 'classic',
+      aiMessages: [
+        {
+          id: 'ai-welcome',
+          role: 'assistant',
+          text: 'Hi Srushti! I’m your Paytm AI Assistant. Ask me about Personal Loans, Merchant Loans, Health/Life/Motor Insurance, Bank & UPI Transfers, Recharges, or Bills — and tap any action card to jump right into the flow.',
+          timestamp: 'Just now',
+          actions: [
+            { label: 'Apply for Personal Loan', route: '/loans/personal', subtitle: 'Up to ₹10L demo journey' },
+            { label: 'Merchant Business Loan', route: '/loans/merchant', subtitle: 'Daily QR repayment' },
+            { label: 'Compare Insurance', route: '/insurance', subtitle: 'Health, Term, Car & Bike' },
+            { label: 'Bank & UPI Transfers', route: '/payments/bank-transfer', subtitle: 'IMPS, UPI, Self & Beneficiaries' },
+          ],
+        },
+      ],
+      beneficiaries: INITIAL_BENEFICIARIES,
+      loanApplications: INITIAL_LOAN_APPLICATIONS,
+      activeLoans: INITIAL_ACTIVE_LOANS,
+      insuranceApplications: INITIAL_INSURANCE_APPLICATIONS,
       toast: null,
       dialog: null,
+
+      setAppMode: (mode) => set({ appMode: mode }),
+
+      toggleAppMode: () =>
+        set((state) => ({
+          appMode: state.appMode === 'classic' ? 'ai' : 'classic',
+        })),
+
+      addAiMessage: (msg) => {
+        const now = new Date();
+        const timestamp = now
+          .toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+          })
+          .toUpperCase();
+        set((state) => ({
+          aiMessages: [
+            ...state.aiMessages,
+            { ...msg, id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, timestamp },
+          ],
+        }));
+      },
+
+      clearAiChat: () =>
+        set({
+          aiMessages: [
+            {
+              id: `ai-reset-${Date.now()}`,
+              role: 'assistant',
+              text: 'Chat cleared! How can I assist you with Loans, Insurance, Transfers, Recharges, or Bills today?',
+              timestamp: 'Just now',
+              actions: [
+                { label: 'Personal Loans', route: '/loans/personal' },
+                { label: 'Merchant Loans', route: '/loans/merchant' },
+                { label: 'Insurance Hub', route: '/insurance' },
+                { label: 'Bank Transfer', route: '/payments/bank-transfer' },
+              ],
+            },
+          ],
+        }),
+
+      addBeneficiary: (ben) =>
+        set((state) => ({
+          beneficiaries: [
+            {
+              ...ben,
+              id: `ben-${Date.now()}`,
+              addedOn: 'Today',
+            },
+            ...state.beneficiaries,
+          ],
+        })),
+
+      updateBeneficiary: (id, patch) =>
+        set((state) => ({
+          beneficiaries: state.beneficiaries.map((b) =>
+            b.id === id ? { ...b, ...patch } : b
+          ),
+        })),
+
+      deleteBeneficiary: (id) =>
+        set((state) => ({
+          beneficiaries: state.beneficiaries.filter((b) => b.id !== id),
+        })),
+
+      submitLoanApplication: (app) => {
+        const prefix = app.type === 'merchant' ? 'PTM-ML' : 'PTM-PL';
+        const created: LoanApplication = {
+          ...app,
+          id: `${prefix}-${Math.floor(100000 + Math.random() * 899999)}`,
+          submittedDate: 'Today',
+        };
+        set((state) => ({
+          loanApplications: [created, ...state.loanApplications],
+        }));
+        return created;
+      },
+
+      recordLoanRepayment: (loanId, amount, isForeclosure = false) => {
+        const state = get();
+        const loan = state.activeLoans.find((l) => l.id === loanId);
+        if (!loan) return;
+        const primaryBank = state.banks.find((b) => b.isPrimary) ?? state.banks[0];
+        const now = new Date();
+        const time = now
+          .toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+          })
+          .toUpperCase();
+
+        const txn: Transaction = {
+          id: `txn-${Date.now()}`,
+          title: `${loan.lenderName} ${isForeclosure ? 'Foreclosure' : 'EMI'}`,
+          subtitle: `Loan A/c ${loan.loanAccountNo}`,
+          amount,
+          type: 'debit',
+          status: 'completed',
+          category: 'loan',
+          date: 'Today',
+          time,
+          upiRef: `PTM${Math.floor(400000000000 + Math.random() * 99999999999)}`,
+          bankName: `${primaryBank.bankName} ${primaryBank.maskedNumber}`,
+          avatarInitials: 'LN',
+          avatarColor: '#002970',
+        };
+
+        set((current) => ({
+          transactions: [txn, ...current.transactions],
+          banks: current.banks.map((b) =>
+            b.id === primaryBank.id
+              ? { ...b, balance: Math.max(0, Number((b.balance - amount).toFixed(2))) }
+              : b
+          ),
+          activeLoans: current.activeLoans.map((l) =>
+            l.id === loanId
+              ? {
+                  ...l,
+                  outstandingAmount: Math.max(0, l.outstandingAmount - amount),
+                  repayments: [
+                    {
+                      id: `rep-${Date.now()}`,
+                      date: 'Today',
+                      amount,
+                      status: 'Paid',
+                    },
+                    ...l.repayments,
+                  ],
+                }
+              : l
+          ),
+        }));
+      },
+
+      submitInsuranceApplication: (app) => {
+        const created: InsuranceApplication = {
+          ...app,
+          id: `PTM-INS-${Math.floor(100000 + Math.random() * 899999)}`,
+          submittedDate: 'Today',
+        };
+        set((state) => ({
+          insuranceApplications: [created, ...state.insuranceApplications],
+        }));
+        return created;
+      },
 
       updateUserProfile: (patch) =>
         set((state) => ({
@@ -366,7 +563,7 @@ export const useAppStore = create<AppState>()(
       closeDialog: () => set({ dialog: null }),
     }),
     {
-      name: 'paytm-clone-storage-v3',
+      name: 'paytm-clone-storage-v5',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         user: state.user,
@@ -384,6 +581,12 @@ export const useAppStore = create<AppState>()(
         notificationsEnabled: state.notificationsEnabled,
         darkModeEnabled: state.darkModeEnabled,
         hapticsEnabled: state.hapticsEnabled,
+        appMode: state.appMode,
+        aiMessages: state.aiMessages,
+        beneficiaries: state.beneficiaries,
+        loanApplications: state.loanApplications,
+        activeLoans: state.activeLoans,
+        insuranceApplications: state.insuranceApplications,
       }),
     }
   )

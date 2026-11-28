@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -6,25 +6,29 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   ArrowLeftRight,
   AtSign,
+  CheckCircle2,
   Landmark,
   Smartphone,
+  Users,
 } from 'lucide-react-native';
 import {
   ActionButton,
   AppHeader,
   BankAccountPicker,
   Card,
+  MockUpiPinModal,
   PaymentConfirmSheet,
   PaymentProcessingOverlay,
   PrimaryButton,
   ScreenContainer,
+  SecondaryButton,
   SectionHeader,
 } from '@/components';
 import { useAppStore } from '@/store/useAppStore';
@@ -72,6 +76,12 @@ const IFSC_BANK_PREFIX: Record<string, string> = {
 };
 
 export default function BankTransferHubScreen() {
+  const params = useLocalSearchParams<{
+    benName?: string;
+    benAcc?: string;
+    benIfsc?: string;
+    benBank?: string;
+  }>();
   const banks = useAppStore((s) => s.banks);
   const executeDemoPayment = useAppStore((s) => s.executeDemoPayment);
   const executeSelfTransfer = useAppStore((s) => s.executeSelfTransfer);
@@ -86,9 +96,11 @@ export default function BankTransferHubScreen() {
   );
   const [selfAmount, setSelfAmount] = useState('');
   const [upiIdInput, setUpiIdInput] = useState('');
+  const [upiVerifiedName, setUpiVerifiedName] = useState<string | null>(null);
   const [upiAmount, setUpiAmount] = useState('');
 
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [pendingPayload, setPendingPayload] = useState<{
@@ -111,14 +123,24 @@ export default function BankTransferHubScreen() {
   } = useForm<BankTransferForm>({
     resolver: zodResolver(bankTransferSchema),
     defaultValues: {
-      holderName: '',
-      accountNumber: '',
-      confirmAccountNumber: '',
-      ifsc: '',
-      bankName: '',
+      holderName: params.benName ?? '',
+      accountNumber: params.benAcc ?? '',
+      confirmAccountNumber: params.benAcc ?? '',
+      ifsc: params.benIfsc ?? '',
+      bankName: params.benBank ?? '',
       amount: '',
     },
   });
+
+  useEffect(() => {
+    if (params.benName) setValue('holderName', params.benName);
+    if (params.benAcc) {
+      setValue('accountNumber', params.benAcc);
+      setValue('confirmAccountNumber', params.benAcc);
+    }
+    if (params.benIfsc) setValue('ifsc', params.benIfsc);
+    if (params.benBank) setValue('bankName', params.benBank);
+  }, [params.benName, params.benAcc, params.benIfsc, params.benBank, setValue]);
 
   const onBankFormSubmit = (data: BankTransferForm) => {
     const maskedAcc = `•••• ${data.accountNumber.slice(-4)}`;
@@ -178,6 +200,12 @@ export default function BankTransferHubScreen() {
   const handleConfirmTransfer = () => {
     if (!pendingPayload) return;
     setConfirmOpen(false);
+    setPinOpen(true);
+  };
+
+  const handlePinVerified = () => {
+    if (!pendingPayload) return;
+    setPinOpen(false);
     setProcessing(true);
 
     setTimeout(() => {
@@ -291,6 +319,11 @@ export default function BankTransferHubScreen() {
             label="Mobile No."
             icon={<Smartphone size={14} color={colors.deepBlue} />}
             onPress={() => router.push('/payments/contacts')}
+          />
+          <ActionButton
+            label="Beneficiaries"
+            icon={<Users size={14} color={colors.deepBlue} />}
+            onPress={() => router.push('/payments/beneficiaries')}
           />
         </ScrollView>
 
@@ -518,12 +551,41 @@ export default function BankTransferHubScreen() {
               <Text style={styles.label}>Recipient UPI ID</Text>
               <TextInput
                 value={upiIdInput}
-                onChangeText={setUpiIdInput}
+                onChangeText={(t) => {
+                  setUpiIdInput(t);
+                  setUpiVerifiedName(null);
+                }}
                 placeholder="e.g. ananyanair@okhdfcbank"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 style={styles.input}
               />
+              <SecondaryButton
+                label={upiVerifiedName ? `✓ Verified: ${upiVerifiedName}` : 'Verify UPI ID (Demo)'}
+                size="sm"
+                onPress={() => {
+                  const trimmed = upiIdInput.trim();
+                  if (!/^[\w.-]+@[\w.-]+$/.test(trimmed)) {
+                    showToast('Enter a valid UPI ID first', 'error');
+                    return;
+                  }
+                  const friendly = trimmed
+                    .split('@')[0]
+                    .replace(/[._-]/g, ' ')
+                    .replace(/\b\w/g, (c) => c.toUpperCase());
+                  setUpiVerifiedName(friendly);
+                  showToast('UPI ID Verified (Demo)', 'success', friendly);
+                }}
+                style={{ marginTop: 8 }}
+              />
+              {upiVerifiedName && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 }}>
+                  <CheckCircle2 size={14} color={colors.success} />
+                  <Text style={[typography.metadata, { color: colors.success, fontWeight: '700' }]}>
+                    Verified Account Holder: {upiVerifiedName}
+                  </Text>
+                </View>
+              )}
             </View>
             <View style={styles.field}>
               <Text style={styles.label}>Amount (INR)</Text>
@@ -565,6 +627,15 @@ export default function BankTransferHubScreen() {
           onConfirm={handleConfirmTransfer}
         />
       )}
+
+      <MockUpiPinModal
+        visible={pinOpen}
+        onClose={() => setPinOpen(false)}
+        onVerified={handlePinVerified}
+        amount={pendingPayload?.amount ?? 0}
+        recipientName={pendingPayload?.recipientName ?? ''}
+        bankLabel={`${sourceBank.bankName} ${sourceBank.maskedNumber}`}
+      />
 
       <PaymentProcessingOverlay
         visible={processing}

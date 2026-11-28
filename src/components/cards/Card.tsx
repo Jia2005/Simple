@@ -43,7 +43,7 @@ export function Card({
           }
         : {
             backgroundColor: colors.white,
-            borderWidth: 1,
+            borderWidth: 0.5,
             borderColor: colors.border,
             ...shadows.card,
           };
@@ -74,7 +74,7 @@ export function Card({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.lg,
+    borderRadius: 20,
     overflow: 'hidden',
   },
   padNone: {

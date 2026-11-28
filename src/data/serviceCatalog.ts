@@ -200,7 +200,7 @@ export function generateSimulatedBill(
     .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   const variance = (hash % 9) * 115;
   return {
-    customerName: 'Aarav Sharma',
+    customerName: 'Srushti Kadam',
     billNumber: `BBPS${String(100000 + (hash * 73) % 899999)}`,
     billingPeriod: '01 Nov 2026 – 30 Nov 2026',
     dueDate: '08 Dec 2026',

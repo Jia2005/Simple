@@ -15,7 +15,9 @@ const CATEGORY_LABELS: Record<Transaction['category'], string> = {
   gold: 'Gold',
   travel: 'Travel',
   cashback: 'Cashback',
-  bank: 'Bank',
+  bank: 'Bank Transfer',
+  loan: 'Loan',
+  insurance: 'Insurance',
 };
 
 interface TransactionRowProps {

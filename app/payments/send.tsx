@@ -12,6 +12,7 @@ import {
   Avatar,
   BankAccountPicker,
   Card,
+  MockUpiPinModal,
   NumericKeypad,
   PaymentConfirmSheet,
   PaymentProcessingOverlay,
@@ -49,6 +50,7 @@ export default function SendMoneyScreen() {
   const [selectedBankId, setSelectedBankId] = useState(primaryBank.id);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [processing, setProcessing] = useState(false);
 
@@ -74,6 +76,11 @@ export default function SendMoneyScreen() {
 
   const handleConfirm = () => {
     setConfirmOpen(false);
+    setPinOpen(true);
+  };
+
+  const handlePinVerified = () => {
+    setPinOpen(false);
     setProcessing(true);
 
     setTimeout(() => {
@@ -213,6 +220,15 @@ export default function SendMoneyScreen() {
         simulateFailure={simulateFailure}
         onToggleSimulateFailure={setSimulateFailure}
         onConfirm={handleConfirm}
+      />
+
+      <MockUpiPinModal
+        visible={pinOpen}
+        onClose={() => setPinOpen(false)}
+        onVerified={handlePinVerified}
+        amount={amountNum || 0}
+        recipientName={recipientName}
+        bankLabel={`${selectedBank.bankName} ${selectedBank.maskedNumber}`}
       />
 
       <PaymentProcessingOverlay

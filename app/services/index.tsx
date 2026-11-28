@@ -60,13 +60,14 @@ const SERVICE_DIRECTORY: DirectoryCategory[] = [
   {
     id: 'financial',
     title: 'Financial Services',
-    subtitle: 'Gold, Loans, Cards & Wealth',
+    subtitle: 'Loans, Gold, Cards & Insurance',
     items: [
-      { id: 'f-gold', label: 'Paytm\nGold', icon: 'Coins', route: '/gold', tintBg: colors.amberTint, iconColor: colors.amber },
-      { id: 'f-loans', label: 'Personal\nLoans', icon: 'BadgeIndianRupee', route: '/postpaid', tintBg: colors.surfaceNavyTint, iconColor: colors.deepBlue },
-      { id: 'f-cards', label: 'Credit\nCards', icon: 'CreditCard', route: '/bills/credit-card', tintBg: colors.surfaceTint, iconColor: colors.primary },
+      { id: 'f-loans', label: 'Personal\nLoans', icon: 'BadgeIndianRupee', route: '/loans/personal', tintBg: colors.surfaceNavyTint, iconColor: colors.deepBlue },
+      { id: 'f-mloans', label: 'Merchant\nLoans', icon: 'Briefcase', route: '/loans/merchant', tintBg: colors.surfaceTint, iconColor: colors.primary },
+      { id: 'f-myloans', label: 'My Loans\nHub', icon: 'TrendingUp', route: '/loans/my-loans', tintBg: colors.indigoTint, iconColor: colors.indigo },
       { id: 'f-ins', label: 'Insurance', icon: 'ShieldCheck', route: '/insurance', tintBg: colors.emeraldTint, iconColor: colors.emerald },
-      { id: 'f-money', label: 'Paytm\nMoney', icon: 'TrendingUp', route: '/gold', tintBg: colors.indigoTint, iconColor: colors.indigo },
+      { id: 'f-gold', label: 'Paytm\nGold', icon: 'Coins', route: '/gold', tintBg: colors.amberTint, iconColor: colors.amber },
+      { id: 'f-cards', label: 'Credit\nCards', icon: 'CreditCard', route: '/bills/credit-card', tintBg: colors.surfaceTint, iconColor: colors.primary },
     ],
   },
   {

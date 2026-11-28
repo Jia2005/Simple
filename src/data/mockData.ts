@@ -11,11 +11,11 @@ import type {
 } from '@/types';
 
 export const INITIAL_USER: UserProfile = {
-  name: 'Aarav Sharma',
+  name: 'Srushti Kadam',
   phone: '+91 98204 56129',
-  email: 'aarav.sharma@paytm.demo',
+  email: 'srushti.kadam@paytm.demo',
   upiId: '9820456129@ptyes',
-  paytmHandle: 'aaravsharma@paytm',
+  paytmHandle: 'srushtikadam@paytm',
   kycVerified: true,
   upiLiteBalance: 1450,
   cashbackPoints: 2840,

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Tabs } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,7 +10,7 @@ import Animated, {
 import {
   Gift,
   Home,
-  ScanLine,
+  QrCode,
   Search,
   User,
   type LucideIcon,
@@ -49,10 +50,10 @@ function AnimatedTabItem({
   const { colors } = useThemeColors();
   const config = TAB_CONFIG[routeName] ?? { label: routeName, icon: Home };
   const Icon = config.icon;
-  const scale = useSharedValue(isFocused ? 1.08 : 1);
+  const scale = useSharedValue(isFocused ? 1.06 : 1);
 
   useEffect(() => {
-    scale.value = withSpring(isFocused ? 1.08 : 1, {
+    scale.value = withSpring(isFocused ? 1.06 : 1, {
       damping: 16,
       stiffness: 220,
     });
@@ -74,24 +75,17 @@ function AnimatedTabItem({
       accessibilityState={{ selected: isFocused }}
       accessibilityLabel={config.label}
     >
-      <View
-        style={[
-          styles.activePill,
-          isFocused && { backgroundColor: colors.surfaceTint },
-        ]}
-      >
-        <Animated.View style={iconAnimatedStyle}>
-          <Icon
-            size={iconSizes.md}
-            strokeWidth={isFocused ? 2.3 : 1.8}
-            color={isFocused ? colors.deepBlue : colors.textSecondary}
-          />
-        </Animated.View>
-      </View>
+      <Animated.View style={iconAnimatedStyle}>
+        <Icon
+          size={iconSizes.sm + 2}
+          strokeWidth={isFocused ? 2.3 : 1.8}
+          color={isFocused ? '#0B4696' : colors.textSecondary}
+        />
+      </Animated.View>
       <Text
         style={[
           styles.tabLabel,
-          { color: isFocused ? colors.deepBlue : colors.textSecondary },
+          { color: isFocused ? '#0B4696' : colors.textSecondary },
           isFocused && styles.tabLabelActive,
         ]}
         numberOfLines={1}
@@ -159,24 +153,29 @@ export function BottomNavigation({
       <View style={styles.barRow}>
         {leftRoutes.map((route, idx) => renderTab(route, idx))}
 
-        {/* Paytm signature center Scan & Pay button */}
-        <View style={styles.scanSlot}>
-          <Pressable
-            onPress={() => {
-              haptics.medium();
-              router.push('/payments/scan');
-            }}
-            style={({ pressed }) => [
-              styles.scanButton,
-              pressed && styles.scanPressed,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Scan and Pay"
+        {/* Official Paytm-style Floating Royal-Blue Scan QR Pill */}
+        <Pressable
+          onPress={() => {
+            haptics.medium();
+            router.push('/payments/scan');
+          }}
+          style={({ pressed }) => [
+            styles.scanPillWrap,
+            pressed && styles.scanPressed,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel="Scan QR"
+        >
+          <LinearGradient
+            colors={['#1274DB', '#073882']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={styles.scanPill}
           >
-            <ScanLine size={22} strokeWidth={2.2} color="#FFFFFF" />
-          </Pressable>
-          <Text style={[styles.scanLabel, { color: colors.deepBlue }]}>Scan QR</Text>
-        </View>
+            <QrCode size={18} strokeWidth={2.2} color="#FFFFFF" />
+            <Text style={styles.scanPillText}>Scan QR</Text>
+          </LinearGradient>
+        </Pressable>
 
         {rightRoutes.map((route, idx) => renderTab(route, idx + 2))}
       </View>
@@ -189,64 +188,53 @@ const styles = StyleSheet.create({
     backgroundColor: staticColors.white,
     borderTopWidth: 1,
     borderTopColor: staticColors.border,
-    paddingTop: spacing.xs + 2,
+    paddingTop: spacing.xs + 4,
     paddingHorizontal: spacing.sm,
     ...shadows.nav,
   },
   barRow: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-around',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 2,
+    paddingVertical: 4,
     gap: 3,
   },
-  activePill: {
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    backgroundColor: 'transparent',
-  },
-  activePillVisible: {
-    backgroundColor: staticColors.surfaceTint,
-  },
   tabLabel: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '500',
-    color: staticColors.textSecondary,
   },
   tabLabelActive: {
     fontWeight: '700',
-    color: staticColors.deepBlue,
   },
-  scanSlot: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -22,
-    paddingHorizontal: spacing.sm,
-    gap: 3,
-  },
-  scanButton: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: staticColors.deepBlue,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: staticColors.primary,
+  scanPillWrap: {
+    marginTop: -24,
+    marginHorizontal: spacing.xs,
+    borderRadius: radius.full,
     ...shadows.elevated,
   },
-  scanPressed: {
-    transform: [{ scale: 0.94 }],
+  scanPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    paddingHorizontal: 18,
+    height: 44,
+    borderRadius: radius.full,
+    borderWidth: 1.5,
+    borderColor: '#3B9EFF',
   },
-  scanLabel: {
-    fontSize: 10.5,
-    fontWeight: '700',
-    color: staticColors.deepBlue,
+  scanPillText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.2,
+  },
+  scanPressed: {
+    transform: [{ scale: 0.95 }],
   },
 });

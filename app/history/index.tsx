@@ -32,15 +32,15 @@ import { haptics } from '@/utils/haptics';
 
 type DirectionFilter = 'all' | 'credit' | 'debit';
 type DateFilter = 'all' | 'today' | 'yesterday' | 'earlier';
+type StatusFilter = 'all' | 'completed' | 'pending' | 'failed';
 type CategoryFilter =
   | 'all'
-  | 'transfer'
+  | 'bank'
+  | 'upi'
+  | 'loan'
+  | 'insurance'
   | 'recharge'
-  | 'bills'
-  | 'shopping'
-  | 'travel'
-  | 'food'
-  | 'other';
+  | 'bills';
 
 const DATE_FILTERS: { id: DateFilter; label: string }[] = [
   { id: 'all', label: 'All Dates' },
@@ -49,29 +49,31 @@ const DATE_FILTERS: { id: DateFilter; label: string }[] = [
   { id: 'earlier', label: 'Earlier' },
 ];
 
+const STATUS_FILTERS: { id: StatusFilter; label: string }[] = [
+  { id: 'all', label: 'Any Status' },
+  { id: 'completed', label: 'Completed' },
+  { id: 'pending', label: 'Pending' },
+  { id: 'failed', label: 'Failed' },
+];
+
 const CATEGORY_FILTERS: { id: CategoryFilter; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'transfer', label: 'Money Transfer' },
+  { id: 'bank', label: 'Bank Transfer' },
+  { id: 'upi', label: 'UPI' },
+  { id: 'loan', label: 'Loan' },
+  { id: 'insurance', label: 'Insurance' },
   { id: 'recharge', label: 'Recharge' },
-  { id: 'bills', label: 'Bills' },
-  { id: 'shopping', label: 'Shopping' },
-  { id: 'travel', label: 'Travel' },
-  { id: 'food', label: 'Food' },
-  { id: 'other', label: 'Other' },
+  { id: 'bills', label: 'Bill Payments' },
 ];
 
 function matchesCategory(txn: Transaction, cat: CategoryFilter): boolean {
   if (cat === 'all') return true;
-  if (cat === 'transfer') return txn.category === 'upi' || txn.category === 'bank';
+  if (cat === 'bank') return txn.category === 'bank';
+  if (cat === 'upi') return txn.category === 'upi' || txn.category === 'merchant';
+  if (cat === 'loan') return txn.category === 'loan';
+  if (cat === 'insurance') return txn.category === 'insurance';
   if (cat === 'recharge') return txn.category === 'recharge';
-  if (cat === 'bills') return txn.category === 'bills';
-  if (cat === 'travel') return txn.category === 'travel';
-  if (cat === 'food') {
-    const t = `${txn.title} ${txn.subtitle}`.toLowerCase();
-    return t.includes('swiggy') || t.includes('coffee') || t.includes('zomato') || t.includes('cafe');
-  }
-  if (cat === 'shopping') return txn.category === 'merchant';
-  return txn.category === 'gold' || txn.category === 'cashback';
+  return txn.category === 'bills';
 }
 
 export default function BalanceAndHistoryScreen() {
@@ -85,6 +87,7 @@ export default function BalanceAndHistoryScreen() {
 
   const [direction, setDirection] = useState<DirectionFilter>('all');
   const [dateFilter, setDateFilter] = useState<DateFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [showHidden, setShowHidden] = useState(false);
   const [query, setQuery] = useState('');
@@ -99,6 +102,7 @@ export default function BalanceAndHistoryScreen() {
     return transactions.filter((t) => {
       if (!showHidden && hiddenIds.includes(t.id)) return false;
       if (direction !== 'all' && t.type !== direction) return false;
+      if (statusFilter !== 'all' && t.status !== statusFilter) return false;
       if (dateFilter === 'today' && t.date !== 'Today') return false;
       if (dateFilter === 'yesterday' && t.date !== 'Yesterday') return false;
       if (dateFilter === 'earlier' && (t.date === 'Today' || t.date === 'Yesterday')) {
@@ -113,7 +117,7 @@ export default function BalanceAndHistoryScreen() {
         t.upiRef.toLowerCase().includes(q)
       );
     });
-  }, [transactions, hiddenIds, showHidden, direction, dateFilter, category, query]);
+  }, [transactions, hiddenIds, showHidden, direction, statusFilter, dateFilter, category, query]);
 
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF">
@@ -265,6 +269,15 @@ export default function BalanceAndHistoryScreen() {
               icon={<Tag size={12} color={category === cf.id ? '#FFFFFF' : colors.primary} />}
               active={category === cf.id}
               onPress={() => setCategory(cf.id)}
+            />
+          ))}
+          {STATUS_FILTERS.map((sf) => (
+            <ActionButton
+              key={sf.id}
+              label={sf.label}
+              icon={<Filter size={12} color={statusFilter === sf.id ? '#FFFFFF' : colors.textSecondary} />}
+              active={statusFilter === sf.id}
+              onPress={() => setStatusFilter(sf.id)}
             />
           ))}
         </ScrollView>

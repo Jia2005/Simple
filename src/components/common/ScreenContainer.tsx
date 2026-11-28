@@ -28,7 +28,10 @@ export function ScreenContainer({
 }: ScreenContainerProps) {
   const { colors, isDark } = useThemeColors();
   const resolvedBg =
-    backgroundColor && backgroundColor !== '#FFFFFF' && backgroundColor !== '#F5F7FA'
+    backgroundColor &&
+    backgroundColor !== '#FFFFFF' &&
+    backgroundColor !== '#F5F7FA' &&
+    backgroundColor !== '#F6F7F9'
       ? backgroundColor
       : backgroundColor === '#FFFFFF'
         ? colors.white

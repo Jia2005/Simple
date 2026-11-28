@@ -1,81 +1,72 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import { ChevronRight, ShieldCheck, Ticket } from 'lucide-react-native';
+import { router, type Href } from 'expo-router';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import {
+  ArrowRight,
+  Car,
+  Lightbulb,
+  SatelliteDish,
+  Smartphone,
+} from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
-import { SectionHeader } from '@/components/common/SectionHeader';
-import { ServiceIcon } from '@/components/common/ServiceIcon';
-import { RECHARGE_BILL_SERVICES } from '@/constants/services';
-import { colors, radius, spacing, typography } from '@/theme';
+import { PaytmDuotoneIcon } from '@/components/common/PaytmDuotoneIcon';
+import { spacing, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
+const SHORTCUTS: {
+  id: string;
+  label: string;
+  route: Href;
+  Icon: typeof Smartphone;
+  badgeText?: string;
+}[] = [
+  { id: 'mob', label: 'Mobile\nRecharge', route: '/recharge', Icon: Smartphone },
+  { id: 'ft', label: 'FASTag\nRecharge', route: '/recharge/fastag', Icon: Car, badgeText: 'FASTag' },
+  { id: 'el', label: 'Electricity\nBill', route: '/bills/electricity', Icon: Lightbulb },
+  { id: 'dth', label: 'DTH\nRecharge', route: '/recharge/dth', Icon: SatelliteDish },
+];
+
 export function RechargeBillsSection() {
-  const primaryGrid = RECHARGE_BILL_SERVICES.slice(0, 8);
+  const { colors } = useThemeColors();
 
   return (
-    <Card padding="md" style={styles.card}>
-      <SectionHeader
-        title="Recharge & Bills"
-        subtitle="Instant BBPS payments • Zero hidden charges"
-        actionLabel="View All"
-        onActionPress={() => {
-          haptics.light();
-          router.push('/services');
-        }}
-      />
-
-      <View style={styles.grid}>
-        {primaryGrid.map((service) => (
-          <ServiceIcon
-            key={service.id}
-            icon={service.icon}
-            label={service.label}
-            tintBg={service.tintBg}
-            iconColor={service.iconColor}
-            badge={service.badge}
-            onPress={() => router.push(service.route)}
-          />
-        ))}
-      </View>
-
-      <View style={styles.moreRow}>
-        <Pressable
-          onPress={() => {
-            haptics.light();
-            router.push('/insurance');
-          }}
-          style={({ pressed }) => [styles.morePill, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Insurance"
-        >
-          <View style={[styles.miniIcon, { backgroundColor: colors.emeraldTint }]}>
-            <ShieldCheck size={15} color={colors.emerald} />
-          </View>
-          <Text style={styles.moreLabel} numberOfLines={1}>
-            Insurance
+    <Animated.View entering={FadeInDown.duration(380).delay(90)}>
+      <Card padding="lg" style={styles.card}>
+        <View style={styles.headerRow}>
+          <Text style={[styles.heading, { color: colors.textPrimary }]}>
+            Recharge & Bills
           </Text>
-          <ChevronRight size={14} color={colors.textMuted} />
-        </Pressable>
+          <Pressable
+            onPress={() => {
+              haptics.light();
+              router.push('/services');
+            }}
+            style={({ pressed }) => [styles.viewAllBtn, pressed && styles.pressed]}
+            accessibilityRole="button"
+          >
+            <Text style={styles.viewAllText}>View All</Text>
+            <ArrowRight size={15} strokeWidth={2.2} color="#1565C0" />
+          </Pressable>
+        </View>
 
-        <Pressable
-          onPress={() => {
-            haptics.light();
-            router.push('/travel?mode=metro');
-          }}
-          style={({ pressed }) => [styles.morePill, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Metro Recharge"
-        >
-          <View style={[styles.miniIcon, { backgroundColor: colors.purpleTint }]}>
-            <Ticket size={15} color={colors.purple} />
-          </View>
-          <Text style={styles.moreLabel} numberOfLines={1}>
-            Metro Recharge
-          </Text>
-          <ChevronRight size={14} color={colors.textMuted} />
-        </Pressable>
-      </View>
-    </Card>
+        <View style={styles.grid}>
+          {SHORTCUTS.map((item) => (
+            <PaytmDuotoneIcon
+              key={item.id}
+              Icon={item.Icon}
+              label={item.label}
+              badgeText={item.badgeText}
+              onPress={() => router.push(item.route)}
+            />
+          ))}
+        </View>
+
+        <View style={styles.indicatorTrack}>
+          <View style={styles.indicatorActive} />
+        </View>
+      </Card>
+    </Animated.View>
   );
 }
 
@@ -83,43 +74,46 @@ const styles = StyleSheet.create({
   card: {
     marginBottom: spacing.md,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.lg,
+  },
+  heading: {
+    fontSize: 18,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  viewAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  viewAllText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#1565C0',
+  },
   grid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: spacing.md,
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
-  moreRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
+  indicatorTrack: {
+    alignSelf: 'center',
+    width: 34,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#E5E7EB',
+    marginTop: spacing.lg,
+    overflow: 'hidden',
   },
-  morePill: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.background,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  miniIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  moreLabel: {
-    flex: 1,
-    ...typography.caption,
-    fontWeight: '600',
-    color: colors.textPrimary,
+  indicatorActive: {
+    width: 16,
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: '#6B7280',
   },
   pressed: {
     opacity: 0.72,
