@@ -1,10 +1,12 @@
 import type {
   ActiveLoan,
   AiActionChip,
+  AiIntent,
   Beneficiary,
   InsuranceApplication,
   LoanApplication,
 } from '@/types';
+import { translate, type AppLanguage } from '@/i18n';
 
 // ---------- EMI & Repayment Math ----------
 
@@ -418,136 +420,302 @@ export const INITIAL_BENEFICIARIES: Beneficiary[] = [
 
 // ---------- AI Mode Assistant Logic ----------
 
-export function buildAiAssistantReply(prompt: string): {
+export function detectAiIntent(prompt: string): AiIntent {
+  const q = prompt.toLowerCase();
+
+  if (
+    q.includes('merchant') ||
+    q.includes('business loan') ||
+    q.includes('working capital') ||
+    q.includes('shop') ||
+    q.includes('व्यापार') ||
+    q.includes('बिजनेस') ||
+    q.includes('व्यवसाय') ||
+    q.includes('मर्चेंट') ||
+    q.includes('दुकान')
+  ) {
+    return 'merchant_loan';
+  }
+
+  if (
+    q.includes('personal loan') ||
+    q.includes('loan') ||
+    q.includes('emi') ||
+    q.includes('credit') ||
+    q.includes('पर्सनल लोन') ||
+    q.includes('लोन') ||
+    q.includes('वैयक्तिक कर्ज') ||
+    q.includes('कर्ज')
+  ) {
+    return 'personal_loan';
+  }
+
+  if (
+    q.includes('health insurance') ||
+    q.includes('medical') ||
+    q.includes('hospital') ||
+    q.includes('हेल्थ') ||
+    q.includes('स्वास्थ्य') ||
+    q.includes('आरोग्य')
+  ) {
+    return 'health_insurance';
+  }
+
+  if (
+    q.includes('life') ||
+    q.includes('term insurance') ||
+    q.includes('term plan') ||
+    q.includes('जीवन') ||
+    q.includes('टर्म')
+  ) {
+    return 'life_insurance';
+  }
+
+  if (
+    q.includes('car') ||
+    q.includes('bike') ||
+    q.includes('motor') ||
+    q.includes('vehicle') ||
+    q.includes('insurance') ||
+    q.includes('कार') ||
+    q.includes('बाइक') ||
+    q.includes('गाड़ी') ||
+    q.includes('गाडी') ||
+    q.includes('इंश्योरेंस') ||
+    q.includes('बीमा') ||
+    q.includes('विमा')
+  ) {
+    return 'motor_insurance';
+  }
+
+  if (q.includes('beneficiar') || q.includes('saved account') || q.includes('लाभार्थी')) {
+    return 'beneficiaries';
+  }
+
+  if (
+    q.includes('transfer') ||
+    q.includes('bank') ||
+    q.includes('upi') ||
+    q.includes('send') ||
+    q.includes('pay') ||
+    q.includes('scan') ||
+    q.includes('पैसे') ||
+    q.includes('ट्रांसफर') ||
+    q.includes('ट्रान्सफर') ||
+    q.includes('बैंक') ||
+    q.includes('बँक') ||
+    q.includes('भेज') ||
+    q.includes('पाठव')
+  ) {
+    return 'transfer';
+  }
+
+  if (
+    q.includes('recharge') ||
+    q.includes('mobile') ||
+    q.includes('fastag') ||
+    q.includes('dth') ||
+    q.includes('रिचार्ज') ||
+    q.includes('मोबाइल') ||
+    q.includes('मोबाईल')
+  ) {
+    return 'recharge';
+  }
+
+  if (
+    q.includes('bill') ||
+    q.includes('electricity') ||
+    q.includes('credit card') ||
+    q.includes('gas') ||
+    q.includes('water') ||
+    q.includes('बिजली') ||
+    q.includes('वीज') ||
+    q.includes('बिल') ||
+    q.includes('गैस') ||
+    q.includes('गॅस')
+  ) {
+    return 'bills';
+  }
+
+  if (
+    q.includes('history') ||
+    q.includes('balance') ||
+    q.includes('transaction') ||
+    q.includes('statement') ||
+    q.includes('बैलेंस') ||
+    q.includes('बॅलन्स') ||
+    q.includes('इतिहास') ||
+    q.includes('लेन-देन') ||
+    q.includes('व्यवहार')
+  ) {
+    return 'history';
+  }
+
+  if (
+    q.includes('help') ||
+    q.includes('support') ||
+    q.includes('dispute') ||
+    q.includes('issue') ||
+    q.includes('मदद') ||
+    q.includes('मदत') ||
+    q.includes('सहायता')
+  ) {
+    return 'help';
+  }
+
+  return 'welcome';
+}
+
+export function getLocalizedAiReply(
+  intent: AiIntent,
+  language: AppLanguage = 'en'
+): {
+  intent: AiIntent;
   text: string;
   actions: AiActionChip[];
 } {
-  const q = prompt.toLowerCase();
+  const t = (key: string) => translate(language, key);
 
-  if (q.includes('merchant') || q.includes('business loan') || q.includes('working capital') || q.includes('shop')) {
-    return {
-      text: 'I can help you explore Paytm Merchant / Business Loans designed for QR merchants and small businesses. You can calculate daily repayments, verify your mock business profile, and compare lender offers.',
-      actions: [
-        { label: 'Apply for Business Loan', route: '/loans/merchant', subtitle: 'Full 11-step merchant flow' },
-        { label: 'Calculate Repayment', route: '/loans/merchant?step=1', subtitle: 'Daily & monthly EMI estimator' },
-        { label: 'Track Loan Status', route: '/loans/status', subtitle: 'View application timeline' },
-      ],
-    };
+  switch (intent) {
+    case 'merchant_loan':
+      return {
+        intent,
+        text: t('ai.replyMerchantLoan'),
+        actions: [
+          { label: t('ai.actionApplyBusinessLoan'), route: '/loans/merchant', subtitle: t('loans.merchantFlowSub') },
+          { label: t('ai.actionCalcRepayment'), route: '/loans/merchant?step=1', subtitle: t('loans.dailyRepayment') },
+          { label: t('ai.actionTrackStatus'), route: '/loans/status', subtitle: t('loans.applicationStatus') },
+        ],
+      };
+
+    case 'personal_loan':
+      return {
+        intent,
+        text: t('ai.replyPersonalLoan'),
+        actions: [
+          { label: t('ai.actionApplyPersonalLoan'), route: '/loans/personal', subtitle: t('loans.upTo10Lakh') },
+          { label: t('ai.actionCalcEmi'), route: '/loans/personal?step=1', subtitle: t('loans.loanCalculator') },
+          { label: t('ai.actionMyLoans'), route: '/loans/my-loans', subtitle: t('loans.activeLoans') },
+        ],
+      };
+
+    case 'health_insurance':
+      return {
+        intent,
+        text: t('ai.replyHealthInsurance'),
+        actions: [
+          { label: t('ai.actionCompareHealth'), route: '/insurance/health', subtitle: t('insurance.healthInsurance') },
+          { label: t('ai.actionExploreInsurance'), route: '/insurance', subtitle: t('insurance.insuranceHub') },
+        ],
+      };
+
+    case 'life_insurance':
+      return {
+        intent,
+        text: t('ai.replyLifeInsurance'),
+        actions: [
+          { label: t('ai.actionCalcTerm'), route: '/insurance/life', subtitle: t('insurance.lifeInsurance') },
+          { label: t('ai.actionExploreInsurance'), route: '/insurance', subtitle: t('insurance.insuranceHub') },
+        ],
+      };
+
+    case 'motor_insurance':
+      return {
+        intent,
+        text: t('ai.replyMotorInsurance'),
+        actions: [
+          { label: t('ai.actionMotorInsurance'), route: '/insurance/motor', subtitle: t('insurance.motorInsurance') },
+          { label: t('insurance.healthInsurance'), route: '/insurance/health', subtitle: t('insurance.cashlessHospitals') },
+          { label: t('insurance.lifeInsurance'), route: '/insurance/life', subtitle: t('insurance.termLifeSub') },
+        ],
+      };
+
+    case 'beneficiaries':
+      return {
+        intent,
+        text: t('ai.replyBeneficiaries'),
+        actions: [
+          { label: t('ai.actionManageBeneficiaries'), route: '/payments/beneficiaries', subtitle: t('transfer.savedBeneficiaries') },
+          { label: t('nav.bankTransfer'), route: '/payments/bank-transfer', subtitle: t('transfer.bankTransferSub') },
+        ],
+      };
+
+    case 'transfer':
+      return {
+        intent,
+        text: t('ai.replyTransfer'),
+        actions: [
+          { label: t('nav.bankTransfer'), route: '/payments/bank-transfer', subtitle: t('transfer.bankTransferSub') },
+          { label: t('transfer.toMobile'), route: '/payments/contacts', subtitle: t('transfer.payAnyoneSub') },
+          { label: t('nav.scanQr'), route: '/payments/scan', subtitle: t('transfer.scanQrSub') },
+        ],
+      };
+
+    case 'recharge':
+      return {
+        intent,
+        text: t('ai.replyRecharge'),
+        actions: [
+          { label: t('home.mobileRecharge').replace('\n', ' '), route: '/recharge', subtitle: t('nav.recharge') },
+          { label: t('home.fastagRecharge').replace('\n', ' '), route: '/recharge/fastag', subtitle: 'FASTag' },
+          { label: t('home.dthRecharge').replace('\n', ' '), route: '/recharge/dth', subtitle: 'DTH' },
+        ],
+      };
+
+    case 'bills':
+      return {
+        intent,
+        text: t('ai.replyBills'),
+        actions: [
+          { label: t('home.electricityBill').replace('\n', ' '), route: '/bills/electricity', subtitle: t('nav.bills') },
+          { label: t('home.creditCardBill').replace('\n', ' '), route: '/bills/credit-card', subtitle: t('nav.bills') },
+          { label: t('nav.bills'), route: '/bills', subtitle: t('home.broadbandBills').replace('\n', ' ') },
+        ],
+      };
+
+    case 'history':
+      return {
+        intent,
+        text: t('ai.replyHistory'),
+        actions: [
+          { label: t('history.title'), route: '/history', subtitle: t('history.passbookSub') },
+          { label: t('profile.manageBankAccounts'), route: '/bank', subtitle: 'HDFC, ICICI, SBI, Axis' },
+        ],
+      };
+
+    case 'help':
+      return {
+        intent,
+        text: t('ai.replyHelp'),
+        actions: [
+          { label: t('nav.transactions'), route: '/history', subtitle: t('history.passbookSub') },
+          { label: t('loans.myLoans'), route: '/loans/my-loans', subtitle: t('loans.trackApplication') },
+          { label: t('profile.faqs'), route: '/(tabs)/profile', subtitle: t('profile.helpSupport') },
+        ],
+      };
+
+    default:
+      return {
+        intent: 'welcome',
+        text: t('ai.welcomeMessage'),
+        actions: [
+          { label: t('ai.actionPersonalMerchantLoans'), route: '/loans', subtitle: t('loans.loanCalculator') },
+          { label: t('ai.actionExploreInsurance'), route: '/insurance', subtitle: t('insurance.insuranceHub') },
+          { label: t('ai.actionBankUpiTransfers'), route: '/payments/bank-transfer', subtitle: t('transfer.bankTransferSub') },
+          { label: t('home.rechargeAndBills'), route: '/services', subtitle: t('home.seeAllServices').replace('\n', ' ') },
+        ],
+      };
   }
+}
 
-  if (q.includes('personal loan') || q.includes('loan') || q.includes('emi') || q.includes('credit')) {
-    return {
-      text: 'Sure! Let’s explore your Personal Loan options. You can estimate monthly EMIs, run a simulated eligibility check (with zero CIBIL impact), and compare mock offers from RBI-registered partner lenders.',
-      actions: [
-        { label: 'Apply for Personal Loan', route: '/loans/personal', subtitle: 'Up to ₹10 Lakh demo journey' },
-        { label: 'Calculate EMI', route: '/loans/personal?step=1', subtitle: 'Interactive loan calculator' },
-        { label: 'My Loans Dashboard', route: '/loans/my-loans', subtitle: 'Active loans & EMIs' },
-      ],
-    };
-  }
-
-  if (q.includes('health insurance') || q.includes('medical') || q.includes('hospital')) {
-    return {
-      text: 'Let’s find the right Health Insurance plan for you or your family. Compare mock policies from Care Health, HDFC ERGO, and Niva Bupa with room rent limits, waiting periods, and add-ons.',
-      actions: [
-        { label: 'Compare Health Plans', route: '/insurance/health', subtitle: 'Individual & Family Floater' },
-        { label: 'Explore All Insurance', route: '/insurance', subtitle: 'Health, Term, Car & Bike' },
-      ],
-    };
-  }
-
-  if (q.includes('life') || q.includes('term insurance') || q.includes('term plan')) {
-    return {
-      text: 'Term Life Insurance helps protect your family’s financial future. Use the built-in premium calculator to estimate cover up to ₹2 Crore and compare mock quotes from HDFC Life, Axis Max Life, and ICICI Pru.',
-      actions: [
-        { label: 'Calculate Term Premium', route: '/insurance/life', subtitle: 'Full Term Insurance journey' },
-        { label: 'Insurance Hub', route: '/insurance', subtitle: 'All insurance categories' },
-      ],
-    };
-  }
-
-  if (q.includes('car') || q.includes('bike') || q.includes('motor') || q.includes('vehicle') || q.includes('insurance')) {
-    return {
-      text: 'You can compare Health, Term Life, Car, and Bike Insurance right inside Paytm Insurance. Choose a category below to start a guided quote & proposal flow.',
-      actions: [
-        { label: 'Car & Bike Insurance', route: '/insurance/motor', subtitle: 'Comprehensive, OD & Third-Party' },
-        { label: 'Health Insurance', route: '/insurance/health', subtitle: 'Cashless hospital cover' },
-        { label: 'Term Life Insurance', route: '/insurance/life', subtitle: 'High cover, low premium' },
-      ],
-    };
-  }
-
-  if (q.includes('beneficiar') || q.includes('saved account')) {
-    return {
-      text: 'You can view, add, edit, or delete your saved mock beneficiaries and start an instant bank transfer in one tap.',
-      actions: [
-        { label: 'Manage Beneficiaries', route: '/payments/beneficiaries', subtitle: 'Add, edit or pay saved accounts' },
-        { label: 'Bank Transfer Hub', route: '/payments/bank-transfer', subtitle: 'IMPS, UPI ID & Self Transfer' },
-      ],
-    };
-  }
-
-  if (q.includes('transfer') || q.includes('bank') || q.includes('upi') || q.includes('send') || q.includes('pay') || q.includes('scan')) {
-    return {
-      text: 'Ready to send money? Choose how you would like to transfer — Bank Account (with IFSC lookup & verification), UPI ID, Mobile Number, Self Transfer, or Scan QR.',
-      actions: [
-        { label: 'Bank Transfer', route: '/payments/bank-transfer', subtitle: 'Account, IFSC, Self & Beneficiaries' },
-        { label: 'Transfer to Mobile', route: '/payments/contacts', subtitle: 'Pay any contact or phone' },
-        { label: 'Scan & Pay QR', route: '/payments/scan', subtitle: 'Camera or Demo QR scan' },
-      ],
-    };
-  }
-
-  if (q.includes('recharge') || q.includes('mobile') || q.includes('fastag') || q.includes('dth')) {
-    return {
-      text: 'You can recharge Prepaid Mobile, FASTag, or DTH in seconds with zero convenience fee.',
-      actions: [
-        { label: 'Mobile Recharge', route: '/recharge', subtitle: 'Auto-detect operator & plans' },
-        { label: 'FASTag Recharge', route: '/recharge/fastag', subtitle: 'Instant toll top-up' },
-        { label: 'DTH Recharge', route: '/recharge/dth', subtitle: 'Tata Play, Airtel & more' },
-      ],
-    };
-  }
-
-  if (q.includes('bill') || q.includes('electricity') || q.includes('credit card') || q.includes('gas') || q.includes('water')) {
-    return {
-      text: 'Pay your monthly utility bills via Bharat BillPay (BBPS) with instant simulated bill fetching.',
-      actions: [
-        { label: 'Electricity Bill', route: '/bills/electricity', subtitle: 'Fetch & pay state board bills' },
-        { label: 'Credit Card Bill', route: '/bills/credit-card', subtitle: 'Full, minimum or custom due' },
-        { label: 'All Bills', route: '/bills', subtitle: 'Gas, Water, Broadband & Landline' },
-      ],
-    };
-  }
-
-  if (q.includes('history') || q.includes('balance') || q.includes('transaction') || q.includes('statement')) {
-    return {
-      text: 'View your mock total balance, linked bank accounts, and filterable transaction history across UPI, Bank Transfers, Loans, Insurance, Recharges, and Bills.',
-      actions: [
-        { label: 'Balance & History', route: '/history', subtitle: 'Passbook & mock balances' },
-        { label: 'Manage Banks', route: '/bank', subtitle: 'HDFC, ICICI, SBI & Axis' },
-      ],
-    };
-  }
-
-  if (q.includes('help') || q.includes('support') || q.includes('dispute') || q.includes('issue')) {
-    return {
-      text: 'I’m here to help! For any demo transaction, loan application, or account setting, jump straight to the relevant screen below.',
-      actions: [
-        { label: 'Transaction History', route: '/history', subtitle: 'Inspect receipts & raise help' },
-        { label: 'My Loans & Support', route: '/loans/my-loans', subtitle: 'Track EMIs & applications' },
-        { label: 'Profile & FAQs', route: '/(tabs)/profile', subtitle: '24x7 Demo Support & FAQs' },
-      ],
-    };
-  }
-
-  return {
-    text: 'Welcome to Paytm AI Assistant! Ask me anything like "I want a personal loan", "I need a merchant loan", "Compare health insurance", "Transfer money to a bank account", or "Pay electricity bill" — or tap a quick journey below.',
-    actions: [
-      { label: 'Personal & Merchant Loans', route: '/loans', subtitle: 'EMI calculator & mock offers' },
-      { label: 'Insurance Hub', route: '/insurance', subtitle: 'Health, Term, Car & Bike' },
-      { label: 'Bank & UPI Transfers', route: '/payments/bank-transfer', subtitle: 'IMPS, UPI, Self & Beneficiaries' },
-      { label: 'Recharges & Bills', route: '/services', subtitle: 'All Paytm services' },
-    ],
-  };
+export function buildAiAssistantReply(
+  prompt: string,
+  language: AppLanguage = 'en'
+): {
+  intent: AiIntent;
+  text: string;
+  actions: AiActionChip[];
+} {
+  const intent = detectAiIntent(prompt);
+  return getLocalizedAiReply(intent, language);
 }

@@ -5,29 +5,31 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Bus, Plane } from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
 import { PaytmServiceTile, type PaytmIconName } from '@/components/common/PaytmIcon';
+import { useTranslation } from '@/hooks/useTranslation';
 import { radius, spacing, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
 const TRAVEL_ITEMS: {
   id: string;
-  label: string;
+  labelKey: string;
   route: Href;
   icon: PaytmIconName;
 }[] = [
-  { id: 'flight', label: 'Flight', route: '/travel?mode=flights', icon: 'flight' },
-  { id: 'bus', label: 'Bus', route: '/travel?mode=bus', icon: 'bus' },
-  { id: 'train', label: 'Train', route: '/travel?mode=trains', icon: 'train' },
-  { id: 'hotels', label: 'Hotels', route: '/travel?mode=hotels', icon: 'hotel' },
+  { id: 'flight', labelKey: 'home.flight', route: '/travel?mode=flights', icon: 'flight' },
+  { id: 'bus', labelKey: 'home.bus', route: '/travel?mode=bus', icon: 'bus' },
+  { id: 'train', labelKey: 'home.train', route: '/travel?mode=trains', icon: 'train' },
+  { id: 'hotels', labelKey: 'home.hotels', route: '/travel?mode=hotels', icon: 'hotel' },
 ];
 
 export function TravelBookingSection() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
 
   return (
     <Animated.View entering={FadeInDown.duration(380).delay(160)}>
       <Card padding="lg" style={styles.card}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          Travel & Tickets
+          {t('home.travelTickets')}
         </Text>
 
         <View style={styles.grid}>
@@ -35,7 +37,7 @@ export function TravelBookingSection() {
             <PaytmServiceTile
               key={item.id}
               icon={item.icon}
-              label={item.label}
+              label={t(item.labelKey)}
               onPress={() => router.push(item.route)}
             />
           ))}
@@ -58,7 +60,7 @@ export function TravelBookingSection() {
               style={[styles.dealText, { color: colors.textPrimary }]}
               numberOfLines={1}
             >
-              ₹1200 OFF* on Flights
+              {t('home.flightsOff')}
             </Text>
           </Pressable>
 
@@ -78,7 +80,7 @@ export function TravelBookingSection() {
               style={[styles.dealText, { color: colors.textPrimary }]}
               numberOfLines={1}
             >
-              15% OFF* on Bus
+              {t('home.busOff')}
             </Text>
           </Pressable>
         </View>

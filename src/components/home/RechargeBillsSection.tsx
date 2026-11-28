@@ -5,34 +5,36 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { ArrowRight } from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
 import { PaytmServiceTile, type PaytmIconName } from '@/components/common/PaytmIcon';
+import { useTranslation } from '@/hooks/useTranslation';
 import { spacing, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
 const SHORTCUTS: {
   id: string;
-  label: string;
+  labelKey: string;
   route: Href;
   icon: PaytmIconName;
 }[] = [
-  { id: 'mob', label: 'Mobile\nRecharge', route: '/recharge', icon: 'mobile-recharge' },
-  { id: 'ft', label: 'FASTag\nRecharge', route: '/recharge/fastag', icon: 'fastag' },
-  { id: 'el', label: 'Electricity\nBill', route: '/bills/electricity', icon: 'electricity' },
-  { id: 'dth', label: 'DTH\nRecharge', route: '/recharge/dth', icon: 'dth' },
-  { id: 'cc', label: 'Credit Card\nBill', route: '/bills/credit-card', icon: 'credit-card' },
-  { id: 'postpaid', label: 'Mobile\nPostpaid', route: '/bills/mobile-postpaid', icon: 'mobile-postpaid' },
-  { id: 'emi', label: 'Loan EMI\nPayment', route: '/bills/loan-emi', icon: 'loan-emi' },
-  { id: 'broad', label: 'Broadband\n& Bills', route: '/bills', icon: 'broadband' },
+  { id: 'mob', labelKey: 'home.mobileRecharge', route: '/recharge', icon: 'mobile-recharge' },
+  { id: 'ft', labelKey: 'home.fastagRecharge', route: '/recharge/fastag', icon: 'fastag' },
+  { id: 'el', labelKey: 'home.electricityBill', route: '/bills/electricity', icon: 'electricity' },
+  { id: 'dth', labelKey: 'home.dthRecharge', route: '/recharge/dth', icon: 'dth' },
+  { id: 'cc', labelKey: 'home.creditCardBill', route: '/bills/credit-card', icon: 'credit-card' },
+  { id: 'postpaid', labelKey: 'home.mobilePostpaid', route: '/bills/mobile-postpaid', icon: 'mobile-postpaid' },
+  { id: 'emi', labelKey: 'home.loanEmiPayment', route: '/bills/loan-emi', icon: 'loan-emi' },
+  { id: 'broad', labelKey: 'home.broadbandBills', route: '/bills', icon: 'broadband' },
 ];
 
 export function RechargeBillsSection() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
 
   return (
     <Animated.View entering={FadeInDown.duration(380).delay(90)}>
       <Card padding="lg" style={styles.card}>
         <View style={styles.headerRow}>
           <Text style={[styles.heading, { color: colors.textPrimary }]}>
-            Recharge & Bills
+            {t('home.rechargeAndBills')}
           </Text>
           <Pressable
             onPress={() => {
@@ -42,7 +44,7 @@ export function RechargeBillsSection() {
             style={({ pressed }) => [styles.viewAllBtn, pressed && styles.pressed]}
             accessibilityRole="button"
           >
-            <Text style={styles.viewAllText}>View All</Text>
+            <Text style={styles.viewAllText}>{t('common.viewAll')}</Text>
             <ArrowRight size={15} strokeWidth={2.2} color="#1565C0" />
           </Pressable>
         </View>
@@ -52,7 +54,7 @@ export function RechargeBillsSection() {
             <PaytmServiceTile
               key={item.id}
               icon={item.icon}
-              label={item.label}
+              label={t(item.labelKey)}
               onPress={() => router.push(item.route)}
             />
           ))}

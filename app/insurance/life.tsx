@@ -15,25 +15,27 @@ import {
   StepProgressBar,
 } from '@/components';
 import { LIFE_INSURANCE_PLANS, type LifePlan } from '@/data/financialJourneys';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import type { InsuranceApplication } from '@/types';
 import { formatINR } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
 
-const STEPS = [
-  'Term Life Overview',
-  'Personal & Lifestyle',
-  'Coverage & Tenure Calculator',
-  'Compare Term Plans',
-  'Nominee & Proposal',
-  'Mock Medical Requirements',
-  'Review & Payment',
-  'Application Confirmation',
+const STEP_KEYS = [
+  'insurance.lifeInsurance',
+  'loans.personalDetails',
+  'insurance.coverage',
+  'insurance.comparePlans',
+  'insurance.nomineeDetails',
+  'insurance.medicalCheck',
+  'insurance.payment',
+  'insurance.policyConfirmed',
 ];
 
 export default function LifeInsuranceScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const user = useAppStore((s) => s.user);
   const banks = useAppStore((s) => s.banks);
   const executeDemoPayment = useAppStore((s) => s.executeDemoPayment);
@@ -105,14 +107,14 @@ export default function LifeInsuranceScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF" keyboardAvoiding>
       <AppHeader
-        title="Life & Term Insurance"
-        subtitle="Pure Protection Calculator (Demo)"
+        title={t('insurance.lifeInsurance')}
+        subtitle={t('common.demoJourney')}
         showBack
         onBackPress={goBack}
       />
 
       {step > 1 && (
-        <StepProgressBar currentStep={step} totalSteps={8} stepTitle={STEPS[step - 1]} />
+        <StepProgressBar currentStep={step} totalSteps={8} stepTitle={t(STEP_KEYS[step - 1])} />
       )}
 
       <ScrollView
@@ -125,24 +127,24 @@ export default function LifeInsuranceScreen() {
             <View style={styles.badgeRow}>
               <Shield size={15} color={colors.indigo} />
               <Text style={[styles.badgeText, { color: colors.indigo }]}>
-                TERM LIFE INSURANCE • DEMO
+                {t('insurance.lifeInsurance')}
               </Text>
             </View>
             <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>
-              ₹1 Crore Term Life Cover from ₹840/month
+              {t('insurance.lifeHeroTitle')}
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary }]}>
-              Compare mock quotes from HDFC Life, Axis Max Life & ICICI Prudential with 99%+ claim settlement ratios.
+              {t('insurance.termLifeSub')}
             </Text>
-            <PrimaryButton label="Calculate Coverage & Premium" onPress={() => setStep(2)} />
+            <PrimaryButton label={t('ai.actionCalcTerm')} onPress={() => setStep(2)} />
           </Card>
         )}
 
         {step === 2 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Personal & Lifestyle Details" subtitle="Used for simulated premium calculation" />
-            <Field label="Full Name" value={name} onChangeText={setName} />
-            <Field label="Date of Birth" value={dob} onChangeText={setDob} />
+            <SectionHeader title={t('loans.personalDetails')} />
+            <Field label={t('loans.fullName')} value={name} onChangeText={setName} />
+            <Field label={t('loans.dob')} value={dob} onChangeText={setDob} />
             <View style={styles.chipRow}>
               {(['Male', 'Female'] as const).map((g) => (
                 <ActionButton
@@ -154,23 +156,22 @@ export default function LifeInsuranceScreen() {
                 />
               ))}
             </View>
-            <Field label="Annual Income (₹)" value={annualIncome} onChangeText={setAnnualIncome} keyboardType="numeric" />
-            <Field label="Occupation" value={occupation} onChangeText={setOccupation} />
+            <Field label={t('loans.annualTurnover')} value={annualIncome} onChangeText={setAnnualIncome} keyboardType="numeric" />
+            <Field label={t('loans.employmentType')} value={occupation} onChangeText={setOccupation} />
             <ConsentCheckbox
               checked={smoker}
               onToggle={() => setSmoker((v) => !v)}
-              label="Tobacco / Smoking Habit"
-              description="Toggle to see simulated smoker vs non-smoker premium"
+              label={t('insurance.tobaccoUsage')}
             />
-            <PrimaryButton label="Calculate Coverage" onPress={() => setStep(3)} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(3)} />
           </Card>
         )}
 
         {step === 3 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Coverage Amount & Policy Tenure" subtitle="Dynamic demo premium calculator" />
+            <SectionHeader title={t('insurance.coverage')} />
             <AmountSliderControl
-              label="Life Cover (Sum Assured)"
+              label={t('insurance.sumInsured')}
               value={coverCr}
               min={5000000}
               max={20000000}
@@ -178,7 +179,7 @@ export default function LifeInsuranceScreen() {
               presets={[5000000, 10000000, 15000000, 20000000]}
               onChange={setCoverCr}
             />
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Policy Tenure (Years)</Text>
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('loans.tenure')}</Text>
             <View style={styles.chipRow}>
               {[20, 25, 30, 35, 40].map((yr) => (
                 <ActionButton
@@ -192,20 +193,20 @@ export default function LifeInsuranceScreen() {
             </View>
             <View style={[styles.summaryBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
               <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                Estimated Demo Premium ({smoker ? 'Smoker' : 'Non-Smoker'})
+                {t('insurance.premium')}
               </Text>
               <Text style={[typography.currencyMedium, { color: colors.deepBlue }]}>
-                {formatINR(monthlyPremium)} / month ({formatINR(monthlyPremium * 12)}/yr)
+                {formatINR(monthlyPremium)} / {t('loans.moShort')} ({formatINR(monthlyPremium * 12)}/yr)
               </Text>
             </View>
-            <PrimaryButton label="Compare Term Plans" onPress={() => setStep(4)} />
+            <PrimaryButton label={t('insurance.comparePlans')} onPress={() => setStep(4)} />
           </Card>
         )}
 
         {step === 4 && (
           <View style={styles.card}>
             <SectionHeader
-              title={`Term Plans (${(coverCr / 10000000).toFixed(1)} Cr • ${tenureYears} Yrs)`}
+              title={`${t('insurance.comparePlans')} (${(coverCr / 10000000).toFixed(1)} Cr)`}
             />
             {LIFE_INSURANCE_PLANS.map((plan) => {
               const monthly = Math.round(
@@ -232,7 +233,7 @@ export default function LifeInsuranceScreen() {
                     </Text>
                   ))}
                   <PrimaryButton
-                    label="Select Plan"
+                    label={t('insurance.selectPlan')}
                     size="sm"
                     onPress={() => {
                       setSelectedPlan(plan);
@@ -247,11 +248,11 @@ export default function LifeInsuranceScreen() {
 
         {step === 5 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Nominee & Proposal Details" />
-            <Field label="Proposer Name" value={name} onChangeText={setName} />
-            <Field label="Nominee Full Name" value={nomineeName} onChangeText={setNomineeName} />
-            <Field label="Nominee Relationship" value={nomineeRelation} onChangeText={setNomineeRelation} />
-            <PrimaryButton label="Continue to Medical Check Info" onPress={() => setStep(6)} />
+            <SectionHeader title={t('insurance.nomineeDetails')} />
+            <Field label={t('loans.fullName')} value={name} onChangeText={setName} />
+            <Field label={t('insurance.nomineeDetails')} value={nomineeName} onChangeText={setNomineeName} />
+            <Field label={t('insurance.nomineeRelation')} value={nomineeRelation} onChangeText={setNomineeRelation} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(6)} />
           </Card>
         )}
 
@@ -260,33 +261,30 @@ export default function LifeInsuranceScreen() {
             <View style={styles.badgeRow}>
               <Stethoscope size={18} color={colors.primary} />
               <Text style={[typography.sectionTitle, { color: colors.textPrimary }]}>
-                Mock Medical Requirements
+                {t('insurance.medicalCheck')}
               </Text>
             </View>
-            <Text style={[typography.caption, { color: colors.textSecondary }]}>
-              For cover of {(coverCr / 10000000).toFixed(1)} Cr, insurers typically schedule a short tele-medical video call (simulated here).
-            </Text>
-            <Field label="Preferred Tele-Medical Slot (Demo)" value={teleMedicalSlot} onChangeText={setTeleMedicalSlot} />
-            <PrimaryButton label="Proceed to Review & Payment" onPress={() => setStep(7)} />
+            <Field label={t('insurance.medicalCheck')} value={teleMedicalSlot} onChangeText={setTeleMedicalSlot} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(7)} />
           </Card>
         )}
 
         {step === 7 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Review & Mock Payment" subtitle="Simulated annual premium payment" />
+            <SectionHeader title={t('insurance.payment')} subtitle={t('common.demoDisclaimer')} />
             <View style={[styles.summaryBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
               <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
                 {selectedPlan.insurer} — {selectedPlan.planName}
               </Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                Cover: {formatINR(coverCr)} • Tenure: {tenureYears} Years • Nominee: {nomineeName}
+                {t('insurance.coverage')}: {formatINR(coverCr)} • {tenureYears} Yrs • {nomineeName}
               </Text>
               <Text style={[typography.currencyMedium, { color: colors.deepBlue, marginTop: 4 }]}>
-                Annual Premium: {formatINR(monthlyPremium * 12)}
+                {t('insurance.premium')}: {formatINR(monthlyPremium * 12)}
               </Text>
             </View>
             <PrimaryButton
-              label={`Pay ${formatINR(monthlyPremium * 12)} (Demo)`}
+              label={`${t('common.pay')} ${formatINR(monthlyPremium * 12)}`}
               variant="navy"
               loading={paying}
               onPress={handleMockPay}
@@ -298,14 +296,14 @@ export default function LifeInsuranceScreen() {
           <Card padding="lg" style={styles.confirmCard}>
             <CheckCircle2 size={46} color={colors.success} />
             <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>
-              Term Proposal Submitted
+              {t('insurance.policyConfirmed')}
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>
-              ID: {submitted.id} • {submitted.insurer} • Status: Policy Processing (Demo)
+              {submitted.id} • {submitted.insurer}
             </Text>
             <View style={styles.ctaRow}>
-              <PrimaryButton label="Insurance Hub" onPress={() => router.replace('/insurance')} style={styles.flex} />
-              <SecondaryButton label="History" onPress={() => router.replace('/history')} style={styles.flex} />
+              <PrimaryButton label={t('insurance.insuranceHub')} onPress={() => router.replace('/insurance')} style={styles.flex} />
+              <SecondaryButton label={t('nav.history')} onPress={() => router.replace('/history')} style={styles.flex} />
             </View>
           </Card>
         )}

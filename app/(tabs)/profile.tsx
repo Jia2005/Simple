@@ -41,6 +41,7 @@ import {
   SectionHeader,
 } from '@/components';
 import { DEMO_CREDIT_CARDS } from '@/data/serviceCatalog';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { iconSizes, radius, spacing, typography, useThemeColors } from '@/theme';
 import { formatINR, getInitials } from '@/utils/formatters';
@@ -108,6 +109,7 @@ const FAQS = [
 
 export default function ProfileScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const user = useAppStore((s) => s.user);
   const banks = useAppStore((s) => s.banks);
   const cashbackBalance = useAppStore((s) => s.cashbackBalance);
@@ -127,7 +129,7 @@ export default function ProfileScreen() {
 
   const handleSaveProfile = () => {
     if (editName.trim().length < 2) {
-      showToast('Enter a valid name', 'error');
+      showToast(t('validation.enterValidName'), 'error');
       return;
     }
     haptics.success();
@@ -137,13 +139,13 @@ export default function ProfileScreen() {
       upiId: editUpi.trim() || user.upiId,
     });
     setEditOpen(false);
-    showToast('Profile updated', 'success', 'Saved to your demo account');
+    showToast(t('profile.profileUpdated'), 'success', t('profile.savedToDemo'));
   };
 
   return (
     <ScreenContainer edges={['top', 'left', 'right']} backgroundColor="#FFFFFF">
       <AppHeader
-        title="Profile & UPI"
+        title={t('profile.title')}
         rightAccessory={
           <Pressable
             onPress={() => {
@@ -152,7 +154,7 @@ export default function ProfileScreen() {
             }}
             style={[styles.settingsBtn, { backgroundColor: colors.surfaceSubtle }]}
             accessibilityRole="button"
-            accessibilityLabel="Open settings"
+            accessibilityLabel={t('nav.settings')}
           >
             <Settings size={iconSizes.sm} color={colors.deepBlue} />
           </Pressable>
@@ -178,12 +180,12 @@ export default function ProfileScreen() {
                 {user.name}
               </Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                {user.phone} (Mock)
+                {user.phone}
               </Text>
               <View style={[styles.kycBadge, { backgroundColor: colors.successLight }]}>
                 <ShieldCheck size={12} color={colors.success} />
                 <Text style={[styles.kycText, { color: colors.success }]}>
-                  Full KYC Verified
+                  {t('profile.fullKycVerified')}
                 </Text>
               </View>
             </View>
@@ -197,10 +199,10 @@ export default function ProfileScreen() {
               }}
               style={[styles.editBtn, { backgroundColor: colors.surfaceTint }]}
               accessibilityRole="button"
-              accessibilityLabel="Edit profile"
+              accessibilityLabel={t('common.edit')}
             >
               <Edit3 size={15} color={colors.deepBlue} />
-              <Text style={[styles.editText, { color: colors.deepBlue }]}>Edit</Text>
+              <Text style={[styles.editText, { color: colors.deepBlue }]}>{t('common.edit')}</Text>
             </Pressable>
           </View>
 
@@ -215,26 +217,26 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.qrDetails}>
               <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                Mock Paytm UPI ID
+                {t('profile.paytmUpiId')}
               </Text>
               <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
                 {user.upiId}
               </Text>
               <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                Primary: {primaryBank.bankName} {primaryBank.maskedNumber}
+                {t('profile.primaryBank')}: {primaryBank.bankName} {primaryBank.maskedNumber}
               </Text>
             </View>
             <Pressable
               onPress={() => {
                 haptics.light();
-                showToast('UPI ID copied', 'success', user.upiId);
+                showToast(t('home.upiIdCopied'), 'success', user.upiId);
               }}
               style={[
                 styles.copyBtn,
                 { backgroundColor: colors.white, borderColor: colors.border },
               ]}
               accessibilityRole="button"
-              accessibilityLabel="Copy UPI ID"
+              accessibilityLabel={t('home.copyUpiId')}
             >
               <Copy size={16} color={colors.deepBlue} />
             </Pressable>
@@ -244,8 +246,8 @@ export default function ProfileScreen() {
         {/* Linked Bank Accounts & Saved Payment Methods */}
         <Card padding="md" style={styles.sectionCard}>
           <SectionHeader
-            title="Linked Banks & Saved Methods"
-            actionLabel="Manage"
+            title={t('profile.linkedBanksTitle')}
+            actionLabel={t('profile.manage')}
             onActionPress={() => router.push('/bank')}
           />
           <View style={styles.savedGrid}>
@@ -258,7 +260,7 @@ export default function ProfileScreen() {
             >
               <Landmark size={18} color={colors.deepBlue} />
               <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
-                {banks.length} Bank Accounts
+                {t('profile.bankAccountsCount', { count: banks.length })}
               </Text>
               <Text style={[typography.metadata, { color: colors.textSecondary }]}>
                 HDFC, ICICI, SBI, Axis
@@ -274,7 +276,7 @@ export default function ProfileScreen() {
             >
               <CreditCard size={18} color={colors.primary} />
               <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
-                {DEMO_CREDIT_CARDS.length} Saved Cards
+                {t('profile.savedCardsCount', { count: DEMO_CREDIT_CARDS.length })}
               </Text>
               <Text style={[typography.metadata, { color: colors.textSecondary }]}>
                 UPI Lite {formatINR(user.upiLiteBalance)}
@@ -285,35 +287,35 @@ export default function ProfileScreen() {
 
         {/* Account Section */}
         <Card padding="md" style={styles.sectionCard}>
-          <SectionHeader title="Account" />
+          <SectionHeader title={t('profile.accountSection')} />
           <ProfileMenuItem
             icon={<User size={19} color={colors.deepBlue} />}
-            title="Profile Settings"
-            subtitle="Edit display name, email & UPI handle"
+            title={t('profile.profileSettings')}
+            subtitle={t('profile.profileSettingsSub')}
             onPress={() => setEditOpen(true)}
           />
           <ProfileMenuItem
             icon={<Landmark size={19} color={colors.primary} />}
-            title="Manage Bank Accounts"
-            subtitle={`${banks.length} linked mock banks • Set primary`}
+            title={t('profile.manageBankAccounts')}
+            subtitle={t('profile.linkedBanksSub', { count: banks.length })}
             onPress={() => router.push('/bank')}
           />
           <ProfileMenuItem
             icon={<Wallet size={19} color={colors.deepBlue} />}
-            title="UPI Settings"
-            subtitle="UPI ID, Self Transfer & UPI Lite"
+            title={t('profile.upiSettings')}
+            subtitle={t('profile.upiSettingsSub')}
             onPress={() => router.push('/payments/bank-transfer')}
           />
           <ProfileMenuItem
             icon={<Shield size={19} color={colors.emerald} />}
-            title="Privacy Settings"
-            subtitle="Search history & hidden transactions"
+            title={t('profile.privacySettings')}
+            subtitle={t('profile.privacySettingsSub')}
             onPress={() => router.push('/settings')}
           />
           <ProfileMenuItem
             icon={<Lock size={19} color={colors.amber} />}
-            title="Security Settings"
-            subtitle="App lock, dark mode & haptics"
+            title={t('profile.securitySettings')}
+            subtitle={t('profile.securitySettingsSub')}
             onPress={() => router.push('/settings')}
             showDivider={false}
           />
@@ -321,23 +323,23 @@ export default function ProfileScreen() {
 
         {/* Activity Section */}
         <Card padding="md" style={styles.sectionCard}>
-          <SectionHeader title="Activity" />
+          <SectionHeader title={t('profile.activitySection')} />
           <ProfileMenuItem
             icon={<History size={19} color={colors.deepBlue} />}
-            title="Transaction History"
-            subtitle="Balance dashboard, passbook & receipts"
+            title={t('nav.transactions')}
+            subtitle={t('profile.txnHistorySub')}
             onPress={() => router.push('/history')}
           />
           <ProfileMenuItem
             icon={<Gift size={19} color={colors.amber} />}
-            title="Cashback & Rewards"
-            subtitle={`Mock cashback earned: ${formatINR(cashbackBalance)}`}
+            title={t('profile.cashbackRewards')}
+            subtitle={`${t('offers.cashbackBalance')}: ${formatINR(cashbackBalance)}`}
             onPress={() => router.push('/(tabs)/offers')}
           />
           <ProfileMenuItem
             icon={<Sparkles size={19} color={colors.primary} />}
-            title="Offers & Coupons"
-            subtitle="Active deals & partner promo codes"
+            title={t('profile.offersCoupons')}
+            subtitle={t('profile.offersCouponsSub')}
             onPress={() => router.push('/(tabs)/offers')}
             showDivider={false}
           />
@@ -345,27 +347,27 @@ export default function ProfileScreen() {
 
         {/* Support Section */}
         <Card padding="md" style={styles.sectionCard}>
-          <SectionHeader title="Support" />
+          <SectionHeader title={t('nav.support')} />
           <ProfileMenuItem
             icon={<HelpCircle size={19} color={colors.primary} />}
-            title="Help & Support"
-            subtitle="24x7 automated demo assistance"
+            title={t('profile.helpSupport')}
+            subtitle={t('profile.helpSupportSub')}
             onPress={() =>
-              showToast('24x7 Support Ready', 'info', 'No open disputes on your account')
+              showToast(t('profile.supportReady'), 'info', t('profile.noOpenDisputes'))
             }
           />
           <ProfileMenuItem
             icon={<FileText size={19} color={colors.deepBlue} />}
-            title="Frequently Asked Questions"
-            subtitle="Common questions about this Paytm demo"
+            title={t('profile.faqs')}
+            subtitle={t('profile.faqsSub')}
             onPress={() => setFaqOpen(true)}
           />
           <ProfileMenuItem
             icon={<MessageCircle size={19} color={colors.emerald} />}
-            title="Contact Support"
+            title={t('profile.contactSupport')}
             subtitle="support@paytm-demo.local"
             onPress={() =>
-              showToast('Support ticket created', 'success', 'Demo Ticket #PTM-2026-8841')
+              showToast(t('profile.ticketCreated'), 'success', '#PTM-2026-8841')
             }
             showDivider={false}
           />
@@ -373,37 +375,37 @@ export default function ProfileScreen() {
 
         {/* Other Section */}
         <Card padding="md" style={styles.sectionCard}>
-          <SectionHeader title="Other" />
+          <SectionHeader title={t('profile.otherSection')} />
           <ProfileMenuItem
             icon={<Info size={19} color={colors.deepBlue} />}
-            title="About"
+            title={t('profile.about')}
             subtitle="Paytm Mobile Clone • v1.0.0"
             onPress={() =>
               setInfoSheet({
-                title: 'About Paytm Demo Clone',
-                body: 'Built with React Native, Expo Router, TypeScript, Zustand, and Reanimated as a high-fidelity hackathon fintech UI demonstration. No real financial APIs or transactions are performed.',
+                title: t('profile.about'),
+                body: t('profile.aboutBody'),
               })
             }
           />
           <ProfileMenuItem
             icon={<FileText size={19} color={colors.textSecondary} />}
-            title="Terms of Service"
-            subtitle="Hackathon demonstration terms"
+            title={t('profile.termsOfService')}
+            subtitle={t('profile.termsSub')}
             onPress={() =>
               setInfoSheet({
-                title: 'Demo Terms of Service',
-                body: 'All balances, bank accounts, billers, and receipts displayed in this app are fictional mock data stored locally on your device.',
+                title: t('profile.termsOfService'),
+                body: t('profile.termsBody'),
               })
             }
           />
           <ProfileMenuItem
             icon={<ShieldCheck size={19} color={colors.success} />}
-            title="Privacy Policy"
-            subtitle="Local-only device storage"
+            title={t('profile.privacyPolicy')}
+            subtitle={t('profile.privacyPolicySub')}
             onPress={() =>
               setInfoSheet({
-                title: 'Privacy Policy',
-                body: 'This demo application does not transmit personal or banking data to any external server. All preferences stay inside local AsyncStorage.',
+                title: t('profile.privacyPolicy'),
+                body: t('profile.privacyBody'),
               })
             }
             showDivider={false}
@@ -411,17 +413,16 @@ export default function ProfileScreen() {
         </Card>
 
         <SecondaryButton
-          label="Logout of Demo Session"
+          label={t('profile.logoutDemo')}
           icon={<LogOut size={16} color={colors.deepBlue} />}
           onPress={() =>
             openDialog({
-              title: 'Logout of Paytm Demo?',
-              message:
-                'Your local demo balances, theme preferences, and transactions will remain saved on this device.',
-              confirmLabel: 'Logout',
+              title: t('profile.confirmLogout'),
+              message: t('profile.confirmLogoutMsg'),
+              confirmLabel: t('nav.logout'),
               destructive: true,
               onConfirm: () => {
-                showToast('Logged out of demo session', 'info');
+                showToast(t('profile.loggedOutDemo'), 'info');
                 router.replace('/(tabs)/home');
               },
             })
@@ -433,18 +434,18 @@ export default function ProfileScreen() {
       <BottomSheet
         visible={editOpen}
         onClose={() => setEditOpen(false)}
-        title="Edit Demo Profile"
-        subtitle="Changes persist locally on your device"
+        title={t('profile.editProfile')}
+        subtitle={t('profile.editProfileSub')}
       >
         <View style={styles.sheetBody}>
-          <Text style={styles.fieldLabel}>Full Name</Text>
+          <Text style={styles.fieldLabel}>{t('loans.fullName')}</Text>
           <TextInput
             value={editName}
             onChangeText={setEditName}
             style={styles.input}
-            placeholder="Your Name"
+            placeholder={t('loans.fullName')}
           />
-          <Text style={styles.fieldLabel}>Email</Text>
+          <Text style={styles.fieldLabel}>{t('profile.email')}</Text>
           <TextInput
             value={editEmail}
             onChangeText={setEditEmail}
@@ -452,7 +453,7 @@ export default function ProfileScreen() {
             autoCapitalize="none"
             placeholder="you@paytm.demo"
           />
-          <Text style={styles.fieldLabel}>Mock UPI ID</Text>
+          <Text style={styles.fieldLabel}>{t('profile.paytmUpiId')}</Text>
           <TextInput
             value={editUpi}
             onChangeText={setEditUpi}
@@ -460,7 +461,7 @@ export default function ProfileScreen() {
             autoCapitalize="none"
             placeholder="9820456129@ptyes"
           />
-          <PrimaryButton label="Save Changes" onPress={handleSaveProfile} />
+          <PrimaryButton label={t('common.save')} onPress={handleSaveProfile} />
         </View>
       </BottomSheet>
 
@@ -468,8 +469,8 @@ export default function ProfileScreen() {
       <BottomSheet
         visible={faqOpen}
         onClose={() => setFaqOpen(false)}
-        title="Frequently Asked Questions"
-        subtitle="Paytm Hackathon Demo Guide"
+        title={t('profile.faqs')}
+        subtitle={t('profile.faqsSub')}
       >
         <View style={styles.sheetBody}>
           {FAQS.map((item) => (
@@ -489,7 +490,7 @@ export default function ProfileScreen() {
       >
         <View style={styles.sheetBody}>
           <Text style={typography.body}>{infoSheet?.body}</Text>
-          <PrimaryButton label="Got It" onPress={() => setInfoSheet(null)} />
+          <PrimaryButton label={t('common.done')} onPress={() => setInfoSheet(null)} />
         </View>
       </BottomSheet>
     </ScreenContainer>

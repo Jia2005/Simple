@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from '@/hooks/useTranslation';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 
 interface StepProgressBarProps {
@@ -14,6 +15,7 @@ export function StepProgressBar({
   stepTitle,
 }: StepProgressBarProps) {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const pct = Math.min(100, Math.max(8, Math.round((currentStep / totalSteps) * 100)));
 
   return (
@@ -25,7 +27,7 @@ export function StepProgressBar({
     >
       <View style={styles.labelRow}>
         <Text style={[typography.metadata, { color: colors.deepBlue, fontWeight: '700' }]}>
-          Step {currentStep} of {totalSteps}
+          {t('common.stepOf', { current: currentStep, total: totalSteps })}
         </Text>
         <Text
           style={[typography.metadata, { color: colors.textSecondary }]}

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { colors as staticColors, iconSizes, spacing, typography, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
+import { LanguageSelector } from '@/components/navigation/LanguageSelector';
 import { PaytmLogo } from './PaytmLogo';
 
 interface AppHeaderProps {
@@ -12,6 +13,7 @@ interface AppHeaderProps {
   showBack?: boolean;
   showLogo?: boolean;
   centerLogo?: boolean;
+  showLanguage?: boolean;
   leftAccessory?: React.ReactNode;
   rightAccessory?: React.ReactNode;
   onBackPress?: () => void;
@@ -25,6 +27,7 @@ export function AppHeader({
   showBack = false,
   showLogo = false,
   centerLogo = false,
+  showLanguage = true,
   leftAccessory,
   rightAccessory,
   onBackPress,
@@ -114,9 +117,12 @@ export function AppHeader({
         </View>
       )}
 
-      {(rightAccessory || centerLogo) && (
+      {(rightAccessory || centerLogo || showLanguage) && (
         <View style={[styles.rightRow, centerLogo && styles.sideSlotRight]}>
           {rightAccessory}
+          {showLanguage && (
+            <LanguageSelector compact variant={isBrand ? 'brand' : 'default'} />
+          )}
         </View>
       )}
     </View>

@@ -1,3 +1,4 @@
+import type { AppLanguage } from "@/i18n";
 import { apiRequest } from "./api";
 
 export interface AiApiAction {
@@ -11,9 +12,9 @@ export interface AiApiReply {
   actions: AiApiAction[];
 }
 
-export async function sendAiMessage(message: string) {
+export async function sendAiMessage(message: string, language: AppLanguage = "en") {
   return apiRequest<AiApiReply>("/api/ai/chat", {
     method: "POST",
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, language }),
   });
 }

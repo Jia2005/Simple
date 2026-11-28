@@ -34,23 +34,24 @@ import {
   PERSONAL_LOAN_OFFERS,
   type MockLoanOffer,
 } from '@/data/financialJourneys';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import type { LoanApplication } from '@/types';
 import { formatINR } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
 
-const STEP_TITLES = [
-  'Personal Loan Overview',
-  'Loan Amount & Tenure',
-  'Eligibility Check',
-  'Occupation Details',
-  'Simulated Digital KYC',
-  'Bank Account Selection',
-  'Compare Lender Offers',
-  'Review Application',
-  'Consents & Declaration',
-  'Application Submitted',
+const STEP_TITLE_KEYS = [
+  'loans.personalLoan',
+  'loans.loanAmount',
+  'loans.checkEligibility',
+  'loans.occupationDetails',
+  'loans.kyc',
+  'loans.bankSelection',
+  'loans.loanOffers',
+  'loans.reviewApplication',
+  'loans.consent',
+  'loans.applicationSubmitted',
 ];
 
 const TENURES = [6, 12, 18, 24, 36, 48, 60];
@@ -60,6 +61,7 @@ type OccupationType = (typeof OCCUPATIONS)[number];
 export default function PersonalLoanScreen() {
   const { step: initialStepParam } = useLocalSearchParams<{ step?: string }>();
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const user = useAppStore((s) => s.user);
   const banks = useAppStore((s) => s.banks);
   const submitLoanApplication = useAppStore((s) => s.submitLoanApplication);
@@ -183,8 +185,8 @@ export default function PersonalLoanScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF" keyboardAvoiding>
       <AppHeader
-        title="Personal Loan"
-        subtitle="Simulated Demo Journey"
+        title={t('loans.personalLoan')}
+        subtitle={t('common.demoJourney')}
         showBack
         onBackPress={goBack}
       />
@@ -193,7 +195,7 @@ export default function PersonalLoanScreen() {
         <StepProgressBar
           currentStep={step}
           totalSteps={10}
-          stepTitle={STEP_TITLES[step - 1]}
+          stepTitle={t(STEP_TITLE_KEYS[step - 1])}
         />
       )}
 
@@ -210,39 +212,39 @@ export default function PersonalLoanScreen() {
               <View style={styles.heroBadge}>
                 <BadgeIndianRupee size={14} color={colors.deepBlue} />
                 <Text style={[styles.heroBadgeText, { color: colors.deepBlue }]}>
-                  PAYTM PERSONAL LOAN • DEMO
+                  {t('loans.personalLoanBadge')}
                 </Text>
               </View>
               <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>
-                Personal Loans up to ₹10,00,000
+                {t('loans.personalLoanHeroTitle')}
               </Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                Reference rates from 11.49% p.a. • Flexible tenure 6–60 months • 100% digital mock journey.
+                {t('loans.personalLoanHeroSub')}
               </Text>
 
               <View style={styles.heroStats}>
                 <View style={styles.statCol}>
-                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>Amount</Text>
+                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>{t('loans.loanAmount')}</Text>
                   <Text style={[typography.bodySemibold, { color: colors.deepBlue }]}>₹25K – ₹10L</Text>
                 </View>
                 <View style={styles.statCol}>
-                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>Ref. Rate</Text>
+                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>{t('loans.interestRate')}</Text>
                   <Text style={[typography.bodySemibold, { color: colors.deepBlue }]}>11.49% p.a.</Text>
                 </View>
                 <View style={styles.statCol}>
-                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>Tenure</Text>
-                  <Text style={[typography.bodySemibold, { color: colors.deepBlue }]}>6 – 60 Mos</Text>
+                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>{t('loans.tenure')}</Text>
+                  <Text style={[typography.bodySemibold, { color: colors.deepBlue }]}>6 – 60 {t('loans.months')}</Text>
                 </View>
               </View>
 
               <View style={styles.ctaRow}>
                 <PrimaryButton
-                  label="Apply Now"
+                  label={t('loans.applyNow')}
                   onPress={() => setStep(2)}
                   style={styles.flex}
                 />
                 <SecondaryButton
-                  label="Check Eligibility"
+                  label={t('loans.checkEligibility')}
                   onPress={() => setStep(3)}
                   style={styles.flex}
                 />
@@ -250,9 +252,9 @@ export default function PersonalLoanScreen() {
             </Card>
 
             <Card padding="lg" style={styles.card}>
-              <SectionHeader title="Quick EMI Estimator" subtitle="Adjust amount to preview EMI" />
+              <SectionHeader title={t('loans.loanCalculator')} subtitle={t('loans.adjustAmountSub')} />
               <AmountSliderControl
-                label="Loan Amount"
+                label={t('loans.loanAmount')}
                 value={loanAmount}
                 min={25000}
                 max={1000000}
@@ -263,14 +265,14 @@ export default function PersonalLoanScreen() {
               <View style={[styles.emiBox, { backgroundColor: colors.surfaceSubtle }]}>
                 <View>
                   <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                    Estimated Monthly EMI ({tenureMonths} mos)
+                    {t('loans.monthlyEmi')} ({tenureMonths} {t('loans.months')})
                   </Text>
                   <Text style={[typography.currencyMedium, { color: colors.deepBlue }]}>
-                    {formatINR(calc.emi)} / mo
+                    {formatINR(calc.emi)} / {t('loans.moShort')}
                   </Text>
                 </View>
                 <PrimaryButton
-                  label="Customize"
+                  label={t('loans.customize')}
                   size="sm"
                   fullWidth={false}
                   onPress={() => setStep(2)}
@@ -279,16 +281,16 @@ export default function PersonalLoanScreen() {
             </Card>
 
             <Card padding="lg" style={styles.card}>
-              <SectionHeader title="Eligibility & Benefits" />
+              <SectionHeader title={t('loans.eligibilityBenefits')} />
               <Text style={[typography.body, { color: colors.textSecondary }]}>
-                • Age 21–60 years • Min. monthly income ₹15,000 (Salaried) / ₹25,000 (Self-employed){'\n'}
-                • Paperless digital KYC & multi-lender offer comparison{'\n'}
-                • Partner NBFCs: Aditya Birla Capital, Hero FinCorp, Clix Capital, Credit Saison
+                • Age 21–60 • ₹15,000+ ({t('loans.salaried')}) / ₹25,000+ ({t('loans.selfEmployed')}){'\n'}
+                • {t('loans.kyc')} & {t('loans.offerComparison')}{'\n'}
+                • Aditya Birla Capital, Hero FinCorp, Clix Capital, Credit Saison
               </Text>
             </Card>
 
             <Card padding="lg" style={styles.card}>
-              <SectionHeader title="Frequently Asked Questions" />
+              <SectionHeader title={t('loans.faqs')} />
               {PERSONAL_LOAN_FAQS.map((f) => (
                 <View key={f.q} style={styles.faqBlock}>
                   <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>{f.q}</Text>
@@ -302,9 +304,9 @@ export default function PersonalLoanScreen() {
         {/* STEP 2: AMOUNT & TENURE */}
         {step === 2 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Select Loan Amount & Tenure" subtitle="Calculator updates live" />
+            <SectionHeader title={t('loans.loanAmount')} subtitle={t('loans.loanCalculator')} />
             <AmountSliderControl
-              label="Loan Amount"
+              label={t('loans.loanAmount')}
               value={loanAmount}
               min={25000}
               max={1000000}
@@ -313,7 +315,7 @@ export default function PersonalLoanScreen() {
               onChange={setLoanAmount}
             />
 
-            <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>Repayment Tenure (Months)</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t('loans.tenure')} ({t('loans.months')})</Text>
             <View style={styles.chipRow}>
               {TENURES.map((m) => (
                 <ActionButton
@@ -327,13 +329,13 @@ export default function PersonalLoanScreen() {
             </View>
 
             <View style={[styles.summaryBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-              <RowPair label="Estimated Monthly EMI" value={formatINR(calc.emi)} bold />
-              <RowPair label="Reference Interest Rate" value={`${calc.rate}% p.a.`} />
-              <RowPair label="Processing Fee (2%)" value={formatINR(calc.processingFee)} />
-              <RowPair label="Total Repayment" value={formatINR(calc.totalRepayment)} />
+              <RowPair label={t('loans.monthlyEmi')} value={formatINR(calc.emi)} bold />
+              <RowPair label={t('loans.interestRate')} value={`${calc.rate}% p.a.`} />
+              <RowPair label={t('loans.processingFee')} value={formatINR(calc.processingFee)} />
+              <RowPair label={t('loans.totalRepayment')} value={formatINR(calc.totalRepayment)} />
             </View>
 
-            <PrimaryButton label="Continue to Eligibility" onPress={() => setStep(3)} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(3)} />
           </Card>
         )}
 
@@ -341,25 +343,25 @@ export default function PersonalLoanScreen() {
         {step === 3 && (
           <Card padding="lg" style={styles.card}>
             <SectionHeader
-              title="Check Your Eligibility"
-              subtitle="Sample demo data only — do not enter real sensitive PAN"
+              title={t('loans.checkEligibility')}
+              subtitle={t('common.demoDisclaimer')}
             />
-            <FieldInput label="Full Name" value={fullName} onChangeText={setFullName} />
-            <FieldInput label="Date of Birth (DD/MM/YYYY)" value={dob} onChangeText={setDob} />
-            <FieldInput label="Mobile Number (Mock)" value={mobile} onChangeText={setMobile} keyboardType="phone-pad" />
-            <FieldInput label="Sample PAN (Mock)" value={pan} onChangeText={(t) => setPan(t.toUpperCase())} />
-            <FieldInput label="Monthly Income (₹)" value={monthlyIncome} onChangeText={setMonthlyIncome} keyboardType="numeric" />
-            <FieldInput label="City" value={city} onChangeText={setCity} />
-            <FieldInput label="Current Address" value={address} onChangeText={setAddress} />
+            <FieldInput label={t('loans.fullName')} value={fullName} onChangeText={setFullName} />
+            <FieldInput label={t('loans.dob')} value={dob} onChangeText={setDob} />
+            <FieldInput label={t('loans.mobileNumber')} value={mobile} onChangeText={setMobile} keyboardType="phone-pad" />
+            <FieldInput label={t('loans.pan')} value={pan} onChangeText={(v) => setPan(v.toUpperCase())} />
+            <FieldInput label={t('loans.monthlyIncome')} value={monthlyIncome} onChangeText={setMonthlyIncome} keyboardType="numeric" />
+            <FieldInput label={t('loans.city')} value={city} onChangeText={setCity} />
+            <FieldInput label={t('loans.address')} value={address} onChangeText={setAddress} />
 
             <PrimaryButton
-              label="Verify Eligibility & Continue"
+              label={t('common.continue')}
               onPress={() => {
                 if (fullName.trim().length < 2 || Number(monthlyIncome) < 10000) {
-                  showToast('Enter valid name and monthly income (≥ ₹10,000)', 'error');
+                  showToast(t('validation.enterValidIncome'), 'error');
                   return;
                 }
-                showToast('Simulated Eligibility Passed', 'success', `Eligible up to ${formatINR(loanAmount)}`);
+                showToast(t('loans.eligibilityPassed'), 'success', formatINR(loanAmount));
                 setStep(4);
               }}
             />
@@ -369,7 +371,7 @@ export default function PersonalLoanScreen() {
         {/* STEP 4: OCCUPATION DETAILS */}
         {step === 4 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Occupation Details" subtitle="Fields adapt to your employment type" />
+            <SectionHeader title={t('loans.occupationDetails')} subtitle={t('loans.employmentType')} />
             <View style={styles.chipRow}>
               {OCCUPATIONS.map((occ) => (
                 <ActionButton
@@ -384,22 +386,22 @@ export default function PersonalLoanScreen() {
 
             {occupation === 'Salaried' ? (
               <>
-                <FieldInput label="Employer Name" value={employerName} onChangeText={setEmployerName} />
-                <FieldInput label="Work Experience" value={workExp} onChangeText={setWorkExp} />
-                <FieldInput label="Monthly Income (₹)" value={monthlyIncome} onChangeText={setMonthlyIncome} keyboardType="numeric" />
-                <FieldInput label="Salary Credit Bank" value={salaryBank} onChangeText={setSalaryBank} />
+                <FieldInput label={t('loans.employerName')} value={employerName} onChangeText={setEmployerName} />
+                <FieldInput label={t('loans.workExperience')} value={workExp} onChangeText={setWorkExp} />
+                <FieldInput label={t('loans.monthlyIncome')} value={monthlyIncome} onChangeText={setMonthlyIncome} keyboardType="numeric" />
+                <FieldInput label={t('loans.salaryBank')} value={salaryBank} onChangeText={setSalaryBank} />
               </>
             ) : (
               <>
-                <FieldInput label="Business / Practice Name" value={businessName} onChangeText={setBusinessName} />
-                <FieldInput label="Business Type" value={businessType} onChangeText={setBusinessType} />
-                <FieldInput label="Years in Business" value={yearsInBiz} onChangeText={setYearsInBiz} />
-                <FieldInput label="Annual Income (₹)" value={annualIncome} onChangeText={setAnnualIncome} keyboardType="numeric" />
-                <FieldInput label="Business Location" value={city} onChangeText={setCity} />
+                <FieldInput label={t('loans.businessName')} value={businessName} onChangeText={setBusinessName} />
+                <FieldInput label={t('loans.businessType')} value={businessType} onChangeText={setBusinessType} />
+                <FieldInput label={t('loans.yearsInBusiness')} value={yearsInBiz} onChangeText={setYearsInBiz} />
+                <FieldInput label={t('loans.annualTurnover')} value={annualIncome} onChangeText={setAnnualIncome} keyboardType="numeric" />
+                <FieldInput label={t('loans.city')} value={city} onChangeText={setCity} />
               </>
             )}
 
-            <PrimaryButton label="Continue to Digital KYC" onPress={() => setStep(5)} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(5)} />
           </Card>
         )}
 
@@ -407,27 +409,26 @@ export default function PersonalLoanScreen() {
         {step === 5 && (
           <Card padding="lg" style={styles.card}>
             <SectionHeader
-              title="Simulated Digital KYC"
-              subtitle="Sample values only — no real Aadhaar or PAN verification"
+              title={t('loans.kyc')}
+              subtitle={t('common.demoDisclaimer')}
             />
             <View style={[styles.summaryBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-              <RowPair label="Sample PAN" value={pan} />
-              <RowPair label="Mock Aadhaar" value="XXXX-XXXX-4821 (Demo)" />
-              <RowPair label="Address" value={city} />
+              <RowPair label={t('loans.pan')} value={pan} />
+              <RowPair label="Aadhaar (Demo)" value="XXXX-XXXX-4821" />
+              <RowPair label={t('loans.address')} value={city} />
             </View>
 
             <ConsentCheckbox
               checked={simulateKycFail}
               onToggle={() => setSimulateKycFail((v) => !v)}
-              label="Demo: Simulate KYC Failure State"
-              description="Toggle to test failure & retry handling"
+              label={t('loans.simulateKycFail')}
             />
 
             {kycStatus === 'verified' && (
               <View style={[styles.statusBanner, { backgroundColor: colors.successLight }]}>
                 <CheckCircle2 size={18} color={colors.success} />
                 <Text style={[typography.bodySemibold, { color: colors.success }]}>
-                  Simulated PAN, Identity & Address Verified
+                  {t('loans.kycVerified')}
                 </Text>
               </View>
             )}
@@ -436,19 +437,19 @@ export default function PersonalLoanScreen() {
               <View style={[styles.statusBanner, { backgroundColor: colors.errorLight }]}>
                 <XCircle size={18} color={colors.error} />
                 <Text style={[typography.bodySemibold, { color: colors.error }]}>
-                  Mock KYC Check Failed — uncheck failure toggle and retry
+                  {t('loans.kycFailed')}
                 </Text>
               </View>
             )}
 
             {kycStatus !== 'verified' ? (
               <PrimaryButton
-                label={kycStatus === 'failed' ? 'Retry Simulated KYC' : 'Run Simulated KYC'}
+                label={kycStatus === 'failed' ? t('common.retry') : t('loans.verifyKyc')}
                 loading={kycStatus === 'verifying'}
                 onPress={handleRunKyc}
               />
             ) : (
-              <PrimaryButton label="Continue to Bank Account" onPress={() => setStep(6)} />
+              <PrimaryButton label={t('common.continue')} onPress={() => setStep(6)} />
             )}
           </Card>
         )}
@@ -456,18 +457,18 @@ export default function PersonalLoanScreen() {
         {/* STEP 6: BANK ACCOUNT SELECTION */}
         {step === 6 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Disbursal Bank Account" subtitle="Masked demo accounts only" />
+            <SectionHeader title={t('loans.bankSelection')} subtitle={t('common.demoDisclaimer')} />
             <BankAccountPicker
               selectedBankId={selectedBankId}
               onSelect={(b) => {
                 setSelectedBankId(b.id);
                 setAddingNewBank(false);
               }}
-              title="Select Existing Linked Bank"
+              title={t('loans.bankSelection')}
             />
 
             <SecondaryButton
-              label={addingNewBank ? 'Use Existing Bank Instead' : '+ Add New Mock Bank Account'}
+              label={addingNewBank ? t('common.cancel') : `+ ${t('transfer.addBeneficiary')}`}
               size="sm"
               onPress={() => setAddingNewBank((v) => !v)}
             />
@@ -475,38 +476,38 @@ export default function PersonalLoanScreen() {
             {addingNewBank && (
               <View style={styles.newBankBox}>
                 <FieldInput
-                  label="Mock Account Number (9–18 digits)"
+                  label={t('transfer.accountNumber')}
                   value={newAccNo}
-                  onChangeText={(t) => {
-                    setNewAccNo(t.replace(/\D/g, '').slice(0, 16));
+                  onChangeText={(v) => {
+                    setNewAccNo(v.replace(/\D/g, '').slice(0, 16));
                     setNewBankVerified(false);
                   }}
                   keyboardType="numeric"
                 />
                 <FieldInput
-                  label="IFSC Code (e.g. HDFC0000240)"
+                  label={t('transfer.ifscCode')}
                   value={newIfsc}
-                  onChangeText={(t) => {
-                    setNewIfsc(t.toUpperCase().slice(0, 11));
+                  onChangeText={(v) => {
+                    setNewIfsc(v.toUpperCase().slice(0, 11));
                     setNewBankVerified(false);
                   }}
                 />
                 <SecondaryButton
-                  label={newBankVerified ? '✓ Mock Account Verified' : 'Verify Mock Account'}
+                  label={newBankVerified ? `✓ ${t('common.verified')}` : t('transfer.verifyBank')}
                   size="sm"
                   onPress={() => {
                     if (newAccNo.length < 9 || newIfsc.length !== 11) {
-                      showToast('Enter valid mock account number and 11-char IFSC', 'error');
+                      showToast(t('validation.invalidAccountIfsc'), 'error');
                       return;
                     }
                     setNewBankVerified(true);
-                    showToast('Mock bank account verified', 'success');
+                    showToast(t('transfer.bankVerified'), 'success');
                   }}
                 />
               </View>
             )}
 
-            <PrimaryButton label="View Lender Offers" onPress={() => setStep(7)} />
+            <PrimaryButton label={t('loans.loanOffers')} onPress={() => setStep(7)} />
           </Card>
         )}
 
@@ -514,8 +515,8 @@ export default function PersonalLoanScreen() {
         {step === 7 && (
           <View style={styles.card}>
             <SectionHeader
-              title="Compare Mock Lender Offers"
-              subtitle={`For ${formatINR(loanAmount)} • ${tenureMonths} months`}
+              title={t('loans.offerComparison')}
+              subtitle={`${formatINR(loanAmount)} • ${tenureMonths} ${t('loans.months')}`}
             />
             {PERSONAL_LOAN_OFFERS.map((offer) => {
               const active = selectedOffer.id === offer.id;
@@ -556,13 +557,13 @@ export default function PersonalLoanScreen() {
                       </Text>
                     </View>
                     <View>
-                      <Text style={[typography.metadata, { color: colors.textSecondary }]}>Interest</Text>
+                      <Text style={[typography.metadata, { color: colors.textSecondary }]}>{t('loans.interestRate')}</Text>
                       <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
                         {offer.interestRate}% p.a.
                       </Text>
                     </View>
                     <View>
-                      <Text style={[typography.metadata, { color: colors.textSecondary }]}>Fee</Text>
+                      <Text style={[typography.metadata, { color: colors.textSecondary }]}>{t('loans.processingFee')}</Text>
                       <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
                         {formatINR(fee)}
                       </Text>
@@ -573,7 +574,7 @@ export default function PersonalLoanScreen() {
             })}
 
             <PrimaryButton
-              label={`Select ${selectedOffer.lenderName}`}
+              label={`${t('common.continue')} — ${selectedOffer.lenderName}`}
               onPress={() => setStep(8)}
             />
           </View>
@@ -582,27 +583,27 @@ export default function PersonalLoanScreen() {
         {/* STEP 8: REVIEW APPLICATION */}
         {step === 8 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Review Application" subtitle="Tap Edit to modify any section" />
-            <ReviewSection title="Applicant" onEdit={() => setStep(3)}>
-              <RowPair label="Name" value={fullName} />
-              <RowPair label="Occupation" value={occupation} />
-              <RowPair label="City" value={city} />
+            <SectionHeader title={t('loans.reviewApplication')} subtitle={t('loans.editSectionHint')} />
+            <ReviewSection title={t('loans.personalDetails')} onEdit={() => setStep(3)}>
+              <RowPair label={t('loans.fullName')} value={fullName} />
+              <RowPair label={t('loans.employmentType')} value={occupation} />
+              <RowPair label={t('loans.city')} value={city} />
             </ReviewSection>
 
-            <ReviewSection title="Loan & Lender" onEdit={() => setStep(7)}>
-              <RowPair label="Lender" value={selectedOffer.lenderName} />
-              <RowPair label="Loan Amount" value={formatINR(loanAmount)} bold />
-              <RowPair label="Tenure" value={`${tenureMonths} Months`} />
-              <RowPair label="Interest Rate" value={`${calc.rate}% p.a.`} />
-              <RowPair label="Monthly EMI" value={formatINR(calc.emi)} bold />
-              <RowPair label="Processing Fee" value={formatINR(calc.processingFee)} />
+            <ReviewSection title={t('loans.loanOffers')} onEdit={() => setStep(7)}>
+              <RowPair label={t('loans.selectedLender')} value={selectedOffer.lenderName} />
+              <RowPair label={t('loans.loanAmount')} value={formatINR(loanAmount)} bold />
+              <RowPair label={t('loans.tenure')} value={`${tenureMonths} ${t('loans.months')}`} />
+              <RowPair label={t('loans.interestRate')} value={`${calc.rate}% p.a.`} />
+              <RowPair label={t('loans.monthlyEmi')} value={formatINR(calc.emi)} bold />
+              <RowPair label={t('loans.processingFee')} value={formatINR(calc.processingFee)} />
             </ReviewSection>
 
-            <ReviewSection title="Bank Account" onEdit={() => setStep(6)}>
-              <RowPair label="Disbursal A/c" value={bankSummary} />
+            <ReviewSection title={t('loans.bankSelection')} onEdit={() => setStep(6)}>
+              <RowPair label={t('loans.bankSelection')} value={bankSummary} />
             </ReviewSection>
 
-            <PrimaryButton label="Proceed to Consent" onPress={() => setStep(9)} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(9)} />
           </Card>
         )}
 
@@ -610,36 +611,32 @@ export default function PersonalLoanScreen() {
         {step === 9 && (
           <Card padding="lg" style={styles.card}>
             <SectionHeader
-              title="Required Consents (Demo)"
-              subtitle="All 4 checkboxes must be accepted to submit"
+              title={t('loans.consent')}
+              subtitle={t('loans.acceptAllConsents')}
             />
             <ConsentCheckbox
               checked={cTerms}
               onToggle={() => setCTerms((v) => !v)}
-              label="Terms and Conditions"
-              description="I acknowledge this is a simulated hackathon personal loan demo."
+              label={t('loans.consentTerms')}
             />
             <ConsentCheckbox
               checked={cPrivacy}
               onToggle={() => setCPrivacy((v) => !v)}
-              label="Privacy Consent"
-              description="Demo data remains stored locally in AsyncStorage on this device."
+              label={t('loans.consentPrivacy')}
             />
             <ConsentCheckbox
               checked={cCredit}
               onToggle={() => setCCredit((v) => !v)}
-              label="Simulated Credit Assessment Consent"
-              description="Authorize mock eligibility calculation (no real bureau pull)."
+              label={t('loans.consentCredit')}
             />
             <ConsentCheckbox
               checked={cApp}
               onToggle={() => setCApp((v) => !v)}
-              label="Loan Application Submission Consent"
-              description="Submit this mock application to view the tracking dashboard."
+              label={t('loans.consentSubmit')}
             />
 
             <PrimaryButton
-              label="Submit Demo Application"
+              label={t('loans.submitApplication')}
               variant="navy"
               disabled={!(cTerms && cPrivacy && cCredit && cApp)}
               onPress={handleSubmit}
@@ -654,29 +651,28 @@ export default function PersonalLoanScreen() {
               <CheckCircle2 size={44} color={colors.success} />
             </View>
             <Text style={[typography.screenTitle, { color: colors.textPrimary, textAlign: 'center' }]}>
-              Application Submitted
+              {t('loans.applicationSubmitted')}
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>
-              Status: Submitted / Under Review (Simulated Demo — no real loan approval or disbursal)
+              {t('common.demoDisclaimer')}
             </Text>
 
             <View style={[styles.summaryBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, width: '100%' }]}>
-              <RowPair label="Application ID" value={submittedApp.id} bold />
-              <RowPair label="Date" value={submittedApp.submittedDate} />
-              <RowPair label="Selected Lender" value={submittedApp.lenderName} />
-              <RowPair label="Requested Amount" value={formatINR(submittedApp.amount)} bold />
-              <RowPair label="Status" value="Submitted / Under Review" />
-              <RowPair label="Estimated Next Step" value="Mock lender review (Demo)" />
+              <RowPair label={t('loans.applicationId')} value={submittedApp.id} bold />
+              <RowPair label={t('loans.submitted')} value={submittedApp.submittedDate} />
+              <RowPair label={t('loans.selectedLender')} value={submittedApp.lenderName} />
+              <RowPair label={t('loans.requested')} value={formatINR(submittedApp.amount)} bold />
+              <RowPair label={t('loans.applicationStatus')} value={submittedApp.status} />
             </View>
 
             <View style={styles.ctaRow}>
               <PrimaryButton
-                label="Track Application"
+                label={t('loans.trackApplication')}
                 onPress={() => router.replace('/loans/status')}
                 style={styles.flex}
               />
               <SecondaryButton
-                label="Back to Loans"
+                label={t('nav.loans')}
                 onPress={() => router.replace('/loans')}
                 style={styles.flex}
               />
@@ -687,7 +683,7 @@ export default function PersonalLoanScreen() {
         <View style={styles.trust}>
           <ShieldCheck size={14} color={colors.success} />
           <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-            Simulated Paytm Personal Loan Prototype
+            {t('common.demoDisclaimer')}
           </Text>
         </View>
       </ScrollView>

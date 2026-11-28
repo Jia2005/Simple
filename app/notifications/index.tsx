@@ -21,6 +21,7 @@ import {
   EmptyState,
   ScreenContainer,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import type { NotificationItem } from '@/types';
@@ -28,17 +29,18 @@ import { haptics } from '@/utils/haptics';
 
 type NotifCategory = 'all' | NotificationItem['category'];
 
-const FILTER_TABS: { id: NotifCategory; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'payment', label: 'Payments' },
-  { id: 'offers', label: 'Offers' },
-  { id: 'recharge', label: 'Recharge' },
-  { id: 'bill', label: 'Bills' },
-  { id: 'rewards', label: 'Rewards' },
+const FILTER_TABS: { id: NotifCategory; labelKey: string }[] = [
+  { id: 'all', labelKey: 'common.all' },
+  { id: 'payment', labelKey: 'nav.payments' },
+  { id: 'offers', labelKey: 'notifications.offers' },
+  { id: 'recharge', labelKey: 'nav.recharge' },
+  { id: 'bill', labelKey: 'nav.bills' },
+  { id: 'rewards', labelKey: 'notifications.rewards' },
 ];
 
 export default function NotificationsScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const notifications = useAppStore((s) => s.notifications);
   const markNotificationRead = useAppStore((s) => s.markNotificationRead);
   const toggleNotificationRead = useAppStore((s) => s.toggleNotificationRead);
@@ -74,8 +76,12 @@ export default function NotificationsScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF">
       <AppHeader
-        title="Notifications"
-        subtitle={unreadCount > 0 ? `${unreadCount} unread alerts` : 'All caught up'}
+        title={t('notifications.title')}
+        subtitle={
+          unreadCount > 0
+            ? t('notifications.unreadAlerts', { count: unreadCount })
+            : t('notifications.allCaughtUp')
+        }
         showBack
         rightAccessory={
           <View style={styles.headerActions}>
@@ -84,11 +90,11 @@ export default function NotificationsScreen() {
                 onPress={() => {
                   haptics.light();
                   markAllNotificationsRead();
-                  showToast('All marked as read', 'success');
+                  showToast(t('notifications.allMarkedRead'), 'success');
                 }}
                 style={[styles.actionPill, { backgroundColor: colors.surfaceSubtle }]}
                 accessibilityRole="button"
-                accessibilityLabel="Mark all as read"
+                accessibilityLabel={t('notifications.markAllRead')}
               >
                 <CheckCheck size={15} color={colors.deepBlue} />
               </Pressable>
@@ -98,19 +104,19 @@ export default function NotificationsScreen() {
                 onPress={() => {
                   haptics.light();
                   openDialog({
-                    title: 'Clear all notifications?',
-                    message: 'This removes all demo alerts from your notification feed.',
-                    confirmLabel: 'Clear All',
+                    title: t('notifications.clearAllTitle'),
+                    message: t('notifications.clearAllMessage'),
+                    confirmLabel: t('notifications.clearAll'),
                     destructive: true,
                     onConfirm: () => {
                       clearNotifications();
-                      showToast('Notifications cleared', 'info');
+                      showToast(t('notifications.cleared'), 'info');
                     },
                   });
                 }}
                 style={[styles.actionPill, { backgroundColor: colors.errorLight }]}
                 accessibilityRole="button"
-                accessibilityLabel="Clear notifications"
+                accessibilityLabel={t('notifications.clearAll')}
               >
                 <Trash2 size={15} color={colors.error} />
               </Pressable>
@@ -132,7 +138,7 @@ export default function NotificationsScreen() {
           {FILTER_TABS.map((tab) => (
             <ActionButton
               key={tab.id}
-              label={tab.label}
+              label={t(tab.labelKey)}
               icon={
                 <Tag
                   size={12}
@@ -147,10 +153,10 @@ export default function NotificationsScreen() {
 
         {filtered.length === 0 ? (
           <EmptyState
-            title="No notifications here"
-            description="Payment alerts, bill reminders, recharge reminders, and rewards will appear here."
+            title={t('notifications.emptyTitle')}
+            description={t('notifications.emptyDesc')}
             icon={<BellOff size={26} color={colors.primary} />}
-            actionLabel={category !== 'all' ? 'Show All' : undefined}
+            actionLabel={category !== 'all' ? t('common.showAll') : undefined}
             onActionPress={category !== 'all' ? () => setCategory('all') : undefined}
           />
         ) : (
@@ -218,7 +224,7 @@ export default function NotificationsScreen() {
                             <MailOpen size={12} color={colors.textSecondary} />
                           )}
                           <Text style={[styles.readToggleText, { color: colors.primary }]}>
-                            {item.read ? 'Mark unread' : 'Mark read'}
+                            {item.read ? t('notifications.markUnread') : t('notifications.markRead')}
                           </Text>
                         </Pressable>
                       </View>

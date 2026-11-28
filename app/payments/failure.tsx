@@ -14,11 +14,13 @@ import {
   ScreenContainer,
   SecondaryButton,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { colors, radius, spacing, typography } from '@/theme';
 import { formatINR } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
 
 export default function PaymentFailureScreen() {
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{
     amount?: string;
     recipient?: string;
@@ -63,24 +65,24 @@ export default function PaymentFailureScreen() {
             </Animated.View>
           </View>
 
-          <Text style={styles.failTitle}>Payment Failed</Text>
+          <Text style={styles.failTitle}>{t('transfer.paymentFailed')}</Text>
           <Text style={typography.currencyLarge}>
             {formatINR(amountNum, true)}
           </Text>
-          <Text style={typography.bodySemibold}>To {recipient}</Text>
+          <Text style={typography.bodySemibold}>{recipient}</Text>
           <Text style={typography.caption}>{bankName}</Text>
         </Card>
 
         <Card padding="lg" style={styles.reasonCard}>
           <View style={styles.reasonHeader}>
             <AlertCircle size={18} color={colors.error} />
-            <Text style={typography.cardTitle}>Reason for Failure</Text>
+            <Text style={typography.cardTitle}>{t('transfer.failureReason')}</Text>
           </View>
           <Text style={[typography.body, styles.reasonText]}>{reason}</Text>
         </Card>
 
         <PrimaryButton
-          label="Retry Payment"
+          label={t('common.retry')}
           icon={<RotateCcw size={16} color={colors.white} />}
           onPress={() => {
             haptics.light();
@@ -93,7 +95,7 @@ export default function PaymentFailureScreen() {
         />
 
         <SecondaryButton
-          label="Go Home"
+          label={t('nav.home')}
           icon={<Home size={16} color={colors.deepBlue} />}
           onPress={() => {
             haptics.light();

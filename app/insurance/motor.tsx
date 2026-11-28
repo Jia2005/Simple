@@ -19,25 +19,27 @@ import {
   MOTOR_MAKES,
   type MotorPlan,
 } from '@/data/financialJourneys';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import type { InsuranceApplication } from '@/types';
 import { formatINR } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
 
-const STEPS = [
-  'Select Vehicle & Policy Type',
-  'Vehicle Details',
-  'Previous Insurance & NCB',
-  'Compare Motor Plans',
-  'Add-ons & Owner Details',
-  'Review & Mock Payment',
-  'Policy Application Submitted',
+const STEP_KEYS = [
+  'insurance.motorInsurance',
+  'insurance.vehicleDetails',
+  'insurance.previousPolicy',
+  'insurance.comparePlans',
+  'insurance.addons',
+  'insurance.payment',
+  'insurance.policyConfirmed',
 ];
 
 export default function MotorInsuranceScreen() {
   const { vehicle: vehicleParam } = useLocalSearchParams<{ vehicle?: string }>();
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const user = useAppStore((s) => s.user);
   const banks = useAppStore((s) => s.banks);
   const executeDemoPayment = useAppStore((s) => s.executeDemoPayment);
@@ -138,13 +140,13 @@ export default function MotorInsuranceScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF" keyboardAvoiding>
       <AppHeader
-        title={vehicleType === 'bike' ? 'Bike Insurance' : 'Car Insurance'}
-        subtitle="Comprehensive, OD & Third-Party (Demo)"
+        title={vehicleType === 'bike' ? t('insurance.bikeInsurance') : t('insurance.carInsurance')}
+        subtitle={t('common.demoJourney')}
         showBack
         onBackPress={goBack}
       />
 
-      <StepProgressBar currentStep={step} totalSteps={7} stepTitle={STEPS[step - 1]} />
+      <StepProgressBar currentStep={step} totalSteps={7} stepTitle={t(STEP_KEYS[step - 1])} />
 
       <ScrollView
         style={[styles.scroll, { backgroundColor: colors.background }]}
@@ -153,23 +155,23 @@ export default function MotorInsuranceScreen() {
       >
         {step === 1 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Choose Vehicle Category" />
+            <SectionHeader title={t('insurance.motorInsurance')} />
             <View style={styles.chipRow}>
               <ActionButton
-                label="Car Insurance"
+                label={t('insurance.carInsurance')}
                 icon={<Car size={14} color={vehicleType === 'car' ? '#FFFFFF' : colors.deepBlue} />}
                 active={vehicleType === 'car'}
                 onPress={() => handleVehicleSwitch('car')}
               />
               <ActionButton
-                label="Bike Insurance"
+                label={t('insurance.bikeInsurance')}
                 icon={<ShieldCheck size={14} color={vehicleType === 'bike' ? '#FFFFFF' : colors.deepBlue} />}
                 active={vehicleType === 'bike'}
                 onPress={() => handleVehicleSwitch('bike')}
               />
             </View>
 
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Journey Type</Text>
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.policyType')}</Text>
             <View style={styles.chipRow}>
               {(['Renew Insurance', 'Existing Vehicle', 'New Vehicle'] as const).map((jt) => (
                 <ActionButton
@@ -183,18 +185,18 @@ export default function MotorInsuranceScreen() {
             </View>
 
             <Field
-              label="Vehicle Registration Number"
+              label={t('insurance.vehicleNumber')}
               value={regNo}
-              onChangeText={(t) => setRegNo(t.toUpperCase())}
+              onChangeText={(v) => setRegNo(v.toUpperCase())}
             />
-            <PrimaryButton label="Continue to Vehicle Details" onPress={() => setStep(2)} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(2)} />
           </Card>
         )}
 
         {step === 2 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Vehicle Details (Mock)" subtitle={`Reg: ${regNo}`} />
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Make</Text>
+            <SectionHeader title={t('insurance.vehicleDetails')} subtitle={regNo} />
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.make')}</Text>
             <View style={styles.chipRow}>
               {makes.map((m) => (
                 <ActionButton
@@ -210,7 +212,7 @@ export default function MotorInsuranceScreen() {
               ))}
             </View>
 
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Model</Text>
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.model')}</Text>
             <View style={styles.chipRow}>
               {currentModels.map((mod) => (
                 <ActionButton
@@ -223,7 +225,7 @@ export default function MotorInsuranceScreen() {
               ))}
             </View>
 
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Fuel Type</Text>
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.fuelType')}</Text>
             <View style={styles.chipRow}>
               {(['Petrol', 'Diesel', 'CNG', 'EV'] as const).map((ft) => (
                 <ActionButton
@@ -236,16 +238,16 @@ export default function MotorInsuranceScreen() {
               ))}
             </View>
 
-            <Field label="Variant" value={variant} onChangeText={setVariant} />
-            <Field label="Registration Year" value={regYear} onChangeText={setRegYear} keyboardType="numeric" />
-            <Field label="RTO City" value={rto} onChangeText={setRto} />
-            <PrimaryButton label="Continue to Policy History" onPress={() => setStep(3)} />
+            <Field label={t('insurance.variant')} value={variant} onChangeText={setVariant} />
+            <Field label={t('insurance.regYear')} value={regYear} onChangeText={setRegYear} keyboardType="numeric" />
+            <Field label="RTO" value={rto} onChangeText={setRto} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(3)} />
           </Card>
         )}
 
         {step === 3 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Previous Policy & No Claim Bonus" />
+            <SectionHeader title={t('insurance.previousPolicy')} />
             <View style={styles.chipRow}>
               {(['Active', 'Expiring Soon', 'Expired'] as const).map((ps) => (
                 <ActionButton
@@ -257,16 +259,16 @@ export default function MotorInsuranceScreen() {
                 />
               ))}
             </View>
-            <Field label="Previous Policy Expiry Date" value={expiryDate} onChangeText={setExpiryDate} />
-            <Field label="Previous Insurer" value={prevInsurer} onChangeText={setPrevInsurer} />
+            <Field label={t('insurance.expiryDate')} value={expiryDate} onChangeText={setExpiryDate} />
+            <Field label={t('insurance.insurer')} value={prevInsurer} onChangeText={setPrevInsurer} />
             <ConsentCheckbox
               checked={claimMade}
               onToggle={() => setClaimMade((v) => !v)}
-              label="Claim made in previous policy year?"
+              label={t('insurance.claimMade')}
             />
             {!claimMade && (
               <>
-                <Text style={[styles.label, { color: colors.textPrimary }]}>No Claim Bonus (NCB)</Text>
+                <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.ncb')}</Text>
                 <View style={styles.chipRow}>
                   {['0%', '20%', '25%', '35%', '50%'].map((n) => (
                     <ActionButton
@@ -280,14 +282,14 @@ export default function MotorInsuranceScreen() {
                 </View>
               </>
             )}
-            <PrimaryButton label="Compare Motor Quotes" onPress={() => setStep(4)} />
+            <PrimaryButton label={t('insurance.comparePlans')} onPress={() => setStep(4)} />
           </Card>
         )}
 
         {step === 4 && (
           <View style={styles.card}>
             <SectionHeader
-              title={`${make} ${model} (${regYear}) Quotes`}
+              title={`${make} ${model} (${regYear})`}
               subtitle={`NCB ${claimMade ? '0%' : ncb} • ${fuelType}`}
             />
             <View style={styles.chipRow}>
@@ -313,7 +315,7 @@ export default function MotorInsuranceScreen() {
                         {plan.insurer}
                       </Text>
                       <Text style={[typography.caption, { color: colors.primary, fontWeight: '700' }]}>
-                        {plan.planType} • {idvVal > 0 ? `IDV ${formatINR(idvVal)}` : 'Statutory Cover'}
+                        {plan.planType} • {idvVal > 0 ? `IDV ${formatINR(idvVal)}` : 'Third-Party'}
                       </Text>
                     </View>
                     <Text style={[typography.currencySmall, { color: colors.deepBlue }]}>
@@ -324,7 +326,7 @@ export default function MotorInsuranceScreen() {
                     {plan.garages} • {plan.benefits.join(' • ')}
                   </Text>
                   <PrimaryButton
-                    label="Select Plan"
+                    label={t('insurance.selectPlan')}
                     size="sm"
                     onPress={() => {
                       setSelectedPlan(plan);
@@ -339,7 +341,7 @@ export default function MotorInsuranceScreen() {
 
         {step === 5 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Customize Add-ons & Owner Details" />
+            <SectionHeader title={t('insurance.addons')} />
             {MOTOR_ADDONS.map((ad) => {
               const price = Math.round(ad.price * bikeScale);
               const checked = addons.includes(ad.id);
@@ -356,28 +358,28 @@ export default function MotorInsuranceScreen() {
                 />
               );
             })}
-            <Field label="Vehicle Owner Name" value={ownerName} onChangeText={setOwnerName} />
-            <Field label="Owner Email (for Demo Policy Copy)" value={ownerEmail} onChangeText={setOwnerEmail} />
-            <PrimaryButton label={`Review (${formatINR(totalPremium)})`} onPress={() => setStep(6)} />
+            <Field label={t('loans.fullName')} value={ownerName} onChangeText={setOwnerName} />
+            <Field label={t('profile.email')} value={ownerEmail} onChangeText={setOwnerEmail} />
+            <PrimaryButton label={`${t('common.continue')} (${formatINR(totalPremium)})`} onPress={() => setStep(6)} />
           </Card>
         )}
 
         {step === 6 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Review & Mock Payment" subtitle="Simulated motor policy payment" />
+            <SectionHeader title={t('insurance.payment')} subtitle={t('common.demoDisclaimer')} />
             <View style={[styles.summaryBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
               <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
                 {selectedPlan.insurer} — {selectedPlan.planType}
               </Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                {make} {model} ({regNo}) • Owner: {ownerName}
+                {make} {model} ({regNo}) • {ownerName}
               </Text>
               <Text style={[typography.currencyMedium, { color: colors.deepBlue, marginTop: 4 }]}>
-                Total Premium: {formatINR(totalPremium)}
+                {t('insurance.premium')}: {formatINR(totalPremium)}
               </Text>
             </View>
             <PrimaryButton
-              label={`Pay ${formatINR(totalPremium)} (Demo)`}
+              label={`${t('common.pay')} ${formatINR(totalPremium)}`}
               variant="navy"
               loading={paying}
               onPress={handleMockPay}
@@ -389,14 +391,14 @@ export default function MotorInsuranceScreen() {
           <Card padding="lg" style={styles.confirmCard}>
             <CheckCircle2 size={46} color={colors.success} />
             <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>
-              Motor Proposal Submitted
+              {t('insurance.policyConfirmed')}
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>
-              ID: {submitted.id} • {submitted.insurer} • Status: Application Submitted (Demo)
+              {submitted.id} • {submitted.insurer}
             </Text>
             <View style={styles.ctaRow}>
-              <PrimaryButton label="Insurance Hub" onPress={() => router.replace('/insurance')} style={styles.flex} />
-              <SecondaryButton label="History" onPress={() => router.replace('/history')} style={styles.flex} />
+              <PrimaryButton label={t('insurance.insuranceHub')} onPress={() => router.replace('/insurance')} style={styles.flex} />
+              <SecondaryButton label={t('nav.history')} onPress={() => router.replace('/history')} style={styles.flex} />
             </View>
           </Card>
         )}

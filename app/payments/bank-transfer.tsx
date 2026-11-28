@@ -31,6 +31,7 @@ import {
   SecondaryButton,
   SectionHeader,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, typography } from '@/theme';
 import { haptics } from '@/utils/haptics';
@@ -76,6 +77,7 @@ const IFSC_BANK_PREFIX: Record<string, string> = {
 };
 
 export default function BankTransferHubScreen() {
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{
     benName?: string;
     benAcc?: string;
@@ -265,8 +267,8 @@ export default function BankTransferHubScreen() {
       keyboardAvoiding
     >
       <AppHeader
-        title="To Bank & Self A/c"
-        subtitle="IMPS • UPI • Instant Self Transfer"
+        title={t('nav.bankTransfer')}
+        subtitle={t('transfer.bankTransferSub')}
         showBack
       />
 
@@ -283,7 +285,7 @@ export default function BankTransferHubScreen() {
           contentContainerStyle={styles.tabsRow}
         >
           <ActionButton
-            label="To Bank A/c"
+            label={t('transfer.toBankAccount')}
             icon={
               <Landmark
                 size={14}
@@ -294,7 +296,7 @@ export default function BankTransferHubScreen() {
             onPress={() => setMode('bank')}
           />
           <ActionButton
-            label="To Self"
+            label={t('transfer.toSelf')}
             icon={
               <ArrowLeftRight
                 size={14}
@@ -305,7 +307,7 @@ export default function BankTransferHubScreen() {
             onPress={() => setMode('self')}
           />
           <ActionButton
-            label="UPI ID"
+            label={t('transfer.upiId')}
             icon={
               <AtSign
                 size={14}
@@ -316,12 +318,12 @@ export default function BankTransferHubScreen() {
             onPress={() => setMode('upi')}
           />
           <ActionButton
-            label="Mobile No."
+            label={t('transfer.toMobile')}
             icon={<Smartphone size={14} color={colors.deepBlue} />}
             onPress={() => router.push('/payments/contacts')}
           />
           <ActionButton
-            label="Beneficiaries"
+            label={t('home.beneficiaries')}
             icon={<Users size={14} color={colors.deepBlue} />}
             onPress={() => router.push('/payments/beneficiaries')}
           />
@@ -330,12 +332,12 @@ export default function BankTransferHubScreen() {
         {mode === 'bank' && (
           <Card padding="lg" style={styles.card}>
             <SectionHeader
-              title="Transfer to Bank Account"
-              subtitle="Instant IMPS / UPI settlement (Demo)"
+              title={t('transfer.toBankAccount')}
+              subtitle={t('transfer.bankTransferSub')}
             />
 
             <View style={styles.field}>
-              <Text style={styles.label}>Account Holder Name</Text>
+              <Text style={styles.label}>{t('transfer.accountHolderName')}</Text>
               <Controller
                 control={control}
                 name="holderName"
@@ -355,7 +357,7 @@ export default function BankTransferHubScreen() {
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>Account Number</Text>
+              <Text style={styles.label}>{t('transfer.accountNumber')}</Text>
               <Controller
                 control={control}
                 name="accountNumber"
@@ -382,7 +384,7 @@ export default function BankTransferHubScreen() {
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>Confirm Account Number</Text>
+              <Text style={styles.label}>{t('transfer.confirmAccountNumber')}</Text>
               <Controller
                 control={control}
                 name="confirmAccountNumber"
@@ -408,7 +410,7 @@ export default function BankTransferHubScreen() {
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>IFSC Code</Text>
+              <Text style={styles.label}>{t('transfer.ifscCode')}</Text>
               <Controller
                 control={control}
                 name="ifsc"

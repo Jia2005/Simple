@@ -20,12 +20,14 @@ import {
   ScreenContainer,
 } from '@/components';
 import { QUICK_CONTACTS } from '@/data/mockData';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, typography } from '@/theme';
 import { getInitials } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
 
 export default function SendMoneyScreen() {
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{
     name?: string;
     phone?: string;
@@ -134,8 +136,8 @@ export default function SendMoneyScreen() {
       keyboardAvoiding
     >
       <AppHeader
-        title="Send Money"
-        subtitle="Instant Zero-Fee UPI Transfer"
+        title={t('transfer.sendMoney')}
+        subtitle={t('transfer.instantUpi')}
         showBack
       />
 
@@ -157,14 +159,14 @@ export default function SendMoneyScreen() {
               <Text style={typography.cardTitle}>{recipientName}</Text>
               <Text style={typography.caption}>{recipientPhone}</Text>
               <Text style={[typography.metadata, { color: colors.deepBlue }]}>
-                UPI ID: {recipientUpi}
+                {t('transfer.upiId')}: {recipientUpi}
               </Text>
             </View>
           </View>
         </Card>
 
         <Card padding="lg" style={styles.amountCard}>
-          <Text style={typography.metadata}>Amount to Send</Text>
+          <Text style={typography.metadata}>{t('transfer.amountToSend')}</Text>
           <View style={styles.amountDisplay}>
             <Text style={styles.rupee}>₹</Text>
             <Text style={styles.digits} numberOfLines={1}>
@@ -176,7 +178,7 @@ export default function SendMoneyScreen() {
           <TextInput
             value={note}
             onChangeText={setNote}
-            placeholder="Add a message (optional)"
+            placeholder={t('transfer.addNote')}
             placeholderTextColor={colors.textMuted}
             style={styles.noteInput}
           />

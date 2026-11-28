@@ -19,6 +19,7 @@ import {
   DoMoreCard,
   FreeToolsCard,
   GrowMoneyCard,
+  LanguageSelector,
   LoansInsuranceCard,
   ModeToggle,
   PaytmLogo,
@@ -33,6 +34,7 @@ import {
   TravelBookingSection,
   UpiQuickActionsCard,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import { getInitials } from '@/utils/formatters';
@@ -40,6 +42,7 @@ import { haptics } from '@/utils/haptics';
 
 export default function HomeScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const appMode = useAppStore((s) => s.appMode);
   const user = useAppStore((s) => s.user);
   const transactions = useAppStore((s) => s.transactions);
@@ -58,13 +61,13 @@ export default function HomeScreen() {
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
-      showToast('Account synced', 'success', 'Latest UPI activity updated');
+      showToast(t('home.accountSynced'), 'success', t('home.latestUpiUpdated'));
     }, 700);
   };
 
   return (
     <ScreenContainer edges={['top', 'left', 'right']} backgroundColor="#F6F7F9">
-      {/* Real Paytm Minimal Top Bar: Blush SK Avatar + Paytm left, Classic|AI + Search + Bell right */}
+      {/* Paytm Top Bar: Avatar + Paytm left, Language + Classic|AI + Search + Bell right */}
       <View style={[styles.topBar, { backgroundColor: colors.background }]}>
         <View style={styles.topLeft}>
           <Pressable
@@ -74,11 +77,11 @@ export default function HomeScreen() {
             }}
             style={({ pressed }) => [pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Open profile"
+            accessibilityLabel={t('nav.profile')}
           >
             <Avatar
               initials={getInitials(user.name)}
-              size={38}
+              size={34}
               backgroundColor="#FADCE0"
               textColor="#B91C1C"
             />
@@ -87,6 +90,7 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.topRight}>
+          <LanguageSelector compact />
           <ModeToggle />
 
           <Pressable
@@ -97,9 +101,9 @@ export default function HomeScreen() {
             hitSlop={6}
             style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Search Paytm"
+            accessibilityLabel={t('nav.search')}
           >
-            <Search size={21} strokeWidth={2} color={colors.textPrimary} />
+            <Search size={19} strokeWidth={2} color={colors.textPrimary} />
           </Pressable>
 
           <Pressable
@@ -112,11 +116,11 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel={
               unreadCount > 0
-                ? `Notifications, ${unreadCount} unread`
-                : 'Notifications'
+                ? `${t('notifications.title')}, ${unreadCount}`
+                : t('notifications.title')
             }
           >
-            <Bell size={21} strokeWidth={2} color={colors.textPrimary} />
+            <Bell size={19} strokeWidth={2} color={colors.textPrimary} />
             {unreadCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>
@@ -177,8 +181,8 @@ export default function HomeScreen() {
           {/* Recent Transactions Preview */}
           <Card padding="lg" style={styles.recentCard}>
             <SectionHeader
-              title="Recent Transactions"
-              actionLabel="View All"
+              title={t('home.recentTransactions')}
+              actionLabel={t('common.viewAll')}
               onActionPress={() => {
                 haptics.light();
                 router.push('/history');
@@ -206,7 +210,7 @@ export default function HomeScreen() {
           <View style={styles.trustFooter}>
             <ShieldCheck size={15} strokeWidth={2} color={colors.success} />
             <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-              Secured by Paytm UPI • 256-bit Encrypted Demo
+              {t('home.securedByPaytm')}
             </Text>
           </View>
         </ScrollView>
@@ -216,8 +220,8 @@ export default function HomeScreen() {
       <BottomSheet
         visible={qrSheetVisible}
         onClose={() => setQrSheetVisible(false)}
-        title="Receive Money via UPI QR"
-        subtitle="Scan with any UPI app to pay directly to your primary bank"
+        title={t('home.receiveMoneyQr')}
+        subtitle={t('home.receiveMoneySubtitle')}
       >
         <View style={styles.qrSheetBody}>
           <View style={[styles.qrFrame, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
@@ -229,16 +233,16 @@ export default function HomeScreen() {
           </Text>
           <View style={styles.qrActions}>
             <SecondaryButton
-              label="Copy UPI ID"
+              label={t('home.copyUpiId')}
               icon={<Copy size={16} color={colors.deepBlue} />}
               onPress={() => {
                 setQrSheetVisible(false);
-                showToast('UPI ID copied', 'success', user.upiId);
+                showToast(t('home.upiIdCopied'), 'success', user.upiId);
               }}
               style={styles.flexBtn}
             />
             <PrimaryButton
-              label="Done"
+              label={t('common.done')}
               onPress={() => setQrSheetVisible(false)}
               style={styles.flexBtn}
             />
@@ -254,19 +258,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md + 2,
     paddingVertical: spacing.sm + 2,
     minHeight: 54,
   },
   topLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
+    gap: spacing.sm,
   },
   topRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   iconBtn: {
     padding: 2,

@@ -19,6 +19,7 @@ import {
   SearchBar,
   SectionHeader,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import type { Beneficiary } from '@/types';
@@ -34,6 +35,7 @@ const IFSC_MAP: Record<string, string> = {
 
 export default function BeneficiariesScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const beneficiaries = useAppStore((s) => s.beneficiaries);
   const addBeneficiary = useAppStore((s) => s.addBeneficiary);
   const updateBeneficiary = useAppStore((s) => s.updateBeneficiary);
@@ -125,15 +127,15 @@ export default function BeneficiariesScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF" keyboardAvoiding>
       <AppHeader
-        title="Saved Beneficiaries"
-        subtitle={`${beneficiaries.length} saved mock accounts`}
+        title={t('transfer.savedBeneficiaries')}
+        subtitle={`${beneficiaries.length} ${t('transfer.savedAccounts')}`}
         showBack
         rightAccessory={
           <Pressable
             onPress={openAdd}
             style={[styles.addIconBtn, { backgroundColor: colors.surfaceTint }]}
             accessibilityRole="button"
-            accessibilityLabel="Add beneficiary"
+            accessibilityLabel={t('transfer.addBeneficiary')}
           >
             <Plus size={18} color={colors.deepBlue} />
           </Pressable>
@@ -144,7 +146,7 @@ export default function BeneficiariesScreen() {
         <SearchBar
           value={query}
           onChangeText={setQuery}
-          placeholder="Search beneficiary, bank, or IFSC..."
+          placeholder={t('search.placeholder')}
         />
       </View>
 
@@ -154,8 +156,8 @@ export default function BeneficiariesScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <SectionHeader
-          title="Saved Accounts"
-          actionLabel="+ Add New"
+          title={t('transfer.savedAccounts')}
+          actionLabel={`+ ${t('transfer.addBeneficiary')}`}
           onActionPress={openAdd}
         />
 

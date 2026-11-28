@@ -26,12 +26,14 @@ import {
 } from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
 import { PaytmServiceTile, type PaytmIconName } from '@/components/common/PaytmIcon';
+import { useTranslation } from '@/hooks/useTranslation';
 import { radius, spacing, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
 // 1. Top Cashback Hero Banner with Animated Vector Confetti (Screenshot 1)
 export function CashbackHeroBanner() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const floatY = useSharedValue(0);
 
   useEffect(() => {
@@ -81,21 +83,21 @@ export function CashbackHeroBanner() {
           </Svg>
         </Animated.View>
 
-        <Text style={[styles.heroGet, { color: colors.textSecondary }]}>Get</Text>
+        <Text style={[styles.heroGet, { color: colors.textSecondary }]}>{t('home.heroGet')}</Text>
         <View style={styles.heroHeadlineRow}>
           <Text style={styles.heroAmount}>₹5</Text>
           <View style={styles.cashbackWordWrap}>
-            <Text style={styles.heroCashbackShadow}>CASHBACK</Text>
-            <Text style={styles.heroCashback}>CASHBACK</Text>
+            <Text style={styles.heroCashbackShadow}>{t('home.heroCashbackWord')}</Text>
+            <Text style={styles.heroCashback}>{t('home.heroCashbackWord')}</Text>
           </View>
         </View>
         <Text style={[styles.heroSub, { color: colors.textPrimary }]}>
-          On your next Paytm UPI payment
+          {t('home.heroNextPayment')}
         </Text>
         <View style={styles.heroPill}>
-          <Text style={styles.heroPillText}>Also, Get ₹50 Recharge Voucher</Text>
+          <Text style={styles.heroPillText}>{t('home.heroRechargeVoucher')}</Text>
         </View>
-        <Text style={[styles.heroTnc, { color: colors.textMuted }]}>T&C apply</Text>
+        <Text style={[styles.heroTnc, { color: colors.textMuted }]}>{t('home.tncApply')}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -104,6 +106,7 @@ export function CashbackHeroBanner() {
 // 2. Credit Score + Refer & Win + What's New Bento + Pills (Screenshot 1)
 export function CreditReferBento() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
 
   return (
     <Animated.View entering={FadeInDown.duration(380).delay(130)} style={styles.sectionGap}>
@@ -121,10 +124,10 @@ export function CreditReferBento() {
           </View>
           <View style={styles.bentoLeftBottom}>
             <Text style={[styles.bentoTitle, { color: colors.textPrimary }]}>
-              Credit Score
+              {t('home.creditScore')}
             </Text>
             <Text style={[styles.bentoSub, { color: colors.textSecondary }]}>
-              Free, 1-tap check : no impact on score
+              {t('home.creditScoreSub')}
             </Text>
           </View>
         </Card>
@@ -140,7 +143,7 @@ export function CreditReferBento() {
           >
             <Users size={22} strokeWidth={1.6} color="#6B7280" />
             <Text style={[styles.bentoTitle, { color: colors.textPrimary }]}>
-              Refer & Win
+              {t('home.referWin')}
             </Text>
           </Card>
 
@@ -154,7 +157,7 @@ export function CreditReferBento() {
           >
             <Zap size={22} strokeWidth={1.6} color="#6B7280" />
             <Text style={[styles.bentoTitle, { color: colors.textPrimary }]}>
-              What’s New
+              {t('home.whatsNew')}
             </Text>
           </Card>
         </View>
@@ -172,7 +175,7 @@ export function CreditReferBento() {
         >
           <ShieldCheck size={15} color="#0B4696" />
           <Text style={[styles.quickPillText, { color: colors.textPrimary }]}>
-            UPI Safety Tips
+            {t('home.upiSafetyTips')}
           </Text>
         </Pressable>
 
@@ -182,7 +185,7 @@ export function CreditReferBento() {
         >
           <Gift size={15} color="#0B4696" />
           <Text style={[styles.quickPillText, { color: colors.textPrimary }]}>
-            Cashback Offers
+            {t('home.cashbackOffers')}
           </Text>
         </Pressable>
 
@@ -192,7 +195,7 @@ export function CreditReferBento() {
         >
           <Wallet size={15} color="#0B4696" />
           <Text style={[styles.quickPillText, { color: colors.textPrimary }]}>
-            UPI Lite
+            {t('home.upiLite')}
           </Text>
         </Pressable>
 
@@ -202,7 +205,7 @@ export function CreditReferBento() {
         >
           <Users size={15} color="#0B4696" />
           <Text style={[styles.quickPillText, { color: colors.textPrimary }]}>
-            Beneficiaries
+            {t('home.beneficiaries')}
           </Text>
         </Pressable>
       </ScrollView>
@@ -213,18 +216,19 @@ export function CreditReferBento() {
 // 3. Grow Your Money Card (Screenshot 2)
 export function GrowMoneyCard() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const items: { id: string; label: string; route: Href; icon: PaytmIconName }[] = [
-    { id: 'gold', label: 'Save in Gold', route: '/gold', icon: 'gold' },
-    { id: 'silver', label: 'Save Silver\nDaily', route: '/gold', icon: 'silver' },
-    { id: 'mf', label: 'Mutual Fund', route: '/gold', icon: 'mutual-fund' },
-    { id: 'ipo', label: 'Apply\nfor IPOs', route: '/services', icon: 'ipo' },
+    { id: 'gold', label: t('home.saveInGold'), route: '/gold', icon: 'gold' },
+    { id: 'silver', label: t('home.saveSilverDaily'), route: '/gold', icon: 'silver' },
+    { id: 'mf', label: t('home.mutualFund'), route: '/gold', icon: 'mutual-fund' },
+    { id: 'ipo', label: t('home.applyIpos'), route: '/services', icon: 'ipo' },
   ];
 
   return (
     <Animated.View entering={FadeInDown.duration(380).delay(200)}>
       <Card padding="lg" style={styles.sectionGap}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          Grow Your Money
+          {t('home.growYourMoney')}
         </Text>
         <View style={styles.grid4}>
           {items.map((item) => (
@@ -244,18 +248,19 @@ export function GrowMoneyCard() {
 // 4. Loans & Insurance Card (Screenshot 2)
 export function LoansInsuranceCard() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const top4: { id: string; label: string; route: Href; icon: PaytmIconName }[] = [
-    { id: 'loan', label: 'Loan', route: '/loans', icon: 'loan' },
-    { id: 'postpaid', label: 'Paytm\nPostpaid', route: '/postpaid', icon: 'postpaid' },
-    { id: 'cc', label: 'Get Credit\nCard', route: '/bills/credit-card', icon: 'credit-card' },
-    { id: 'car', label: 'Car\nInsurance', route: '/insurance/motor?vehicle=car', icon: 'car-insurance' },
+    { id: 'loan', label: t('home.loan'), route: '/loans', icon: 'loan' },
+    { id: 'postpaid', label: t('home.paytmPostpaid'), route: '/postpaid', icon: 'postpaid' },
+    { id: 'cc', label: t('home.getCreditCard'), route: '/bills/credit-card', icon: 'credit-card' },
+    { id: 'car', label: t('home.carInsurance'), route: '/insurance/motor?vehicle=car', icon: 'car-insurance' },
   ];
 
   return (
     <Animated.View entering={FadeInDown.duration(380).delay(230)}>
       <Card padding="lg" style={styles.sectionGap}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          Loans & Insurance
+          {t('home.loansAndInsurance')}
         </Text>
         <View style={[styles.grid4, { marginBottom: spacing.lg }]}>
           {top4.map((item) => (
@@ -279,7 +284,7 @@ export function LoansInsuranceCard() {
           >
             <Bike size={15} color={colors.deepBlue} />
             <Text style={[styles.subPillText, { color: colors.textPrimary }]}>
-              Bike Insurance
+              {t('home.bikeInsurance')}
             </Text>
           </Pressable>
 
@@ -289,7 +294,7 @@ export function LoansInsuranceCard() {
           >
             <HeartPulse size={15} color={colors.deepBlue} />
             <Text style={[styles.subPillText, { color: colors.textPrimary }]}>
-              Health Insurance
+              {t('home.healthInsurance')}
             </Text>
           </Pressable>
 
@@ -299,7 +304,7 @@ export function LoansInsuranceCard() {
           >
             <Briefcase size={15} color={colors.deepBlue} />
             <Text style={[styles.subPillText, { color: colors.textPrimary }]}>
-              Merchant Loan
+              {t('home.merchantLoan')}
             </Text>
           </Pressable>
 
@@ -309,7 +314,7 @@ export function LoansInsuranceCard() {
           >
             <Shield size={15} color={colors.deepBlue} />
             <Text style={[styles.subPillText, { color: colors.textPrimary }]}>
-              Term Life
+              {t('home.termLife')}
             </Text>
           </Pressable>
         </ScrollView>
@@ -321,6 +326,7 @@ export function LoansInsuranceCard() {
 // 5. Free Tools Illustrated & Animated Pastel Cards (Screenshot 3)
 export function FreeToolsCard() {
   const { colors, isDark } = useThemeColors();
+  const { t } = useTranslation();
   const coinFloat = useSharedValue(0);
 
   useEffect(() => {
@@ -342,7 +348,7 @@ export function FreeToolsCard() {
     <Animated.View entering={FadeInDown.duration(380).delay(260)}>
       <Card padding="lg" style={styles.sectionGap}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          Free Tools
+          {t('home.freeTools')}
         </Text>
         <ScrollView
           horizontal
@@ -361,7 +367,7 @@ export function FreeToolsCard() {
             ]}
           >
             <Text style={[styles.toolTitle, { color: colors.textPrimary }]}>
-              Check Your{'\n'}Credit Score
+              {t('home.checkCreditScore')}
             </Text>
             <View style={styles.gaugeContainer}>
               <View style={styles.scoreBadge}>
@@ -402,7 +408,7 @@ export function FreeToolsCard() {
             ]}
           >
             <Text style={[styles.toolTitle, { color: colors.textPrimary }]}>
-              Round Up{'\n'}Spends In Gold
+              {t('home.roundUpGold')}
             </Text>
             <View style={styles.goldIllustration}>
               <Animated.View style={[styles.coinsRow, coinAnim]}>
@@ -435,7 +441,7 @@ export function FreeToolsCard() {
             ]}
           >
             <Text style={[styles.toolTitle, { color: colors.textPrimary }]}>
-              Track Your{'\n'}Spends
+              {t('home.trackYourSpends')}
             </Text>
             <View style={styles.spendPreview}>
               <View style={styles.spendRow}>
@@ -471,18 +477,19 @@ export function FreeToolsCard() {
 // 6. Do More with Paytm + App Store 4% Off Pill (Screenshot 3)
 export function DoMoreCard() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const items: { id: string; label: string; route: Href; icon: PaytmIconName }[] = [
-    { id: 'deals', label: 'Claim\nDeals', route: '/(tabs)/offers', icon: 'deals' },
-    { id: 'vouchers', label: 'Gift\nVouchers', route: '/(tabs)/offers', icon: 'vouchers' },
-    { id: 'cb', label: 'Cashback\n& Offers', route: '/(tabs)/offers', icon: 'cashback' },
-    { id: 'all', label: 'See All\nServices', route: '/services', icon: 'all-services' },
+    { id: 'deals', label: t('home.claimDeals'), route: '/(tabs)/offers', icon: 'deals' },
+    { id: 'vouchers', label: t('home.giftVouchers'), route: '/(tabs)/offers', icon: 'vouchers' },
+    { id: 'cb', label: t('home.cashbackOffersShort'), route: '/(tabs)/offers', icon: 'cashback' },
+    { id: 'all', label: t('home.seeAllServices'), route: '/services', icon: 'all-services' },
   ];
 
   return (
     <Animated.View entering={FadeInDown.duration(380).delay(290)}>
       <Card padding="lg" style={styles.sectionGap}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          Do More with Paytm
+          {t('home.doMoreWithPaytm')}
         </Text>
         <View style={[styles.grid4, { marginBottom: spacing.md }]}>
           {items.map((item) => (
@@ -506,7 +513,7 @@ export function DoMoreCard() {
             <Smartphone size={11} color="#FFFFFF" />
           </View>
           <Text style={[styles.appStoreText, { color: colors.textPrimary }]}>
-            App Store  |  4% Off
+            {t('home.appStoreOff')}
           </Text>
         </Pressable>
       </Card>
@@ -517,6 +524,7 @@ export function DoMoreCard() {
 // 7. Promoted Partner Brands Card (Screenshot 3)
 export function PromotedBrandsCard() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
 
   const brands: {
     id: string;
@@ -525,7 +533,7 @@ export function PromotedBrandsCard() {
     bg: string;
     route: Href;
   }[] = [
-    { id: 'b-axis', label: 'Term Plan\n₹595/month', short: 'A', bg: '#8B1538', route: '/insurance/life' },
+    { id: 'b-axis', label: t('home.termPlanPrice'), short: 'A', bg: '#8B1538', route: '/insurance/life' },
     { id: 'b-hdfc', label: 'HDFC Life', short: 'HL', bg: '#DC2626', route: '/insurance/life' },
     { id: 'b-hsbc', label: 'HSBC Credit', short: 'H', bg: '#E11D48', route: '/bills/credit-card' },
     { id: 'b-airtel', label: 'Airtel', short: 'a', bg: '#EF4444', route: '/recharge' },
@@ -535,7 +543,7 @@ export function PromotedBrandsCard() {
     <Animated.View entering={FadeInDown.duration(380).delay(320)}>
       <Card padding="lg" style={styles.sectionGap}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          Promoted
+          {t('home.promoted')}
         </Text>
         <View style={styles.grid4}>
           {brands.map((b) => (

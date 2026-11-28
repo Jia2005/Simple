@@ -19,20 +19,22 @@ import {
   SecondaryButton,
   SectionHeader,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { gradients, radius, spacing, typography, useThemeColors } from '@/theme';
 import { formatINR } from '@/utils/formatters';
 
 export default function LoansHubScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const activeLoans = useAppStore((s) => s.activeLoans);
   const loanApplications = useAppStore((s) => s.loanApplications);
 
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF">
       <AppHeader
-        title="Loans & Credit"
-        subtitle="Personal, Merchant & Postpaid (Demo)"
+        title={t('loans.hubTitle')}
+        subtitle={t('loans.hubSubtitle')}
         showBack
       />
 
@@ -42,10 +44,10 @@ export default function LoansHubScreen() {
         showsVerticalScrollIndicator={false}
       >
         <PromotionalCard
-          badge="PERSONAL LOAN • DEMO"
-          title="Instant Personal Loans up to ₹10 Lakh"
-          subtitle="100% digital mock journey • Zero CIBIL impact eligibility check • Flexible 6–60 month tenure."
-          ctaLabel="Apply for Personal Loan"
+          badge={t('loans.personalLoanBadge')}
+          title={t('loans.personalLoanHeroTitle')}
+          subtitle={t('loans.personalLoanHeroSub')}
+          ctaLabel={t('ai.actionApplyPersonalLoan')}
           gradientColors={gradients.navyPromo}
           icon={<BadgeIndianRupee size={26} color="#FFFFFF" />}
           onPress={() => router.push('/loans/personal')}
@@ -53,10 +55,10 @@ export default function LoansHubScreen() {
         />
 
         <PromotionalCard
-          badge="PAYTM FOR BUSINESS"
-          title="Merchant Business Loans up to ₹10 Lakh"
-          subtitle="Working capital tailored for QR merchants with flexible daily/weekly repayment."
-          ctaLabel="Explore Merchant Loan"
+          badge={t('loans.merchantLoanBadge')}
+          title={t('loans.merchantLoanHeroTitle')}
+          subtitle={t('loans.merchantLoanHeroSub')}
+          ctaLabel={t('loans.exploreMerchantLoan')}
           gradientColors={gradients.paytmBlue}
           icon={<Briefcase size={26} color="#FFFFFF" />}
           onPress={() => router.push('/loans/merchant')}
@@ -64,8 +66,8 @@ export default function LoansHubScreen() {
         />
 
         <SectionHeader
-          title="Manage Your Credit"
-          subtitle="Active loans, applications & postpaid"
+          title={t('loans.manageCredit')}
+          subtitle={t('loans.manageCreditSub')}
         />
 
         <View style={styles.grid}>
@@ -74,17 +76,17 @@ export default function LoansHubScreen() {
               <ClipboardList size={20} color={colors.deepBlue} />
             </View>
             <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>
-              My Loans
+              {t('loans.myLoans')}
             </Text>
             <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-              {activeLoans.length} Active •{' '}
+              {activeLoans.length} •{' '}
               {formatINR(
                 activeLoans.reduce((s, l) => s + l.outstandingAmount, 0)
               )}{' '}
-              outstanding
+              {t('loans.outstanding')}
             </Text>
             <SecondaryButton
-              label="Open Dashboard"
+              label={t('loans.openDashboard')}
               size="sm"
               onPress={() => router.push('/loans/my-loans')}
               style={styles.smallCta}
@@ -96,13 +98,13 @@ export default function LoansHubScreen() {
               <Clock size={20} color={colors.amber} />
             </View>
             <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>
-              Track Status
+              {t('loans.trackStatus')}
             </Text>
             <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-              {loanApplications.length} submitted application(s)
+              {t('loans.submittedCount', { count: loanApplications.length })}
             </Text>
             <SecondaryButton
-              label="Track Now"
+              label={t('loans.trackNow')}
               size="sm"
               onPress={() => router.push('/loans/status')}
               style={styles.smallCta}
@@ -117,15 +119,15 @@ export default function LoansHubScreen() {
             </View>
             <View style={styles.flex}>
               <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>
-                Paytm Postpaid Credit Line
+                {t('loans.postpaidCreditLine')}
               </Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                Spend now, repay next month at 0% fee (Demo)
+                {t('loans.postpaidSub')}
               </Text>
             </View>
           </View>
           <PrimaryButton
-            label="View Postpaid Limit"
+            label={t('loans.viewPostpaidLimit')}
             size="sm"
             onPress={() => router.push('/postpaid')}
             style={styles.smallCta}
@@ -136,7 +138,7 @@ export default function LoansHubScreen() {
           <View style={styles.partnerHeader}>
             <Building2 size={16} color={colors.deepBlue} />
             <Text style={[typography.bodySemibold, { color: colors.deepBlue }]}>
-              Simulated NBFC Lending Partners
+              {t('loans.lendingPartners')}
             </Text>
           </View>
           <Text style={[typography.metadata, { color: colors.textSecondary }]}>
@@ -147,7 +149,7 @@ export default function LoansHubScreen() {
         <View style={styles.trust}>
           <ShieldCheck size={14} color={colors.success} />
           <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-            Frontend Demo Only — No real credit checks or loan disbursals
+            {t('common.demoDisclaimer')}
           </Text>
         </View>
       </ScrollView>

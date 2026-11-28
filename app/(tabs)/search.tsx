@@ -23,6 +23,7 @@ import {
 } from '@/components';
 import { ALL_SERVICES } from '@/constants/services';
 import { QUICK_CONTACTS, TRENDING_SEARCHES } from '@/data/mockData';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
@@ -35,6 +36,7 @@ function fuzzyMatch(haystack: string, query: string): boolean {
 
 export default function UniversalSearchScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const recentSearches = useAppStore((s) => s.recentSearches);
   const transactions = useAppStore((s) => s.transactions);
@@ -94,8 +96,8 @@ export default function UniversalSearchScreen() {
       keyboardAvoiding
     >
       <AppHeader
-        title="Search Paytm"
-        subtitle="Contacts, payments, bills, travel & offers"
+        title={t('search.title')}
+        subtitle={t('search.subtitle')}
       />
 
       <View
@@ -107,7 +109,7 @@ export default function UniversalSearchScreen() {
         <SearchBar
           value={query}
           onChangeText={setQuery}
-          placeholder="Search contacts, bills, flights, offers..."
+          placeholder={t('search.placeholder')}
           onSubmitEditing={() => addRecentSearch(query)}
         />
       </View>
@@ -122,20 +124,20 @@ export default function UniversalSearchScreen() {
           <Card padding="md" style={styles.sectionCard}>
             <View style={styles.recentHeader}>
               <Text style={[typography.sectionTitle, { color: colors.textPrimary }]}>
-                Recent Searches
+                {t('search.recentSearches')}
               </Text>
               <Pressable
                 onPress={() => {
                   haptics.light();
                   clearRecentSearches();
-                  showToast('Recent searches cleared', 'info');
+                  showToast(t('profile.searchCleared'), 'info');
                 }}
                 style={styles.clearBtn}
                 accessibilityRole="button"
               >
                 <Trash2 size={14} color={colors.textSecondary} />
                 <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                  Clear
+                  {t('common.clear')}
                 </Text>
               </Pressable>
             </View>
@@ -155,7 +157,7 @@ export default function UniversalSearchScreen() {
 
         {!normalized && (
           <Card padding="md" style={styles.sectionCard}>
-            <SectionHeader title="Popular Shortcuts" />
+            <SectionHeader title={t('search.popularShortcuts')} />
             <View style={styles.chipWrap}>
               {TRENDING_SEARCHES.map((term) => (
                 <ActionButton
@@ -172,10 +174,10 @@ export default function UniversalSearchScreen() {
 
         {!hasResults ? (
           <EmptyState
-            title="No matching results"
-            description={`Nothing matched "${query}". Try searching for recharge, electricity, flights, Priya, or cashback.`}
+            title={t('search.noResults')}
+            description={t('search.noResultsDesc', { query })}
             icon={<SearchX size={28} color={colors.primary} />}
-            actionLabel="Reset Search"
+            actionLabel={t('search.resetSearch')}
             onActionPress={() => setQuery('')}
           />
         ) : (
@@ -185,8 +187,8 @@ export default function UniversalSearchScreen() {
                 <SectionHeader
                   title={
                     normalized
-                      ? `Services, Bills & Travel (${matchedServices.length})`
-                      : 'Popular Services'
+                      ? `${t('search.servicesAndBills')} (${matchedServices.length})`
+                      : t('search.popularServices')
                   }
                 />
                 <View style={styles.serviceGrid}>
@@ -213,8 +215,8 @@ export default function UniversalSearchScreen() {
                 <SectionHeader
                   title={
                     normalized
-                      ? `Contacts (${matchedContacts.length})`
-                      : 'Quick Pay Contacts'
+                      ? `${t('search.contacts')} (${matchedContacts.length})`
+                      : t('search.quickPayContacts')
                   }
                 />
                 {matchedContacts.map((contact, idx) => (
@@ -267,7 +269,7 @@ export default function UniversalSearchScreen() {
                       ]}
                     >
                       <Text style={[styles.payBadgeText, { color: colors.deepBlue }]}>
-                        Pay
+                        {t('common.pay')}
                       </Text>
                       <ArrowUpRight size={13} color={colors.deepBlue} />
                     </View>
@@ -279,8 +281,8 @@ export default function UniversalSearchScreen() {
             {matchedTransactions.length > 0 && (
               <Card padding="md" style={styles.sectionCard}>
                 <SectionHeader
-                  title={`Past Payments (${matchedTransactions.length})`}
-                  actionLabel="History"
+                  title={`${t('search.pastPayments')} (${matchedTransactions.length})`}
+                  actionLabel={t('nav.history')}
                   onActionPress={() => router.push('/history')}
                 />
                 {matchedTransactions.map((txn, idx) => (
@@ -302,8 +304,8 @@ export default function UniversalSearchScreen() {
             {matchedOffers.length > 0 && (
               <Card padding="md" style={styles.sectionCard}>
                 <SectionHeader
-                  title={`Matching Offers (${matchedOffers.length})`}
-                  actionLabel="All Offers"
+                  title={`${t('search.matchingOffers')} (${matchedOffers.length})`}
+                  actionLabel={t('offers.allOffers')}
                   onActionPress={() => router.push('/(tabs)/offers')}
                 />
                 {matchedOffers.map((offer, idx) => (

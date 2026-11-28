@@ -24,6 +24,7 @@ import {
   SectionHeader,
   TransactionRow,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import type { Transaction } from '@/types';
@@ -42,28 +43,28 @@ type CategoryFilter =
   | 'recharge'
   | 'bills';
 
-const DATE_FILTERS: { id: DateFilter; label: string }[] = [
-  { id: 'all', label: 'All Dates' },
-  { id: 'today', label: 'Today' },
-  { id: 'yesterday', label: 'Yesterday' },
-  { id: 'earlier', label: 'Earlier' },
+const DATE_FILTERS: { id: DateFilter; labelKey: string }[] = [
+  { id: 'all', labelKey: 'history.allDates' },
+  { id: 'today', labelKey: 'history.today' },
+  { id: 'yesterday', labelKey: 'history.yesterday' },
+  { id: 'earlier', labelKey: 'history.earlier' },
 ];
 
-const STATUS_FILTERS: { id: StatusFilter; label: string }[] = [
-  { id: 'all', label: 'Any Status' },
-  { id: 'completed', label: 'Completed' },
-  { id: 'pending', label: 'Pending' },
-  { id: 'failed', label: 'Failed' },
+const STATUS_FILTERS: { id: StatusFilter; labelKey: string }[] = [
+  { id: 'all', labelKey: 'history.anyStatus' },
+  { id: 'completed', labelKey: 'history.completed' },
+  { id: 'pending', labelKey: 'history.pending' },
+  { id: 'failed', labelKey: 'history.failed' },
 ];
 
-const CATEGORY_FILTERS: { id: CategoryFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'bank', label: 'Bank Transfer' },
-  { id: 'upi', label: 'UPI' },
-  { id: 'loan', label: 'Loan' },
-  { id: 'insurance', label: 'Insurance' },
-  { id: 'recharge', label: 'Recharge' },
-  { id: 'bills', label: 'Bill Payments' },
+const CATEGORY_FILTERS: { id: CategoryFilter; labelKey: string }[] = [
+  { id: 'all', labelKey: 'common.all' },
+  { id: 'bank', labelKey: 'nav.bankTransfer' },
+  { id: 'upi', labelKey: 'transfer.upiTransfer' },
+  { id: 'loan', labelKey: 'nav.loans' },
+  { id: 'insurance', labelKey: 'nav.insurance' },
+  { id: 'recharge', labelKey: 'nav.recharge' },
+  { id: 'bills', labelKey: 'nav.bills' },
 ];
 
 function matchesCategory(txn: Transaction, cat: CategoryFilter): boolean {
@@ -78,6 +79,7 @@ function matchesCategory(txn: Transaction, cat: CategoryFilter): boolean {
 
 export default function BalanceAndHistoryScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const banks = useAppStore((s) => s.banks);
   const transactions = useAppStore((s) => s.transactions);
   const hiddenIds = useAppStore((s) => s.hiddenTransactionIds);
@@ -122,8 +124,8 @@ export default function BalanceAndHistoryScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF">
       <AppHeader
-        title="Balance & History"
-        subtitle="Mock Balance Dashboard & Passbook"
+        title={t('history.title')}
+        subtitle={t('history.passbookSub')}
         showBack
       />
 
@@ -137,7 +139,7 @@ export default function BalanceAndHistoryScreen() {
           <View style={styles.balTop}>
             <View>
               <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                Total Mock Balance (Demo Only)
+                {t('history.totalBalance')}
               </Text>
               <Text style={[typography.currencyLarge, { color: colors.deepBlue }]}>
                 {balanceVisible ? formatINR(totalMockBalance, true) : '₹ •••••••'}
@@ -160,7 +162,7 @@ export default function BalanceAndHistoryScreen() {
                 <Eye size={15} color={colors.deepBlue} />
               )}
               <Text style={[styles.eyeText, { color: colors.deepBlue }]}>
-                {balanceVisible ? 'Hide' : 'Show'}
+                {balanceVisible ? t('history.hide') : t('history.show')}
               </Text>
             </Pressable>
           </View>
@@ -199,15 +201,15 @@ export default function BalanceAndHistoryScreen() {
           </ScrollView>
 
           <SecondaryButton
-            label="Download Demo Statement (PDF)"
+            label={t('history.downloadStatement')}
             icon={<Download size={15} color={colors.deepBlue} />}
             size="sm"
             onPress={() => {
               haptics.success();
               showToast(
-                'Statement Downloaded',
+                t('loans.statementDownloaded'),
                 'success',
-                'Paytm_Demo_Statement_Nov2026.pdf saved locally'
+                'Paytm_Demo_Statement_Nov2026.pdf'
               );
             }}
           />
@@ -217,7 +219,7 @@ export default function BalanceAndHistoryScreen() {
         <SearchBar
           value={query}
           onChangeText={setQuery}
-          placeholder="Search merchant, UPI ref, or bank..."
+          placeholder={t('history.searchPlaceholder')}
           style={styles.searchBar}
         />
 
@@ -228,19 +230,19 @@ export default function BalanceAndHistoryScreen() {
           style={styles.filterScroll}
         >
           <ActionButton
-            label="All"
+            label={t('common.all')}
             icon={<Filter size={12} color={direction === 'all' ? '#FFFFFF' : colors.textSecondary} />}
             active={direction === 'all'}
             onPress={() => setDirection('all')}
           />
           <ActionButton
-            label="Incoming"
+            label={t('history.incoming')}
             icon={<ArrowDownLeft size={12} color={direction === 'credit' ? '#FFFFFF' : colors.success} />}
             active={direction === 'credit'}
             onPress={() => setDirection('credit')}
           />
           <ActionButton
-            label="Outgoing"
+            label={t('history.outgoing')}
             icon={<ArrowUpRight size={12} color={direction === 'debit' ? '#FFFFFF' : colors.textSecondary} />}
             active={direction === 'debit'}
             onPress={() => setDirection('debit')}
@@ -248,7 +250,7 @@ export default function BalanceAndHistoryScreen() {
           {DATE_FILTERS.map((df) => (
             <ActionButton
               key={df.id}
-              label={df.label}
+              label={t(df.labelKey)}
               icon={<Calendar size={12} color={dateFilter === df.id ? '#FFFFFF' : colors.textSecondary} />}
               active={dateFilter === df.id}
               onPress={() => setDateFilter(df.id)}
@@ -265,7 +267,7 @@ export default function BalanceAndHistoryScreen() {
           {CATEGORY_FILTERS.map((cf) => (
             <ActionButton
               key={cf.id}
-              label={cf.label}
+              label={t(cf.labelKey)}
               icon={<Tag size={12} color={category === cf.id ? '#FFFFFF' : colors.primary} />}
               active={category === cf.id}
               onPress={() => setCategory(cf.id)}
@@ -274,7 +276,7 @@ export default function BalanceAndHistoryScreen() {
           {STATUS_FILTERS.map((sf) => (
             <ActionButton
               key={sf.id}
-              label={sf.label}
+              label={t(sf.labelKey)}
               icon={<Filter size={12} color={statusFilter === sf.id ? '#FFFFFF' : colors.textSecondary} />}
               active={statusFilter === sf.id}
               onPress={() => setStatusFilter(sf.id)}
@@ -284,17 +286,17 @@ export default function BalanceAndHistoryScreen() {
 
         <Card padding="md">
           <SectionHeader
-            title={`Transactions (${filtered.length})`}
+            title={`${t('nav.transactions')} (${filtered.length})`}
             subtitle={
               hiddenIds.length > 0
-                ? `${hiddenIds.length} hidden via demo control`
-                : 'Tap any item for full receipt'
+                ? t('profile.hiddenCount', { count: hiddenIds.length })
+                : t('history.tapForReceipt')
             }
             actionLabel={
               hiddenIds.length > 0
                 ? showHidden
-                  ? 'Hide Hidden'
-                  : 'Show Hidden'
+                  ? t('history.hide')
+                  : t('history.show')
                 : undefined
             }
             onActionPress={
@@ -304,8 +306,8 @@ export default function BalanceAndHistoryScreen() {
 
           {filtered.length === 0 ? (
             <EmptyState
-              title="No matching transactions"
-              description="Adjust your search query, date, or category filters to view demo transactions."
+              title={t('history.noTransactions')}
+              description={t('history.noTransactionsDesc')}
               icon={<Receipt size={26} color={colors.primary} />}
               actionLabel="Reset All Filters"
               onActionPress={() => {

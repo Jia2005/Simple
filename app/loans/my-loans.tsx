@@ -18,6 +18,7 @@ import {
   SecondaryButton,
   SectionHeader,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import type { ActiveLoan } from '@/types';
@@ -26,6 +27,7 @@ import { haptics } from '@/utils/haptics';
 
 export default function MyLoansScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const activeLoans = useAppStore((s) => s.activeLoans);
   const loanApplications = useAppStore((s) => s.loanApplications);
   const recordLoanRepayment = useAppStore((s) => s.recordLoanRepayment);
@@ -39,8 +41,8 @@ export default function MyLoansScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF">
       <AppHeader
-        title="My Loans"
-        subtitle="Active EMIs & Applications (Demo)"
+        title={t('loans.myLoans')}
+        subtitle={t('loans.activeLoans')}
         showBack
       />
 
@@ -49,16 +51,16 @@ export default function MyLoansScreen() {
         contentContainerStyle={styles.content}
       >
         <SectionHeader
-          title={`Active Mock Loans (${activeLoans.length})`}
-          actionLabel="New Loan"
+          title={`${t('loans.activeLoans')} (${activeLoans.length})`}
+          actionLabel={t('loans.newLoan')}
           onActionPress={() => router.push('/loans')}
         />
 
         {activeLoans.length === 0 ? (
           <EmptyState
-            title="No active loans"
-            description="Explore Personal or Merchant Business Loans to run a simulated application."
-            actionLabel="Explore Loans"
+            title={t('loans.noActiveLoans')}
+            description={t('loans.noActiveLoansDesc')}
+            actionLabel={t('loans.exploreLoans')}
             onActionPress={() => router.push('/loans')}
           />
         ) : (
@@ -81,7 +83,7 @@ export default function MyLoansScreen() {
               <View style={[styles.metrics, { backgroundColor: colors.surfaceSubtle }]}>
                 <View>
                   <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                    Outstanding (Mock)
+                    {t('loans.outstanding')}
                   </Text>
                   <Text style={[typography.currencyMedium, { color: colors.deepBlue }]}>
                     {formatINR(loan.outstandingAmount)}
@@ -89,7 +91,7 @@ export default function MyLoansScreen() {
                 </View>
                 <View style={styles.alignRight}>
                   <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                    Monthly EMI
+                    {t('loans.monthlyEmi')}
                   </Text>
                   <Text style={[typography.currencySmall, { color: colors.textPrimary }]}>
                     {formatINR(loan.emiAmount)}
@@ -100,19 +102,19 @@ export default function MyLoansScreen() {
               <View style={styles.dueRow}>
                 <Calendar size={14} color={colors.amber} />
                 <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                  Next EMI Due: {loan.nextEmiDate} • Interest {loan.interestRate}% p.a.
+                  {t('loans.nextEmiDue')}: {loan.nextEmiDate} • {t('loans.interestRate')} {loan.interestRate}% p.a.
                 </Text>
               </View>
 
               <View style={styles.btnRow}>
                 <PrimaryButton
-                  label="Pay EMI (Demo)"
+                  label={t('loans.payEmi')}
                   size="sm"
                   onPress={() => setRepayTarget({ loan, isForeclosure: false })}
                   style={styles.flex}
                 />
                 <SecondaryButton
-                  label="Foreclose"
+                  label={t('loans.foreclose')}
                   size="sm"
                   onPress={() => setRepayTarget({ loan, isForeclosure: true })}
                   style={styles.flex}
@@ -120,23 +122,23 @@ export default function MyLoansScreen() {
               </View>
 
               <SecondaryButton
-                label="Download Loan Statement (PDF)"
+                label={t('loans.downloadStatement')}
                 icon={<Download size={14} color={colors.deepBlue} />}
                 size="sm"
                 onPress={() => {
                   haptics.success();
-                  showToast('Statement downloaded', 'success', `${loan.loanAccountNo}_Statement.pdf`);
+                  showToast(t('loans.statementDownloaded'), 'success', `${loan.loanAccountNo}_Statement.pdf`);
                 }}
               />
 
               <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '700', marginTop: 4 }]}>
-                Recent Repayments
+                {t('loans.recentRepayments')}
               </Text>
               {loan.repayments.slice(0, 3).map((rep) => (
                 <View key={rep.id} style={styles.repRow}>
                   <CheckCircle2 size={14} color={colors.success} />
                   <Text style={[typography.caption, styles.flex, { color: colors.textPrimary }]}>
-                    EMI Paid • {rep.date}
+                    {t('loans.emiPaid')} • {rep.date}
                   </Text>
                   <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
                     {formatINR(rep.amount)}
@@ -149,20 +151,20 @@ export default function MyLoansScreen() {
 
         <Card padding="lg" style={styles.card}>
           <SectionHeader
-            title={`Submitted Applications (${loanApplications.length})`}
-            actionLabel="Track All"
+            title={`${t('loans.submittedApplications')} (${loanApplications.length})`}
+            actionLabel={t('loans.trackAll')}
             onActionPress={() => router.push('/loans/status')}
           />
           {loanApplications.length === 0 ? (
             <Text style={[typography.caption, { color: colors.textSecondary }]}>
-              No new loan applications submitted yet. Apply for a Personal or Merchant loan to track it here.
+              {t('loans.noSubmittedAppsDesc')}
             </Text>
           ) : (
             loanApplications.slice(0, 3).map((app) => (
               <View key={app.id} style={styles.appRow}>
                 <View style={styles.flex}>
                   <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
-                    {app.lenderName} ({app.type === 'merchant' ? 'Business' : 'Personal'})
+                    {app.lenderName} ({app.type === 'merchant' ? t('loans.businessLoan') : t('loans.personalLoan')})
                   </Text>
                   <Text style={[typography.metadata, { color: colors.textSecondary }]}>
                     {app.id} • {app.status}
@@ -177,10 +179,10 @@ export default function MyLoansScreen() {
         </Card>
 
         <SecondaryButton
-          label="Loan Support & Help Desk"
+          label={t('loans.loanSupport')}
           icon={<HelpCircle size={15} color={colors.deepBlue} />}
           onPress={() =>
-            showToast('Loan Support Ready', 'info', 'Demo Loan Helpdesk ticket #LN-2026-104')
+            showToast(t('loans.loanSupport'), 'info', '#LN-2026-104')
           }
         />
       </ScrollView>
@@ -188,18 +190,18 @@ export default function MyLoansScreen() {
       <BottomSheet
         visible={Boolean(repayTarget)}
         onClose={() => setRepayTarget(null)}
-        title={repayTarget?.isForeclosure ? 'Simulated Loan Foreclosure' : 'Pay Monthly EMI (Demo)'}
+        title={repayTarget?.isForeclosure ? t('loans.foreclose') : t('loans.payEmi')}
         subtitle={repayTarget?.loan.lenderName}
       >
         {repayTarget && (
           <View style={styles.sheetBody}>
             <Text style={typography.body}>
               {repayTarget.isForeclosure
-                ? `Simulate full foreclosure of ${formatINR(repayTarget.loan.outstandingAmount)} from your primary mock bank account?`
-                : `Simulate monthly EMI payment of ${formatINR(repayTarget.loan.emiAmount)} from your primary mock bank account?`}
+                ? t('loans.forecloseConfirmMsg', { amount: formatINR(repayTarget.loan.outstandingAmount) })
+                : t('loans.payEmiConfirmMsg', { amount: formatINR(repayTarget.loan.emiAmount) })}
             </Text>
             <PrimaryButton
-              label={`Confirm ${formatINR(
+              label={`${t('common.confirm')} ${formatINR(
                 repayTarget.isForeclosure
                   ? repayTarget.loan.outstandingAmount
                   : repayTarget.loan.emiAmount
@@ -212,7 +214,7 @@ export default function MyLoansScreen() {
                 haptics.success();
                 recordLoanRepayment(repayTarget.loan.id, amt, repayTarget.isForeclosure);
                 setRepayTarget(null);
-                showToast('Loan payment recorded', 'success', 'Added to Transaction History');
+                showToast(t('loans.paymentRecorded'), 'success');
               }}
             />
           </View>

@@ -21,6 +21,7 @@ import {
   SecondaryButton,
   SectionHeader,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { gradients, radius, shadows, spacing, typography, useThemeColors } from '@/theme';
 import type { OfferItem } from '@/types';
@@ -28,12 +29,12 @@ import { formatINR } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
 
 const CATEGORIES = [
-  { id: 'all', label: 'All' },
-  { id: 'upi', label: 'Payments' },
-  { id: 'recharge', label: 'Recharge' },
-  { id: 'travel', label: 'Travel' },
-  { id: 'bills', label: 'Cashback' },
-  { id: 'shopping', label: 'Coupons' },
+  { id: 'all', labelKey: 'common.all' },
+  { id: 'upi', labelKey: 'nav.payments' },
+  { id: 'recharge', labelKey: 'nav.recharge' },
+  { id: 'travel', labelKey: 'offers.travel' },
+  { id: 'bills', labelKey: 'nav.cashback' },
+  { id: 'shopping', labelKey: 'offers.coupons' },
 ] as const;
 
 type CategoryId = (typeof CATEGORIES)[number]['id'];
@@ -69,6 +70,7 @@ const EXTRA_COUPONS: OfferItem[] = [
 
 export default function OffersAndRewardsScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const user = useAppStore((s) => s.user);
   const storeOffers = useAppStore((s) => s.offers);
   const rewards = useAppStore((s) => s.rewards);
@@ -95,24 +97,24 @@ export default function OffersAndRewardsScreen() {
 
   const handleCopyCode = (code: string) => {
     haptics.light();
-    showToast('Coupon copied', 'success', `Code ${code} copied to clipboard`);
+    showToast(t('offers.couponCopied'), 'success', `${t('offers.couponCode')}: ${code}`);
   };
 
   const handleActivate = (offer: OfferItem) => {
     if (offer.claimed) {
-      showToast(`Code ${offer.code} already active`, 'info', 'Apply at checkout');
+      showToast(t('offers.alreadyActive', { code: offer.code }), 'info');
       return;
     }
     haptics.success();
     claimOffer(offer.id);
-    showToast('Offer activated!', 'success', `Code ${offer.code} ready to use`);
+    showToast(t('offers.offerActivated'), 'success', offer.code);
   };
 
   return (
     <ScreenContainer edges={['top', 'left', 'right']} backgroundColor="#FFFFFF">
       <AppHeader
-        title="Cashback & Offers"
-        subtitle="Mock rewards, points & coupons"
+        title={t('offers.title')}
+        subtitle={t('offers.subtitle')}
       />
 
       <ScrollView
@@ -127,7 +129,7 @@ export default function OffersAndRewardsScreen() {
               <Gift size={18} color={colors.deepBlue} />
             </View>
             <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-              Mock Cashback Balance
+              {t('offers.cashbackBalance')}
             </Text>
             <Text style={[typography.currencyMedium, { color: colors.textPrimary }]}>
               {formatINR(cashbackBalance)}
@@ -139,7 +141,7 @@ export default function OffersAndRewardsScreen() {
               <Coins size={18} color={colors.amber} />
             </View>
             <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-              Cashback Points
+              {t('offers.cashbackPoints')}
             </Text>
             <Text style={[typography.currencyMedium, { color: colors.textPrimary }]}>
               {user.cashbackPoints.toLocaleString('en-IN')}
@@ -151,8 +153,8 @@ export default function OffersAndRewardsScreen() {
         {earnedRewards.length > 0 && (
           <Card padding="md" style={styles.rewardsCard}>
             <SectionHeader
-              title="Earned Rewards"
-              subtitle="Tap Redeem to add to your demo cashback balance"
+              title={t('offers.earnedRewards')}
+              subtitle={t('offers.earnedRewardsSub')}
             />
             <View style={styles.rewardList}>
               {earnedRewards.map((reward) => (
@@ -175,16 +177,16 @@ export default function OffersAndRewardsScreen() {
                     </Text>
                   </View>
                   <PrimaryButton
-                    label={`Redeem ${formatINR(reward.amount)}`}
+                    label={`${t('offers.redeem')} ${formatINR(reward.amount)}`}
                     size="sm"
                     fullWidth={false}
                     onPress={() => {
                       haptics.success();
                       redeemReward(reward.id);
                       showToast(
-                        `Redeemed ${formatINR(reward.amount)}!`,
+                        `${t('offers.redeemed')} ${formatINR(reward.amount)}!`,
                         'success',
-                        'Added to your mock cashback balance'
+                        t('offers.addedToBalance')
                       );
                     }}
                   />
@@ -204,7 +206,7 @@ export default function OffersAndRewardsScreen() {
           {CATEGORIES.map((cat) => (
             <ActionButton
               key={cat.id}
-              label={cat.label}
+              label={t(cat.labelKey)}
               icon={
                 <Tag
                   size={13}
@@ -222,15 +224,15 @@ export default function OffersAndRewardsScreen() {
         </ScrollView>
 
         <SectionHeader
-          title="Available Offers & Coupons"
-          subtitle={`${filteredOffers.length} demo deals`}
+          title={t('offers.availableOffers')}
+          subtitle={`${filteredOffers.length} ${t('offers.demoDeals')}`}
         />
 
         {filteredOffers.length === 0 ? (
           <EmptyState
-            title="No offers in this category"
-            description="Switch to All to explore every active Paytm cashback deal and coupon."
-            actionLabel="Show All Offers"
+            title={t('offers.noOffers')}
+            description={t('offers.noOffersDesc')}
+            actionLabel={t('offers.showAllOffers')}
             onActionPress={() => setSelectedCategory('all')}
           />
         ) : (
@@ -287,7 +289,7 @@ export default function OffersAndRewardsScreen() {
                     >
                       <Info size={14} color={colors.textSecondary} />
                       <Text style={[styles.detailsText, { color: colors.textSecondary }]}>
-                        Details
+                        {t('common.details')}
                       </Text>
                     </Pressable>
 
@@ -310,7 +312,7 @@ export default function OffersAndRewardsScreen() {
                           offer.claimed && { color: colors.success },
                         ]}
                       >
-                        {offer.claimed ? 'Active' : 'Activate'}
+                        {offer.claimed ? t('offers.active') : t('offers.activate')}
                       </Text>
                     </Pressable>
                   </View>
@@ -323,7 +325,7 @@ export default function OffersAndRewardsScreen() {
         {/* Redeemed Rewards History */}
         {redeemedRewards.length > 0 && (
           <Card padding="md" style={styles.redeemedCard}>
-            <SectionHeader title="Redeemed Rewards" />
+            <SectionHeader title={t('offers.redeemedRewards')} />
             {redeemedRewards.map((item, idx) => (
               <View
                 key={item.id}
@@ -357,7 +359,7 @@ export default function OffersAndRewardsScreen() {
       <BottomSheet
         visible={Boolean(detailOffer)}
         onClose={() => setDetailOffer(null)}
-        title={detailOffer?.brand ?? 'Offer Details'}
+        title={detailOffer?.brand ?? t('offers.offerDetails')}
         subtitle={detailOffer?.expiry}
       >
         {detailOffer && (
@@ -369,30 +371,30 @@ export default function OffersAndRewardsScreen() {
 
             <View style={styles.termsBox}>
               <View style={styles.termRow}>
-                <Text style={typography.caption}>Coupon Code</Text>
+                <Text style={typography.caption}>{t('offers.couponCode')}</Text>
                 <Text style={typography.bodySemibold}>{detailOffer.code}</Text>
               </View>
               <View style={styles.termRow}>
-                <Text style={typography.caption}>Minimum Spend</Text>
+                <Text style={typography.caption}>{t('offers.minSpend')}</Text>
                 <Text style={typography.bodySemibold}>
                   {formatINR(detailOffer.minSpend)}
                 </Text>
               </View>
               <View style={[styles.termRow, styles.noBorder]}>
-                <Text style={typography.caption}>Validity</Text>
+                <Text style={typography.caption}>{t('offers.validity')}</Text>
                 <Text style={typography.bodySemibold}>{detailOffer.expiry}</Text>
               </View>
             </View>
 
             <View style={styles.modalActions}>
               <SecondaryButton
-                label="Copy Coupon"
+                label={t('offers.copyCoupon')}
                 icon={<Copy size={15} color={colors.deepBlue} />}
                 onPress={() => handleCopyCode(detailOffer.code)}
                 style={styles.flexBtn}
               />
               <PrimaryButton
-                label={detailOffer.claimed ? 'Activated' : 'Activate Offer'}
+                label={detailOffer.claimed ? t('offers.activated') : t('offers.activateOffer')}
                 onPress={() => {
                   handleActivate(detailOffer);
                   setDetailOffer(null);

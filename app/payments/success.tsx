@@ -22,12 +22,14 @@ import {
   ScreenContainer,
   SecondaryButton,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, typography } from '@/theme';
 import { formatINR } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
 
 export default function PaymentSuccessScreen() {
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{
     txnId?: string;
     upiRef?: string;
@@ -83,58 +85,58 @@ export default function PaymentSuccessScreen() {
             </Animated.View>
           </Animated.View>
 
-          <Text style={styles.statusTitle}>Payment Successful</Text>
+          <Text style={styles.statusTitle}>{t('transfer.paymentSuccess')}</Text>
           <Text style={typography.currencyLarge}>
             {formatINR(amountNum, true)}
           </Text>
-          <Text style={typography.bodySemibold}>Paid to {recipient}</Text>
+          <Text style={typography.bodySemibold}>{t('transfer.paidTo')} {recipient}</Text>
           <Text style={typography.caption}>{recipientUpi}</Text>
         </Card>
 
         <Card padding="lg" style={styles.receiptCard}>
           <View style={styles.row}>
-            <Text style={typography.caption}>Date & Time</Text>
+            <Text style={typography.caption}>{t('history.dateTime')}</Text>
             <Text style={typography.bodySemibold}>{dateLabel}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={typography.caption}>Transaction ID</Text>
+            <Text style={typography.caption}>{t('history.transactionId')}</Text>
             <Text style={typography.bodySemibold}>{upiRef}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={typography.caption}>Payment Method</Text>
+            <Text style={typography.caption}>{t('history.paymentMethod')}</Text>
             <Text style={typography.bodySemibold}>{bankName}</Text>
           </View>
           <View style={[styles.row, styles.noBorder]}>
-            <Text style={typography.caption}>Status</Text>
+            <Text style={typography.caption}>{t('history.status')}</Text>
             <Text style={[typography.bodySemibold, { color: colors.success }]}>
-              Completed
+              {t('history.completed')}
             </Text>
           </View>
         </Card>
 
         <View style={styles.secondaryRow}>
           <SecondaryButton
-            label="Download"
+            label={t('common.download')}
             icon={<Download size={15} color={colors.deepBlue} />}
             onPress={() => {
               haptics.light();
-              showToast('Receipt saved', 'success', `Transaction ID ${upiRef}`);
+              showToast(t('history.receiptSaved'), 'success', upiRef);
             }}
             style={styles.flexBtn}
           />
           <SecondaryButton
-            label="Share Receipt"
+            label={t('history.shareReceipt')}
             icon={<Share2 size={15} color={colors.deepBlue} />}
             onPress={() => {
               haptics.light();
-              showToast('Share sheet ready', 'info', `Paid ${formatINR(amountNum)} to ${recipient}`);
+              showToast(t('history.shareReceipt'), 'info', `${formatINR(amountNum)} — ${recipient}`);
             }}
             style={styles.flexBtn}
           />
         </View>
 
         <PrimaryButton
-          label="Done"
+          label={t('common.done')}
           icon={<Home size={16} color={colors.white} />}
           variant="navy"
           onPress={() => {
@@ -144,7 +146,7 @@ export default function PaymentSuccessScreen() {
         />
 
         <SecondaryButton
-          label="View in Transaction History"
+          label={t('nav.transactions')}
           icon={<History size={15} color={colors.deepBlue} />}
           onPress={() => {
             haptics.light();

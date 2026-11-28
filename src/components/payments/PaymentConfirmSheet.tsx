@@ -3,6 +3,7 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { Lock, ShieldCheck } from 'lucide-react-native';
 import { BottomSheet } from '@/components/common/BottomSheet';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
+import { useTranslation } from '@/hooks/useTranslation';
 import { colors, radius, spacing, typography } from '@/theme';
 import type { BankAccount } from '@/types';
 import { formatINR } from '@/utils/formatters';
@@ -34,48 +35,49 @@ export function PaymentConfirmSheet({
   onConfirm,
   loading = false,
 }: PaymentConfirmSheetProps) {
+  const { t } = useTranslation();
   return (
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title="Confirm UPI Payment"
-      subtitle="Review details before proceeding"
+      title={t('transfer.confirmPayment')}
+      subtitle={t('transfer.reviewDetails')}
     >
       <View style={styles.body}>
         <View style={styles.amountHero}>
-          <Text style={typography.metadata}>Paying to {recipientName}</Text>
+          <Text style={typography.metadata}>{t('transfer.payingTo')} {recipientName}</Text>
           <Text style={typography.currencyLarge}>{formatINR(amount, true)}</Text>
           <Text style={typography.caption}>{recipientUpi}</Text>
         </View>
 
         <View style={styles.rowsBox}>
           <View style={styles.row}>
-            <Text style={typography.caption}>Payment Method</Text>
+            <Text style={typography.caption}>{t('history.paymentMethod')}</Text>
             <Text style={typography.bodySemibold}>
               {bank.bankName} {bank.maskedNumber}
             </Text>
           </View>
           {note ? (
             <View style={styles.row}>
-              <Text style={typography.caption}>Note</Text>
+              <Text style={typography.caption}>{t('transfer.note')}</Text>
               <Text style={typography.bodySemibold} numberOfLines={1}>
                 {note}
               </Text>
             </View>
           ) : null}
           <View style={[styles.row, styles.noBorder]}>
-            <Text style={typography.caption}>Convenience Fee</Text>
+            <Text style={typography.caption}>{t('transfer.convenienceFee')}</Text>
             <Text style={[typography.bodySemibold, { color: colors.success }]}>
-              ₹0 (Free)
+              ₹0 ({t('common.free')})
             </Text>
           </View>
         </View>
 
         <View style={styles.demoToggleRow}>
           <View style={styles.flex}>
-            <Text style={typography.caption}>Demo: Simulate Bank Decline</Text>
+            <Text style={typography.caption}>{t('transfer.simulateDecline')}</Text>
             <Text style={typography.metadata}>
-              Test the Payment Failure screen
+              {t('transfer.simulateDeclineSub')}
             </Text>
           </View>
           <Switch
@@ -87,7 +89,7 @@ export function PaymentConfirmSheet({
         </View>
 
         <PrimaryButton
-          label={`Confirm & Pay ${formatINR(amount)}`}
+          label={`${t('common.confirm')} • ${formatINR(amount)}`}
           icon={<Lock size={15} color={colors.white} />}
           onPress={onConfirm}
           loading={loading}
@@ -97,7 +99,7 @@ export function PaymentConfirmSheet({
         <View style={styles.trustRow}>
           <ShieldCheck size={14} color={colors.success} />
           <Text style={typography.metadata}>
-            Simulated Paytm UPI • No real money is transferred
+            {t('home.securedByPaytm')}
           </Text>
         </View>
       </View>

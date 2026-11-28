@@ -15,6 +15,7 @@ import {
   INITIAL_INSURANCE_APPLICATIONS,
   INITIAL_LOAN_APPLICATIONS,
 } from '@/data/financialJourneys';
+import type { AppLanguage } from '@/i18n';
 import type {
   ActiveLoan,
   AiChatMessage,
@@ -74,6 +75,7 @@ interface AppState {
   notificationsEnabled: boolean;
   darkModeEnabled: boolean;
   hapticsEnabled: boolean;
+  language: AppLanguage;
   appMode: AppMode;
   aiMessages: AiChatMessage[];
   beneficiaries: Beneficiary[];
@@ -86,6 +88,7 @@ interface AppState {
   dialog: ConfirmationDialogConfig | null;
 
   // Actions
+  setLanguage: (lang: AppLanguage) => void;
   setAppMode: (mode: AppMode) => void;
   toggleAppMode: () => void;
   addAiMessage: (msg: Omit<AiChatMessage, 'id' | 'timestamp'>) => void;
@@ -142,6 +145,7 @@ export const useAppStore = create<AppState>()(
       notificationsEnabled: true,
       darkModeEnabled: false,
       hapticsEnabled: true,
+      language: 'en',
       appMode: 'classic',
       aiMessages: [
         {
@@ -163,6 +167,8 @@ export const useAppStore = create<AppState>()(
       insuranceApplications: INITIAL_INSURANCE_APPLICATIONS,
       toast: null,
       dialog: null,
+
+      setLanguage: (lang) => set({ language: lang }),
 
       setAppMode: (mode) => set({ appMode: mode }),
 
@@ -581,6 +587,7 @@ export const useAppStore = create<AppState>()(
         notificationsEnabled: state.notificationsEnabled,
         darkModeEnabled: state.darkModeEnabled,
         hapticsEnabled: state.hapticsEnabled,
+        language: state.language,
         appMode: state.appMode,
         aiMessages: state.aiMessages,
         beneficiaries: state.beneficiaries,

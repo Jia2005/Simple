@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { colors as staticColors, iconSizes, radius, shadows, spacing, useThemeColors } from '@/theme';
+import { useTranslation } from '@/hooks/useTranslation';
 import { haptics } from '@/utils/haptics';
 
 type TabBarProps = Parameters<
@@ -23,15 +24,15 @@ type TabBarProps = Parameters<
 >[0];
 
 interface TabConfig {
-  label: string;
+  labelKey: string;
   icon: LucideIcon;
 }
 
 const TAB_CONFIG: Record<string, TabConfig> = {
-  home: { label: 'Home', icon: Home },
-  search: { label: 'Search', icon: Search },
-  offers: { label: 'Cashback', icon: Gift },
-  profile: { label: 'Profile', icon: User },
+  home: { labelKey: 'nav.home', icon: Home },
+  search: { labelKey: 'nav.search', icon: Search },
+  offers: { labelKey: 'nav.cashback', icon: Gift },
+  profile: { labelKey: 'nav.profile', icon: User },
 };
 
 interface AnimatedTabItemProps {
@@ -48,7 +49,9 @@ function AnimatedTabItem({
   onLongPress,
 }: AnimatedTabItemProps) {
   const { colors } = useThemeColors();
-  const config = TAB_CONFIG[routeName] ?? { label: routeName, icon: Home };
+  const { t } = useTranslation();
+  const config = TAB_CONFIG[routeName] ?? { labelKey: routeName, icon: Home };
+  const label = t(config.labelKey);
   const Icon = config.icon;
   const scale = useSharedValue(isFocused ? 1.06 : 1);
 
@@ -73,7 +76,7 @@ function AnimatedTabItem({
       style={styles.tabItem}
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
-      accessibilityLabel={config.label}
+      accessibilityLabel={label}
     >
       <Animated.View style={iconAnimatedStyle}>
         <Icon
@@ -90,7 +93,7 @@ function AnimatedTabItem({
         ]}
         numberOfLines={1}
       >
-        {config.label}
+        {label}
       </Text>
     </Pressable>
   );
@@ -103,6 +106,7 @@ export function BottomNavigation({
   insets,
 }: TabBarProps) {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const leftRoutes = state.routes.slice(0, 2);
   const rightRoutes = state.routes.slice(2);
 
@@ -164,7 +168,7 @@ export function BottomNavigation({
             pressed && styles.scanPressed,
           ]}
           accessibilityRole="button"
-          accessibilityLabel="Scan QR"
+          accessibilityLabel={t('nav.scanQr')}
         >
           <LinearGradient
             colors={['#1274DB', '#073882']}
@@ -173,7 +177,9 @@ export function BottomNavigation({
             style={styles.scanPill}
           >
             <QrCode size={18} strokeWidth={2.2} color="#FFFFFF" />
-            <Text style={styles.scanPillText}>Scan QR</Text>
+            <Text style={styles.scanPillText} numberOfLines={1}>
+              {t('nav.scanQr')}
+            </Text>
           </LinearGradient>
         </Pressable>
 

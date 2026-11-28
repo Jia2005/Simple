@@ -21,23 +21,24 @@ import {
   StepProgressBar,
 } from '@/components';
 import { HEALTH_INSURANCE_PLANS, type HealthPlan } from '@/data/financialJourneys';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import type { InsuranceApplication } from '@/types';
 import { formatINR } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
 
-const STEPS = [
-  'Health Insurance Overview',
-  'Customer Details',
-  'Coverage Selection',
-  'Simulated Health Declaration',
-  'Compare Health Plans',
-  'Plan Details & Add-ons',
-  'Proposal Form',
-  'Review Application',
-  'Mock Payment',
-  'Application Confirmation',
+const STEP_KEYS = [
+  'insurance.healthInsurance',
+  'insurance.customerDetails',
+  'insurance.coverage',
+  'insurance.healthDetails',
+  'insurance.comparePlans',
+  'insurance.planDetails',
+  'insurance.proposalForm',
+  'insurance.reviewProposal',
+  'insurance.payment',
+  'insurance.policyConfirmed',
 ];
 
 const FAMILY_TYPES = ['Individual', 'Couple', 'Self + Spouse', 'Family (2A+2C)', 'Parents'] as const;
@@ -46,6 +47,7 @@ const PAY_METHODS = ['Paytm UPI', 'Debit Card', 'Credit Card', 'Net Banking', 'P
 
 export default function HealthInsuranceScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const user = useAppStore((s) => s.user);
   const banks = useAppStore((s) => s.banks);
   const executeDemoPayment = useAppStore((s) => s.executeDemoPayment);
@@ -151,14 +153,14 @@ export default function HealthInsuranceScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF" keyboardAvoiding>
       <AppHeader
-        title="Health Insurance"
-        subtitle="Simulated Quote & Proposal Flow"
+        title={t('insurance.healthInsurance')}
+        subtitle={t('common.demoJourney')}
         showBack
         onBackPress={goBack}
       />
 
       {step > 1 && (
-        <StepProgressBar currentStep={step} totalSteps={10} stepTitle={STEPS[step - 1]} />
+        <StepProgressBar currentStep={step} totalSteps={10} stepTitle={t(STEP_KEYS[step - 1])} />
       )}
 
       <ScrollView
@@ -172,33 +174,25 @@ export default function HealthInsuranceScreen() {
               <View style={styles.badgeRow}>
                 <HeartPulse size={15} color={colors.rose} />
                 <Text style={[styles.badgeText, { color: colors.rose }]}>
-                  HEALTH INSURANCE • DEMO
+                  {t('insurance.healthInsurance')}
                 </Text>
               </View>
               <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>
-                Cashless Health Cover up to ₹50 Lakh
+                {t('insurance.healthHeroTitle')}
               </Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                10,000+ cashless hospitals • Pre & post hospitalization • Tax savings under Sec 80D (Reference).
+                {t('insurance.healthSub')}
               </Text>
-              <PrimaryButton label="Explore Health Plans" onPress={() => setStep(2)} />
-            </Card>
-            <Card padding="lg" style={styles.card}>
-              <SectionHeader title="Why Compare on Paytm?" />
-              <Text style={[typography.body, { color: colors.textSecondary }]}>
-                • Transparent room rent limits & waiting period comparisons{'\n'}
-                • Individual, Couple, Family Floater & Senior Parent plans{'\n'}
-                • Instant simulated proposal & mock receipt
-              </Text>
+              <PrimaryButton label={t('insurance.comparePlans')} onPress={() => setStep(2)} />
             </Card>
           </>
         )}
 
         {step === 2 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Customer Details" subtitle="Tell us who you want to insure" />
-            <InputField label="Age (Years)" value={age} onChangeText={setAge} keyboardType="numeric" />
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Gender</Text>
+            <SectionHeader title={t('insurance.customerDetails')} />
+            <InputField label={t('insurance.age')} value={age} onChangeText={setAge} keyboardType="numeric" />
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.gender')}</Text>
             <View style={styles.chipRow}>
               {(['Male', 'Female', 'Other'] as const).map((g) => (
                 <ActionButton
@@ -210,8 +204,8 @@ export default function HealthInsuranceScreen() {
                 />
               ))}
             </View>
-            <InputField label="City / PIN Code" value={cityPin} onChangeText={setCityPin} />
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Family Type</Text>
+            <InputField label={t('loans.city')} value={cityPin} onChangeText={setCityPin} />
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.familyType')}</Text>
             <View style={styles.chipRow}>
               {FAMILY_TYPES.map((ft) => (
                 <ActionButton
@@ -227,88 +221,87 @@ export default function HealthInsuranceScreen() {
                 />
               ))}
             </View>
-            <PrimaryButton label="Continue to Coverage" onPress={() => setStep(3)} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(3)} />
           </Card>
         )}
 
         {step === 3 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Coverage Selection" subtitle="Choose Sum Insured & Plan Type" />
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Sum Insured</Text>
+            <SectionHeader title={t('insurance.coverage')} />
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.sumInsured')}</Text>
             <View style={styles.chipRow}>
               {SUM_INSURED_OPTIONS.map((lakhs) => (
                 <ActionButton
                   key={lakhs}
-                  label={`₹${lakhs} Lakh`}
+                  label={`₹${lakhs}L`}
                   icon={<ShieldCheck size={12} color={sumInsuredLakhs === lakhs ? '#FFFFFF' : colors.deepBlue} />}
                   active={sumInsuredLakhs === lakhs}
                   onPress={() => setSumInsuredLakhs(lakhs)}
                 />
               ))}
             </View>
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Policy Structure</Text>
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.familyType')}</Text>
             <View style={styles.chipRow}>
-              {(['Individual', 'Family Floater'] as const).map((t) => (
+              {(['Individual', 'Family Floater'] as const).map((ft) => (
                 <ActionButton
-                  key={t}
-                  label={t}
-                  icon={<ShieldCheck size={12} color={floaterType === t ? '#FFFFFF' : colors.deepBlue} />}
-                  active={floaterType === t}
-                  onPress={() => setFloaterType(t)}
+                  key={ft}
+                  label={ft}
+                  icon={<ShieldCheck size={12} color={floaterType === ft ? '#FFFFFF' : colors.deepBlue} />}
+                  active={floaterType === ft}
+                  onPress={() => setFloaterType(ft)}
                 />
               ))}
             </View>
             <InputField
-              label="Number of Insured Members"
+              label={t('insurance.membersCount')}
               value={membersCount}
               onChangeText={setMembersCount}
               keyboardType="numeric"
             />
-            <PrimaryButton label="Continue to Health Details" onPress={() => setStep(4)} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(4)} />
           </Card>
         )}
 
         {step === 4 && (
           <Card padding="lg" style={styles.card}>
             <SectionHeader
-              title="Simulated Health Declaration"
-              subtitle="Demo inputs only — do not enter real medical history"
+              title={t('insurance.healthDetails')}
+              subtitle={t('common.demoDisclaimer')}
             />
             <ConsentCheckbox
               checked={hasPed}
               onToggle={() => setHasPed((v) => !v)}
-              label="Existing medical conditions (e.g. Diabetes / BP)"
-              description="Optional demo toggle to observe waiting period & premium adjustment"
+              label={t('insurance.existingConditions')}
             />
             <ConsentCheckbox
               checked={usesTobacco}
               onToggle={() => setUsesTobacco((v) => !v)}
-              label="Tobacco / smoking usage"
+              label={t('insurance.tobaccoUsage')}
             />
             <ConsentCheckbox
               checked={pastHospitalization}
               onToggle={() => setPastHospitalization((v) => !v)}
-              label="Hospitalization in last 24 months"
+              label={t('insurance.pastHospitalization')}
             />
-            <PrimaryButton label="Compare Health Plans" onPress={() => setStep(5)} />
+            <PrimaryButton label={t('insurance.comparePlans')} onPress={() => setStep(5)} />
           </Card>
         )}
 
         {step === 5 && (
           <View style={styles.card}>
             <SectionHeader
-              title={`Health Plans (₹${sumInsuredLakhs}L • ${familyType})`}
-              subtitle="Simulated demo quotes"
+              title={`${t('insurance.comparePlans')} (₹${sumInsuredLakhs}L)`}
+              subtitle={t('common.demoDisclaimer')}
             />
             <View style={styles.chipRow}>
               <ActionButton
-                label="Lowest Premium"
+                label={t('insurance.lowestPremium')}
                 icon={<HeartPulse size={12} color={sortBy === 'price' ? '#FFFFFF' : colors.deepBlue} />}
                 active={sortBy === 'price'}
                 onPress={() => setSortBy('price')}
               />
               <ActionButton
-                label="Highest Claim Ratio"
+                label={t('insurance.highestCsr')}
                 icon={<ShieldCheck size={12} color={sortBy === 'csr' ? '#FFFFFF' : colors.deepBlue} />}
                 active={sortBy === 'csr'}
                 onPress={() => setSortBy('csr')}
@@ -338,10 +331,10 @@ export default function HealthInsuranceScreen() {
                     </View>
                   </View>
                   <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                    Room Rent: {plan.roomRentLimit} • Waiting: {plan.waitingPeriod}
+                    {plan.roomRentLimit} • {plan.waitingPeriod}
                   </Text>
                   <PrimaryButton
-                    label="View Plan Details"
+                    label={t('insurance.viewDetails')}
                     size="sm"
                     onPress={() => {
                       setSelectedPlan(plan);
@@ -359,23 +352,23 @@ export default function HealthInsuranceScreen() {
           <Card padding="lg" style={styles.card}>
             <SectionHeader
               title={`${selectedPlan.insurer} — ${selectedPlan.planName}`}
-              subtitle={`₹${sumInsuredLakhs} Lakh Cover • ${formatINR(planBasePremium)}/yr`}
+              subtitle={`₹${sumInsuredLakhs}L • ${formatINR(planBasePremium)}/yr`}
             />
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Key Benefits</Text>
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('insurance.benefits')}</Text>
             {selectedPlan.benefits.map((b) => (
               <Text key={b} style={[typography.caption, { color: colors.textSecondary }]}>
                 ✓ {b}
               </Text>
             ))}
 
-            <Text style={[styles.label, { color: colors.textPrimary, marginTop: 6 }]}>Exclusions</Text>
+            <Text style={[styles.label, { color: colors.textPrimary, marginTop: 6 }]}>{t('insurance.exclusions')}</Text>
             {selectedPlan.exclusions.map((e) => (
               <Text key={e} style={[typography.caption, { color: colors.textSecondary }]}>
                 • {e}
               </Text>
             ))}
 
-            <Text style={[styles.label, { color: colors.textPrimary, marginTop: 6 }]}>Optional Add-ons</Text>
+            <Text style={[styles.label, { color: colors.textPrimary, marginTop: 6 }]}>{t('insurance.addons')}</Text>
             {selectedPlan.addons.map((addon) => {
               const checked = selectedAddons.includes(addon.id);
               return (
@@ -395,7 +388,7 @@ export default function HealthInsuranceScreen() {
             })}
 
             <PrimaryButton
-              label={`Select Plan (${formatINR(totalPremium)}/yr)`}
+              label={`${t('insurance.selectPlan')} (${formatINR(totalPremium)}/yr)`}
               onPress={() => setStep(7)}
             />
           </Card>
@@ -403,18 +396,18 @@ export default function HealthInsuranceScreen() {
 
         {step === 7 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Proposal Form (Demo)" subtitle="Simulated proposer & nominee details" />
-            <InputField label="Proposer Full Name" value={holderName} onChangeText={setHolderName} />
-            <InputField label="Residential Address" value={holderAddress} onChangeText={setHolderAddress} />
-            <InputField label="Nominee Name" value={nomineeName} onChangeText={setNomineeName} />
-            <InputField label="Nominee Relationship" value={nomineeRelation} onChangeText={setNomineeRelation} />
+            <SectionHeader title={t('insurance.proposalForm')} subtitle={t('common.demoDisclaimer')} />
+            <InputField label={t('loans.fullName')} value={holderName} onChangeText={setHolderName} />
+            <InputField label={t('loans.address')} value={holderAddress} onChangeText={setHolderAddress} />
+            <InputField label={t('insurance.nomineeDetails')} value={nomineeName} onChangeText={setNomineeName} />
+            <InputField label={t('insurance.nomineeRelation')} value={nomineeRelation} onChangeText={setNomineeRelation} />
             <ConsentCheckbox
               checked={declarationOk}
               onToggle={() => setDeclarationOk((v) => !v)}
-              label="I confirm all simulated demo health declarations are accurate"
+              label={t('loans.consentTerms')}
             />
             <PrimaryButton
-              label="Review Proposal"
+              label={t('insurance.reviewProposal')}
               disabled={!declarationOk}
               onPress={() => setStep(8)}
             />
@@ -423,31 +416,31 @@ export default function HealthInsuranceScreen() {
 
         {step === 8 && (
           <Card padding="lg" style={styles.card}>
-            <SectionHeader title="Review Health Proposal" subtitle="Edit any section before payment" />
+            <SectionHeader title={t('insurance.reviewProposal')} />
             <View style={[styles.summaryBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
               <View style={styles.editTop}>
-                <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>Plan & Coverage</Text>
+                <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>{t('insurance.planDetails')}</Text>
                 <Pressable onPress={() => setStep(5)} style={styles.editBtn}>
                   <Edit3 size={13} color={colors.primary} />
-                  <Text style={[typography.metadata, { color: colors.primary, fontWeight: '700' }]}>Change</Text>
+                  <Text style={[typography.metadata, { color: colors.primary, fontWeight: '700' }]}>{t('common.edit')}</Text>
                 </Pressable>
               </View>
-              <Pair label="Insurer" value={selectedPlan.insurer} />
-              <Pair label="Plan" value={selectedPlan.planName} />
-              <Pair label="Coverage" value={`₹${sumInsuredLakhs} Lakh (${familyType})`} />
-              <Pair label="Proposer" value={holderName} />
-              <Pair label="Nominee" value={`${nomineeName} (${nomineeRelation})`} />
-              <Pair label="Total Annual Premium" value={formatINR(totalPremium)} bold />
+              <Pair label={t('insurance.insurer')} value={selectedPlan.insurer} />
+              <Pair label={t('insurance.planDetails')} value={selectedPlan.planName} />
+              <Pair label={t('insurance.coverage')} value={`₹${sumInsuredLakhs}L (${familyType})`} />
+              <Pair label={t('loans.fullName')} value={holderName} />
+              <Pair label={t('insurance.nomineeDetails')} value={`${nomineeName} (${nomineeRelation})`} />
+              <Pair label={t('insurance.premium')} value={formatINR(totalPremium)} bold />
             </View>
-            <PrimaryButton label="Proceed to Mock Payment" onPress={() => setStep(9)} />
+            <PrimaryButton label={t('common.continue')} onPress={() => setStep(9)} />
           </Card>
         )}
 
         {step === 9 && (
           <Card padding="lg" style={styles.card}>
             <SectionHeader
-              title="Simulated Premium Payment"
-              subtitle={`Total Payable: ${formatINR(totalPremium)} (Demo)`}
+              title={t('insurance.payment')}
+              subtitle={`${t('insurance.premium')}: ${formatINR(totalPremium)}`}
             />
             <View style={styles.chipRow}>
               {PAY_METHODS.map((pm) => (
@@ -461,7 +454,7 @@ export default function HealthInsuranceScreen() {
               ))}
             </View>
             <PrimaryButton
-              label={`Pay ${formatINR(totalPremium)} via ${payMethod}`}
+              label={`${t('common.pay')} ${formatINR(totalPremium)}`}
               variant="navy"
               loading={paying}
               onPress={handleMockPay}
@@ -473,21 +466,20 @@ export default function HealthInsuranceScreen() {
           <Card padding="lg" style={styles.confirmCard}>
             <CheckCircle2 size={46} color={colors.success} />
             <Text style={[typography.screenTitle, { color: colors.textPrimary, textAlign: 'center' }]}>
-              Health Proposal Submitted
+              {t('insurance.policyConfirmed')}
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>
-              Status: Application Submitted / Policy Processing (Demo only — no real policy issued)
+              {t('common.demoDisclaimer')}
             </Text>
             <View style={[styles.summaryBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, width: '100%' }]}>
-              <Pair label="Policy Application ID" value={submittedApp.id} bold />
-              <Pair label="Insurer" value={submittedApp.insurer} />
-              <Pair label="Coverage" value={submittedApp.coverageLabel} />
-              <Pair label="Premium Paid (Demo)" value={formatINR(submittedApp.premium)} bold />
-              <Pair label="Status" value="Policy Processing" />
+              <Pair label={t('loans.applicationId')} value={submittedApp.id} bold />
+              <Pair label={t('insurance.insurer')} value={submittedApp.insurer} />
+              <Pair label={t('insurance.coverage')} value={submittedApp.coverageLabel} />
+              <Pair label={t('insurance.premium')} value={formatINR(submittedApp.premium)} bold />
             </View>
             <View style={styles.ctaRow}>
-              <PrimaryButton label="Insurance Hub" onPress={() => router.replace('/insurance')} style={styles.flex} />
-              <SecondaryButton label="History" onPress={() => router.replace('/history')} style={styles.flex} />
+              <PrimaryButton label={t('insurance.insuranceHub')} onPress={() => router.replace('/insurance')} style={styles.flex} />
+              <SecondaryButton label={t('nav.history')} onPress={() => router.replace('/history')} style={styles.flex} />
             </View>
           </Card>
         )}

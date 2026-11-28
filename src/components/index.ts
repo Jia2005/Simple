@@ -52,6 +52,7 @@ export { UpiSummaryCard } from './home/UpiSummaryCard';
 
 // Navigation
 export { BottomNavigation } from './navigation/BottomNavigation';
+export { LanguageSelector } from './navigation/LanguageSelector';
 export { ModeToggle } from './navigation/ModeToggle';
 
 // AI Mode

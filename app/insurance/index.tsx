@@ -16,20 +16,22 @@ import {
   ScreenContainer,
   SectionHeader,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { gradients, radius, spacing, typography, useThemeColors } from '@/theme';
 import { formatINR } from '@/utils/formatters';
 
 export default function InsuranceHubScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const insuranceApps = useAppStore((s) => s.insuranceApplications);
 
   const categories = [
     {
       id: 'health',
-      title: 'Health Insurance',
-      subtitle: 'Individual & Family Floater • Cashless hospitals',
-      price: 'From ₹640/mo',
+      title: t('insurance.healthInsurance'),
+      subtitle: t('insurance.healthSub'),
+      price: `${t('common.from')} ₹640/mo`,
       icon: HeartPulse,
       tint: colors.roseTint,
       color: colors.rose,
@@ -37,9 +39,9 @@ export default function InsuranceHubScreen() {
     },
     {
       id: 'life',
-      title: 'Life & Term Insurance',
-      subtitle: 'Pure protection up to ₹2 Cr • Tax benefits',
-      price: 'From ₹840/mo',
+      title: t('insurance.lifeInsurance'),
+      subtitle: t('insurance.termLifeSub'),
+      price: `${t('common.from')} ₹840/mo`,
       icon: Shield,
       tint: colors.indigoTint,
       color: colors.indigo,
@@ -47,9 +49,9 @@ export default function InsuranceHubScreen() {
     },
     {
       id: 'car',
-      title: 'Car Insurance',
-      subtitle: 'Comprehensive, Own Damage & Third-Party',
-      price: 'From ₹2,094/yr',
+      title: t('insurance.carInsurance'),
+      subtitle: t('insurance.carSub'),
+      price: `${t('common.from')} ₹2,094/yr`,
       icon: Car,
       tint: colors.surfaceTint,
       color: colors.primary,
@@ -57,9 +59,9 @@ export default function InsuranceHubScreen() {
     },
     {
       id: 'bike',
-      title: 'Bike Insurance',
-      subtitle: 'Instant two-wheeler renewal • Zero paperwork',
-      price: 'From ₹499/yr',
+      title: t('insurance.bikeInsurance'),
+      subtitle: t('insurance.bikeSub'),
+      price: `${t('common.from')} ₹499/yr`,
       icon: ShieldCheck,
       tint: colors.emeraldTint,
       color: colors.emerald,
@@ -67,9 +69,9 @@ export default function InsuranceHubScreen() {
     },
     {
       id: 'travel',
-      title: 'Travel Insurance',
-      subtitle: 'Flight delay, baggage & trip cancellation cover',
-      price: 'Explore Travel',
+      title: t('insurance.travelInsurance'),
+      subtitle: t('insurance.travelSub'),
+      price: t('common.explore'),
       icon: Plane,
       tint: colors.amberTint,
       color: colors.amber,
@@ -80,8 +82,8 @@ export default function InsuranceHubScreen() {
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF">
       <AppHeader
-        title="Paytm Insurance"
-        subtitle="Compare Health, Term, Car & Bike (Demo)"
+        title={t('insurance.insuranceHub')}
+        subtitle={t('insurance.hubSubtitle')}
         showBack
       />
 
@@ -91,10 +93,10 @@ export default function InsuranceHubScreen() {
         showsVerticalScrollIndicator={false}
       >
         <PromotionalCard
-          badge="PAYTM INSURANCE BROKING • DEMO"
-          title="Compare & Buy Insurance in Minutes"
-          subtitle="Explore simulated quotes from Care Health, HDFC ERGO, HDFC Life, ICICI Lombard & more."
-          ctaLabel="Compare Health Plans"
+          badge={t('insurance.brokingBadge')}
+          title={t('insurance.heroTitle')}
+          subtitle={t('insurance.heroSub')}
+          ctaLabel={t('ai.actionCompareHealth')}
           gradientColors={gradients.navyPromo}
           icon={<ShieldCheck size={26} color="#FFFFFF" />}
           onPress={() => router.push('/insurance/health')}
@@ -102,8 +104,8 @@ export default function InsuranceHubScreen() {
         />
 
         <SectionHeader
-          title="Insurance Categories"
-          subtitle="Select a product to launch the full demo journey"
+          title={t('insurance.categories')}
+          subtitle={t('insurance.categoriesSub')}
         />
 
         <View style={styles.list}>
@@ -127,7 +129,7 @@ export default function InsuranceHubScreen() {
                     </Text>
                   </View>
                   <PrimaryButton
-                    label="Explore"
+                    label={t('common.explore')}
                     size="sm"
                     fullWidth={false}
                     onPress={() => router.push(cat.route)}
@@ -141,8 +143,8 @@ export default function InsuranceHubScreen() {
         {insuranceApps.length > 0 && (
           <Card padding="lg" style={styles.appsCard}>
             <SectionHeader
-              title={`My Policy Applications (${insuranceApps.length})`}
-              subtitle="Submitted in this demo session"
+              title={`${t('insurance.myPolicyApps')} (${insuranceApps.length})`}
+              subtitle={t('insurance.submittedInDemo')}
             />
             {insuranceApps.map((app) => (
               <View key={app.id} style={[styles.appRow, { borderBottomColor: colors.divider }]}>

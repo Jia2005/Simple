@@ -10,19 +10,21 @@ import {
   SectionHeader,
 } from '@/components';
 import { MERCHANT_TIMELINE_STEPS } from '@/data/financialJourneys';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import { formatINR } from '@/utils/formatters';
 
 export default function LoanStatusTrackerScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const loanApplications = useAppStore((s) => s.loanApplications);
 
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF">
       <AppHeader
-        title="Loan Application Status"
-        subtitle="Track Personal & Merchant Applications"
+        title={t('loans.applicationStatus')}
+        subtitle={t('loans.trackApplication')}
         showBack
       />
 
@@ -32,10 +34,10 @@ export default function LoanStatusTrackerScreen() {
       >
         {loanApplications.length === 0 ? (
           <EmptyState
-            title="No submitted loan applications"
-            description="Complete a Personal Loan or Merchant Business Loan demo journey to track its progress timeline here."
+            title={t('loans.noSubmittedApps')}
+            description={t('loans.noSubmittedAppsDesc')}
             icon={<Clock size={26} color={colors.primary} />}
-            actionLabel="Explore Loans"
+            actionLabel={t('loans.exploreLoans')}
             onActionPress={() => router.replace('/loans')}
           />
         ) : (
@@ -47,7 +49,7 @@ export default function LoanStatusTrackerScreen() {
                     {app.lenderName}
                   </Text>
                   <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-                    {app.id} • {app.type === 'merchant' ? 'Merchant Business Loan' : 'Personal Loan'}
+                    {app.id} • {app.type === 'merchant' ? t('loans.merchantLoan') : t('loans.personalLoan')}
                   </Text>
                 </View>
                 <View style={[styles.badge, { backgroundColor: colors.surfaceTint }]}>
@@ -59,26 +61,26 @@ export default function LoanStatusTrackerScreen() {
 
               <View style={[styles.summary, { backgroundColor: colors.surfaceSubtle }]}>
                 <View>
-                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>Requested</Text>
+                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>{t('loans.requested')}</Text>
                   <Text style={[typography.currencySmall, { color: colors.deepBlue }]}>
                     {formatINR(app.amount)}
                   </Text>
                 </View>
                 <View>
-                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>Installment</Text>
+                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>{t('loans.installment')}</Text>
                   <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
                     {app.installmentLabel}
                   </Text>
                 </View>
                 <View>
-                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>Submitted</Text>
+                  <Text style={[typography.metadata, { color: colors.textSecondary }]}>{t('loans.submitted')}</Text>
                   <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
                     {app.submittedDate}
                   </Text>
                 </View>
               </View>
 
-              <SectionHeader title="Progress Timeline (Demo)" />
+              <SectionHeader title={t('loans.progressTimeline')} />
               <View style={styles.timeline}>
                 {MERCHANT_TIMELINE_STEPS.map((stage) => (
                   <View key={stage} style={styles.stepRow}>

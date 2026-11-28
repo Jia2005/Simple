@@ -1,12 +1,14 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
 export function ModeToggle() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const appMode = useAppStore((s) => s.appMode);
   const setAppMode = useAppStore((s) => s.setAppMode);
 
@@ -38,7 +40,7 @@ export function ModeToggle() {
             { color: !isAi ? '#FFFFFF' : colors.textSecondary },
           ]}
         >
-          Classic
+          {t('nav.classic')}
         </Text>
       </Pressable>
 
@@ -61,7 +63,7 @@ export function ModeToggle() {
             { color: isAi ? '#FFFFFF' : colors.textSecondary },
           ]}
         >
-          AI
+          {t('nav.ai')}
         </Text>
       </Pressable>
     </View>

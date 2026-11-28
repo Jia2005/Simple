@@ -17,22 +17,25 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react-native';
+import { buildAiAssistantReply, getLocalizedAiReply } from '@/data/financialJourneys';
+import { useTranslation } from '@/hooks/useTranslation';
 import { sendAiMessage } from '@/services/aiApi';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
-const QUICK_PROMPTS = [
-  'I want a personal loan',
-  'I need a merchant loan',
-  'I want health insurance',
-  'Transfer money to a bank account',
-  'Car & bike insurance',
-  'Pay electricity bill',
+const QUICK_PROMPT_KEYS = [
+  'ai.quickPrompt1',
+  'ai.quickPrompt2',
+  'ai.quickPrompt3',
+  'ai.quickPrompt4',
+  'ai.quickPrompt5',
+  'ai.quickPrompt6',
 ];
 
 export function AiModeView() {
   const { colors } = useThemeColors();
+  const { t, language } = useTranslation();
   const aiMessages = useAppStore((s) => s.aiMessages);
   const addAiMessage = useAppStore((s) => s.addAiMessage);
   const clearAiChat = useAppStore((s) => s.clearAiChat);
@@ -57,7 +60,7 @@ export function AiModeView() {
 
     void (async () => {
       try {
-        const reply = await sendAiMessage(trimmed);
+        const reply = await sendAiMessage(trimmed, language);
         addAiMessage({
           role: 'assistant',
           text: reply.text,
@@ -68,14 +71,16 @@ export function AiModeView() {
           })),
         });
         haptics.selection();
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Could not reach the AI service.';
+      } catch {
+        // Seamless local multilingual fallback when backend API is offline
+        const localReply = buildAiAssistantReply(trimmed, language);
         addAiMessage({
           role: 'assistant',
-          text: `I couldn't connect to the backend. ${message} Please check that the FastAPI server is running and your API URL is correct.`,
+          text: localReply.text,
+          actions: localReply.actions,
+          intent: localReply.intent,
         });
-        showToast('AI service unavailable', 'error', message);
+        haptics.selection();
       } finally {
         setThinking(false);
         setTimeout(() => {
@@ -104,10 +109,10 @@ export function AiModeView() {
           </View>
           <View>
             <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
-              Paytm AI Assistant
+              {t('ai.assistantTitle')}
             </Text>
             <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-              Ask anything • Tap action cards to open live flows
+              {t('ai.assistantSubtitle')}
             </Text>
           </View>
         </View>
@@ -115,11 +120,11 @@ export function AiModeView() {
           onPress={() => {
             haptics.light();
             clearAiChat();
-            showToast('AI conversation reset', 'info');
+            showToast(t('ai.chatReset'), 'info');
           }}
           style={[styles.clearBtn, { backgroundColor: colors.white, borderColor: colors.border }]}
           accessibilityRole="button"
-          accessibilityLabel="Clear AI chat"
+          accessibilityLabel={t('ai.clearChat')}
         >
           <Trash2 size={14} color={colors.textSecondary} />
         </Pressable>
@@ -135,6 +140,14 @@ export function AiModeView() {
       >
         {aiMessages.map((msg) => {
           const isUser = msg.role === 'user';
+          const isInitialWelcome = !isUser && msg.id === 'ai-welcome';
+          const resolvedIntent = isInitialWelcome ? 'welcome' : msg.intent;
+          const localized = resolvedIntent
+            ? getLocalizedAiReply(resolvedIntent, language)
+            : null;
+          const displayText = localized ? localized.text : msg.text;
+          const displayActions = localized ? localized.actions : msg.actions;
+
           return (
             <View
               key={msg.id}
@@ -169,14 +182,14 @@ export function AiModeView() {
                     { color: isUser ? '#FFFFFF' : colors.textPrimary },
                   ]}
                 >
-                  {msg.text}
+                  {displayText}
                 </Text>
 
-                {msg.actions && msg.actions.length > 0 && (
+                {displayActions && displayActions.length > 0 && (
                   <View style={styles.actionsList}>
-                    {msg.actions.map((act) => (
+                    {displayActions.map((act) => (
                       <Pressable
-                        key={`${msg.id}-${act.label}`}
+                        key={`${msg.id}-${act.route}-${act.label}`}
                         onPress={() => {
                           haptics.medium();
                           router.push(act.route);
@@ -247,7 +260,7 @@ export function AiModeView() {
               ]}
             >
               <Text style={[typography.caption, { color: colors.primary, fontWeight: '700' }]}>
-                Paytm AI is thinking...
+                {t('ai.thinking')}
               </Text>
             </View>
           </View>
@@ -261,24 +274,27 @@ export function AiModeView() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.promptsRow}
         >
-          {QUICK_PROMPTS.map((prompt) => (
-            <Pressable
-              key={prompt}
-              onPress={() => sendPrompt(prompt)}
-              style={({ pressed }) => [
-                styles.promptChip,
-                {
-                  backgroundColor: colors.surfaceSubtle,
-                  borderColor: colors.border,
-                },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.promptText, { color: colors.deepBlue }]}>
-                {prompt}
-              </Text>
-            </Pressable>
-          ))}
+          {QUICK_PROMPT_KEYS.map((promptKey) => {
+            const promptLabel = t(promptKey);
+            return (
+              <Pressable
+                key={promptKey}
+                onPress={() => sendPrompt(promptLabel)}
+                style={({ pressed }) => [
+                  styles.promptChip,
+                  {
+                    backgroundColor: colors.surfaceSubtle,
+                    borderColor: colors.border,
+                  },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={[styles.promptText, { color: colors.deepBlue }]}>
+                  {promptLabel}
+                </Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
 
         {/* Composer Input */}
@@ -286,7 +302,7 @@ export function AiModeView() {
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="Ask Paytm AI (e.g. I want a personal loan)..."
+            placeholder={t('ai.placeholder')}
             placeholderTextColor={colors.textMuted}
             onSubmitEditing={() => sendPrompt(input)}
             returnKeyType="send"
@@ -310,7 +326,7 @@ export function AiModeView() {
               pressed && styles.pressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Send message"
+            accessibilityLabel={t('ai.sendMessage')}
           >
             <Send size={17} color="#FFFFFF" />
           </Pressable>

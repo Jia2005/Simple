@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Delete, ShieldCheck, X } from 'lucide-react-native';
+import { useTranslation } from '@/hooks/useTranslation';
 import { colors, radius, spacing, typography } from '@/theme';
 import { formatINR } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
@@ -31,6 +32,7 @@ export function MockUpiPinModal({
   bankLabel,
 }: MockUpiPinModalProps) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [pin, setPin] = useState('');
 
   const handlePress = (key: string) => {
@@ -95,11 +97,11 @@ export function MockUpiPinModal({
             <View style={styles.demoNotice}>
               <ShieldCheck size={14} color={colors.success} />
               <Text style={styles.demoNoticeText}>
-                SIMULATED DEMO PIN — Enter any 4 digits (e.g. 1234). Never enter a real PIN.
+                {t('transfer.demoPinNotice')}
               </Text>
             </View>
 
-            <Text style={typography.sectionTitle}>Enter 4-Digit Demo UPI PIN</Text>
+            <Text style={typography.sectionTitle}>{t('transfer.enterUpiPin')}</Text>
 
             <View style={styles.dotsRow}>
               {[0, 1, 2, 3].map((idx) => {

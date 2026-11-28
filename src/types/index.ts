@@ -261,6 +261,20 @@ export interface InsuranceApplication {
   holderName: string;
 }
 
+export type AiIntent =
+  | 'welcome'
+  | 'merchant_loan'
+  | 'personal_loan'
+  | 'health_insurance'
+  | 'life_insurance'
+  | 'motor_insurance'
+  | 'beneficiaries'
+  | 'transfer'
+  | 'recharge'
+  | 'bills'
+  | 'history'
+  | 'help';
+
 export interface AiActionChip {
   label: string;
   route: Href;
@@ -273,4 +287,5 @@ export interface AiChatMessage {
   text: string;
   timestamp: string;
   actions?: AiActionChip[];
+  intent?: AiIntent;
 }

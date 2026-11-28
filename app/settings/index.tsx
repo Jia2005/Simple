@@ -5,6 +5,7 @@ import {
   Bell,
   Eye,
   Fingerprint,
+  Globe,
   LogOut,
   Moon,
   Shield,
@@ -15,10 +16,12 @@ import {
 import {
   AppHeader,
   Card,
+  LanguageSelector,
   ScreenContainer,
   SecondaryButton,
   SectionHeader,
 } from '@/components';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing, typography, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
@@ -74,6 +77,7 @@ function SettingToggleRow({
 
 export default function SettingsScreen() {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
   const darkModeEnabled = useAppStore((s) => s.darkModeEnabled);
   const hapticsEnabled = useAppStore((s) => s.hapticsEnabled);
   const balanceVisible = useAppStore((s) => s.balanceVisible);
@@ -94,83 +98,105 @@ export default function SettingsScreen() {
 
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']} backgroundColor="#FFFFFF">
-      <AppHeader title="Settings & Security" subtitle="Manage app preferences" showBack />
+      <AppHeader
+        title={t('profile.settingsSecurity')}
+        subtitle={t('profile.managePreferences')}
+        showBack
+      />
 
       <ScrollView
         style={[styles.scroll, { backgroundColor: colors.background }]}
         contentContainerStyle={styles.content}
       >
         <Card padding="md" style={styles.card}>
-          <SectionHeader title="Appearance & Interaction" />
+          <SectionHeader title={t('profile.appLanguage')} />
+          <View style={styles.row}>
+            <View style={[styles.iconBox, { backgroundColor: colors.surfaceTint }]}>
+              <Globe size={19} color={colors.deepBlue} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={[typography.bodySemibold, { color: colors.textPrimary }]}>
+                {t('common.selectLanguage')}
+              </Text>
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                {t('common.languageSubtitle')}
+              </Text>
+            </View>
+            <LanguageSelector compact={false} />
+          </View>
+        </Card>
+
+        <Card padding="md" style={styles.card}>
+          <SectionHeader title={t('profile.appearanceInteraction')} />
           <SettingToggleRow
             icon={<Moon size={19} color={colors.indigo} />}
-            title="Dark Mode"
-            subtitle="Switch between light and dark Paytm theme"
+            title={t('profile.darkMode')}
+            subtitle={t('profile.darkModeDesc')}
             value={darkModeEnabled}
             onValueChange={() => {
               toggleDarkMode();
               showToast(
-                darkModeEnabled ? 'Light mode enabled' : 'Dark mode enabled',
+                darkModeEnabled ? t('profile.lightModeEnabled') : t('profile.darkModeEnabled'),
                 'info'
               );
             }}
           />
           <SettingToggleRow
             icon={<Vibrate size={19} color={colors.primary} />}
-            title="Haptic Feedback"
-            subtitle="Tactile feedback on taps and payments"
+            title={t('profile.hapticFeedback')}
+            subtitle={t('profile.hapticFeedbackDesc')}
             value={hapticsEnabled}
             onValueChange={() => {
               toggleHaptics();
               showToast(
-                hapticsEnabled ? 'Haptics turned off' : 'Haptics enabled',
+                hapticsEnabled ? t('profile.hapticsOff') : t('profile.hapticsOn'),
                 'info'
               );
             }}
           />
           <SettingToggleRow
             icon={<Bell size={19} color={colors.amber} />}
-            title="Notifications"
-            subtitle="Payment alerts, bill reminders & cashback"
+            title={t('notifications.title')}
+            subtitle={t('profile.notificationsDesc')}
             value={notificationsEnabled}
             onValueChange={() => {
               toggleNotifications();
-              showToast('Notification preference saved', 'info');
+              showToast(t('profile.notificationSaved'), 'info');
             }}
             showDivider={false}
           />
         </Card>
 
         <Card padding="md" style={styles.card}>
-          <SectionHeader title="Security & Privacy" />
+          <SectionHeader title={t('profile.securityPrivacy')} />
           <SettingToggleRow
             icon={<Eye size={19} color={colors.deepBlue} />}
-            title="Show Mock Balances by Default"
-            subtitle="Display linked bank balances without masking"
+            title={t('profile.showMockBalances')}
+            subtitle={t('profile.showMockBalancesDesc')}
             value={balanceVisible}
             onValueChange={() => {
               toggleBalanceVisibility();
-              showToast('Balance visibility updated', 'info');
+              showToast(t('profile.balanceVisUpdated'), 'info');
             }}
           />
           <SettingToggleRow
             icon={<Fingerprint size={19} color={colors.emerald} />}
-            title="Paytm Security Shield"
-            subtitle="Require Face ID / Fingerprint on launch"
+            title={t('profile.securityShield')}
+            subtitle={t('profile.securityShieldDesc')}
             value={biometricLockEnabled}
             onValueChange={() => {
               toggleBiometricLock();
-              showToast('Security lock preference updated', 'success');
+              showToast(t('profile.securityLockUpdated'), 'success');
             }}
           />
           <SettingToggleRow
             icon={<Wallet size={19} color={colors.primary} />}
-            title="UPI Lite Quick Pay"
-            subtitle="PIN-free payments under ₹500"
+            title={t('profile.upiLiteQuickPay')}
+            subtitle={t('profile.upiLiteQuickPayDesc')}
             value={upiLiteEnabled}
             onValueChange={() => {
               toggleUpiLite();
-              showToast('UPI Lite preference updated', 'info');
+              showToast(t('profile.upiLiteUpdated'), 'info');
             }}
             showDivider={false}
           />
@@ -178,25 +204,25 @@ export default function SettingsScreen() {
 
         <Card padding="md" style={styles.card}>
           <SectionHeader
-            title="Privacy Data Controls"
+            title={t('profile.privacyDataControls')}
             subtitle={
               hiddenIds.length > 0
-                ? `${hiddenIds.length} transaction(s) hidden in History`
-                : 'No hidden transactions'
+                ? t('profile.hiddenCount', { count: hiddenIds.length })
+                : t('profile.noHiddenTransactions')
             }
           />
           <SecondaryButton
-            label="Clear Recent Search History"
+            label={t('profile.clearSearchHistory')}
             icon={<Trash2 size={16} color={colors.deepBlue} />}
             onPress={() =>
               openDialog({
-                title: 'Clear search history?',
-                message: 'This removes all saved recent search chips on this device.',
-                confirmLabel: 'Clear',
+                title: t('profile.clearSearchTitle'),
+                message: t('profile.clearSearchMessage'),
+                confirmLabel: t('common.clear'),
                 destructive: true,
                 onConfirm: () => {
                   clearRecentSearches();
-                  showToast('Search history cleared', 'success');
+                  showToast(t('profile.searchCleared'), 'success');
                 },
               })
             }
@@ -204,16 +230,16 @@ export default function SettingsScreen() {
           />
 
           <SecondaryButton
-            label="Logout"
+            label={t('nav.logout')}
             icon={<LogOut size={16} color={colors.error} />}
             onPress={() =>
               openDialog({
-                title: 'Confirm Logout',
-                message: 'Sign out of your Paytm demo session and return to Home?',
-                confirmLabel: 'Logout',
+                title: t('profile.confirmLogout'),
+                message: t('profile.confirmLogoutMsg'),
+                confirmLabel: t('nav.logout'),
                 destructive: true,
                 onConfirm: () => {
-                  showToast('Logged out of demo session', 'info');
+                  showToast(t('profile.loggedOutDemo'), 'info');
                   router.replace('/(tabs)/home');
                 },
               })
@@ -224,7 +250,7 @@ export default function SettingsScreen() {
         <View style={styles.footer}>
           <Shield size={14} color={colors.success} />
           <Text style={[typography.metadata, { color: colors.textSecondary }]}>
-            App Version 1.0.0 • Expo SDK 58 • Simulated Demo Build
+            {t('profile.versionFooter')}
           </Text>
         </View>
       </ScrollView>

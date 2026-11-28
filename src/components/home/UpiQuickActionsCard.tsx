@@ -14,6 +14,7 @@ import {
   UserRoundCheck,
 } from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
+import { useTranslation } from '@/hooks/useTranslation';
 import { spacing, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
@@ -23,14 +24,14 @@ interface UpiQuickActionsCardProps {
 
 const UPI_ACTIONS: {
   id: string;
-  label: string;
+  labelKey: string;
   route: Href;
   Icon: typeof QrCode;
 }[] = [
-  { id: 'scan', label: 'Scan any\nQR', route: '/payments/scan', Icon: QrCode },
-  { id: 'pay', label: 'Pay\nAnyone', route: '/payments/contacts', Icon: UserRoundCheck },
-  { id: 'bank', label: 'To Bank &\nSelf A/c', route: '/payments/bank-transfer', Icon: Landmark },
-  { id: 'bal', label: 'Balance\n& History', route: '/history', Icon: ReceiptText },
+  { id: 'scan', labelKey: 'home.scanAnyQr', route: '/payments/scan', Icon: QrCode },
+  { id: 'pay', labelKey: 'home.payAnyone', route: '/payments/contacts', Icon: UserRoundCheck },
+  { id: 'bank', labelKey: 'home.toBankSelf', route: '/payments/bank-transfer', Icon: Landmark },
+  { id: 'bal', labelKey: 'home.balanceHistory', route: '/history', Icon: ReceiptText },
 ];
 
 function AnimatedUpiTile({
@@ -76,17 +77,23 @@ function AnimatedUpiTile({
 
 export function UpiQuickActionsCard({ onShowQr: _onShowQr }: UpiQuickActionsCardProps) {
   const { colors } = useThemeColors();
+  const { t } = useTranslation();
 
   return (
     <Animated.View entering={FadeInDown.duration(360).delay(40)}>
       <Card padding="lg" style={styles.card}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          UPI Money Transfer
+          {t('home.upiMoneyTransfer')}
         </Text>
 
         <View style={styles.actionsGrid}>
           {UPI_ACTIONS.map((item) => (
-            <AnimatedUpiTile key={item.id} {...item} />
+            <AnimatedUpiTile
+              key={item.id}
+              label={t(item.labelKey)}
+              route={item.route}
+              Icon={item.Icon}
+            />
           ))}
         </View>
       </Card>
