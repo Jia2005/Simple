@@ -4,10 +4,14 @@ import { router, type Href } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import {
   ArrowRight,
+  BadgeIndianRupee,
   Car,
+  CreditCard,
   Lightbulb,
+  PhoneCall,
   SatelliteDish,
   Smartphone,
+  Wifi,
 } from 'lucide-react-native';
 import { Card } from '@/components/cards/Card';
 import { PaytmDuotoneIcon } from '@/components/common/PaytmDuotoneIcon';
@@ -25,6 +29,10 @@ const SHORTCUTS: {
   { id: 'ft', label: 'FASTag\nRecharge', route: '/recharge/fastag', Icon: Car, badgeText: 'FASTag' },
   { id: 'el', label: 'Electricity\nBill', route: '/bills/electricity', Icon: Lightbulb },
   { id: 'dth', label: 'DTH\nRecharge', route: '/recharge/dth', Icon: SatelliteDish },
+  { id: 'cc', label: 'Credit Card\nBill', route: '/bills/credit-card', Icon: CreditCard },
+  { id: 'postpaid', label: 'Mobile\nPostpaid', route: '/bills/mobile-postpaid', Icon: PhoneCall },
+  { id: 'emi', label: 'Loan EMI\nPayment', route: '/bills/loan-emi', Icon: BadgeIndianRupee },
+  { id: 'broad', label: 'Broadband\n& Bills', route: '/bills', Icon: Wifi },
 ];
 
 export function RechargeBillsSection() {
@@ -97,8 +105,9 @@ const styles = StyleSheet.create({
   },
   grid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    rowGap: spacing.lg,
   },
   indicatorTrack: {
     alignSelf: 'center',

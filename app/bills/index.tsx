@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { CreditCard, Droplets, Flame, Phone, Wifi, Zap } from 'lucide-react-native';
+import { BadgeIndianRupee, CreditCard, Droplets, Flame, Phone, Wifi, Zap } from 'lucide-react-native';
 import {
   AppHeader,
   Card,
@@ -14,6 +14,8 @@ import { colors, radius, spacing, typography } from '@/theme';
 const BILL_SHORTCUTS = [
   { id: 'elec', title: 'Electricity Bill', subtitle: 'Tata Power, MSEDCL, BESCOM & more', route: '/bills/electricity' as const, icon: Zap, tint: colors.amberTint, color: colors.amber },
   { id: 'cc', title: 'Credit Card Bill', subtitle: 'HDFC, ICICI, SBI & all RuPay/Visa cards', route: '/bills/credit-card' as const, icon: CreditCard, tint: colors.surfaceNavyTint, color: colors.deepBlue },
+  { id: 'postpaid', title: 'Mobile Postpaid Bill', subtitle: 'Airtel, Jio, Vi & BSNL Postpaid', route: '/bills/mobile-postpaid' as const, icon: Phone, tint: colors.surfaceTint, color: colors.primary },
+  { id: 'emi', title: 'Loan EMI Payment', subtitle: 'Aditya Birla, Bajaj Finserv, HDFC & more', route: '/bills/loan-emi' as const, icon: BadgeIndianRupee, tint: colors.indigoTint, color: colors.indigo },
   { id: 'gas', title: 'Gas Bill & Cylinder', subtitle: 'MGL, IGL, HP Gas & Indane', route: '/bills/utility?type=gas' as const, icon: Flame, tint: colors.roseTint, color: colors.rose },
   { id: 'water', title: 'Water Bill', subtitle: 'MCGM, Delhi Jal Board & BWSSB', route: '/bills/utility?type=water' as const, icon: Droplets, tint: colors.surfaceTint, color: colors.primary },
   { id: 'broadband', title: 'Broadband & WiFi', subtitle: 'JioFiber, Airtel Xstream & ACT', route: '/bills/utility?type=broadband' as const, icon: Wifi, tint: colors.surfaceTint, color: colors.primary },

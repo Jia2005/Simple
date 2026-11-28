@@ -54,6 +54,8 @@ const SERVICE_DIRECTORY: DirectoryCategory[] = [
       { id: 'b-broad', label: 'Broadband', icon: 'Wifi', route: '/bills/utility?type=broadband', tintBg: colors.surfaceTint, iconColor: colors.primary },
       { id: 'b-land', label: 'Landline', icon: 'Phone', route: '/bills/utility?type=landline', tintBg: colors.indigoTint, iconColor: colors.indigo },
       { id: 'b-cc', label: 'Credit Card\nBill', icon: 'CreditCard', route: '/bills/credit-card', tintBg: colors.surfaceNavyTint, iconColor: colors.deepBlue },
+      { id: 'b-postpaid', label: 'Mobile\nPostpaid', icon: 'Smartphone', route: '/bills/mobile-postpaid', tintBg: colors.surfaceTint, iconColor: colors.primary },
+      { id: 'b-emi', label: 'Loan EMI\nPayment', icon: 'BadgeIndianRupee', route: '/bills/loan-emi', tintBg: colors.indigoTint, iconColor: colors.indigo },
       { id: 'b-ins', label: 'Insurance\nPremium', icon: 'ShieldCheck', route: '/insurance', tintBg: colors.emeraldTint, iconColor: colors.emerald },
     ],
   },

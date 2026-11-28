@@ -7,6 +7,7 @@ import {
   AppHeader,
   BankAccountPicker,
   Card,
+  MockUpiPinModal,
   PaymentConfirmSheet,
   PaymentProcessingOverlay,
   PrimaryButton,
@@ -32,6 +33,7 @@ export default function CreditCardBillScreen() {
   const [selectedBankId, setSelectedBankId] = useState(primaryBank.id);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [processing, setProcessing] = useState(false);
 
@@ -64,6 +66,11 @@ export default function CreditCardBillScreen() {
 
   const handleConfirm = () => {
     setConfirmOpen(false);
+    setPinOpen(true);
+  };
+
+  const handlePinVerified = () => {
+    setPinOpen(false);
     setProcessing(true);
 
     setTimeout(() => {
@@ -246,6 +253,15 @@ export default function CreditCardBillScreen() {
         simulateFailure={simulateFailure}
         onToggleSimulateFailure={setSimulateFailure}
         onConfirm={handleConfirm}
+      />
+
+      <MockUpiPinModal
+        visible={pinOpen}
+        onClose={() => setPinOpen(false)}
+        onVerified={handlePinVerified}
+        amount={activeAmount || 0}
+        recipientName={`${selectedCard.bank} Credit Card`}
+        bankLabel={`${selectedBank.bankName} ${selectedBank.maskedNumber}`}
       />
 
       <PaymentProcessingOverlay
