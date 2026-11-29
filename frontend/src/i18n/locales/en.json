@@ -175,6 +175,7 @@
     "thinking": "Paytm AI is thinking...",
     "placeholder": "Ask Paytm AI (e.g. I want a personal loan)...",
     "chatCleared": "AI conversation reset",
+    "chatGreeting": "Hey! How can I assist you?",
     "welcome": "Hi Srushti! I'm Paytm AI. How can I help you today? Ask me about Personal Loans, Merchant Loans, Health/Life/Motor Insurance, Bank & UPI Transfers, Recharges, or Bills.",
     "prompts": {
       "personalLoan": "I want a personal loan",

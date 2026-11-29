@@ -1372,8 +1372,14 @@ export function AiModeView() {
             const isUser = msg.role === 'user';
             const resolvedIntent = msg.intent;
             const localized = resolvedIntent ? getLocalizedAiReply(resolvedIntent, language) : null;
+            const isInitialGreeting =
+              msg.id === 'ai-welcome' || msg.id.startsWith('ai-reset-');
             const displayText =
-              localized && !msg.uiComponents?.length ? localized.text : msg.text;
+              isInitialGreeting
+                ? t('ai.chatGreeting')
+                : localized && !msg.uiComponents?.length
+                  ? localized.text
+                  : msg.text;
             const displayActions =
               localized && !msg.uiComponents?.length ? localized.actions : msg.actions;
             const hasRichCard = !isUser && Boolean(msg.uiComponents && msg.uiComponents.length > 0);
