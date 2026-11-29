@@ -1,4 +1,3 @@
-================================================
 from datetime import datetime, timezone
 import logging
 import re
@@ -940,7 +939,3 @@ def _serialize_app(app: PersonalLoanApplication) -> dict:
         "bank_account_masked": app.bank_account_masked,
         "disbursement_ref": app.disbursement_ref,
     }
-
-
-
-================================================
