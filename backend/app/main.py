@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import APP_NAME, CORS_ORIGINS
 from app.core.database import init_db
-from app.api import health, ai, documents, loans, insurance, payments, v1
+from app.api import health, ai, documents, loans, insurance, payments, v1, rag, offers, loanmitra
 
 logging.basicConfig(
     level=logging.INFO,
@@ -38,6 +38,9 @@ app.include_router(loans.router)
 app.include_router(insurance.router)
 app.include_router(payments.router)
 app.include_router(v1.router)
+app.include_router(rag.router)
+app.include_router(offers.router)
+app.include_router(loanmitra.router)
 
 
 @app.get("/")

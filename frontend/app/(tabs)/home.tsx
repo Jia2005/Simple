@@ -159,6 +159,31 @@ export default function HomeScreen() {
           {/* Top Cashback Hero Banner */}
           <CashbackHeroBanner />
 
+          {/* LoanMitra Entry Card */}
+          <Card style={{ marginHorizontal: 14, marginTop: 10, padding: 14, borderWidth: 1, borderColor: '#BFDBFE', backgroundColor: '#F0F7FF' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: '#002970' }}>LoanMitra</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: '#00BAF2' }}>Borrow Better, Not More.</Text>
+            </View>
+            <Text style={{ fontSize: 12, color: '#334155', marginBottom: 10 }}>
+              Planning another personal loan? Check your debt sustainability and stress-test EMIs before borrowing.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Pressable
+                onPress={() => router.push('/loanmitra' as never)}
+                style={{ flex: 1, backgroundColor: '#002970', paddingVertical: 11, borderRadius: 10, alignItems: 'center' }}
+              >
+                <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>Check my financial health</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push('/loanmitra/partner')}
+                style={{ paddingHorizontal: 14, paddingVertical: 11, borderRadius: 10, borderWidth: 1, borderColor: '#002970', backgroundColor: '#FFFFFF', alignItems: 'center' }}
+              >
+                <Text style={{ color: '#002970', fontWeight: '700', fontSize: 13 }}>Partner</Text>
+              </Pressable>
+            </View>
+          </Card>
+
           {/* Card 1: UPI Money Transfer */}
           <UpiQuickActionsCard onShowQr={() => setQrSheetVisible(true)} />
 

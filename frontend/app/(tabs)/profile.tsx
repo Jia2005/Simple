@@ -107,6 +107,30 @@ const FAQS = [
   },
 ];
 
+const DEMO_PERSONAS = [
+  {
+    customerId: 'cust_imran',
+    name: 'Imran',
+    subtitle: 'Delivery partner · Variable income (₹16k–₹42k/mo)',
+    email: 'imran@paytm.demo',
+    upiId: 'imran@ptyes',
+  },
+  {
+    customerId: 'cust_ramesh',
+    name: 'Ramesh',
+    subtitle: 'Factory worker · Salaried (₹25k/mo, 2 loans)',
+    email: 'ramesh@paytm.demo',
+    upiId: 'ramesh@ptyes',
+  },
+  {
+    customerId: 'cust_sunita',
+    name: 'Sunita',
+    subtitle: 'Independent tailor · Cash-heavy irregular income',
+    email: 'sunita@paytm.demo',
+    upiId: 'sunita@ptyes',
+  },
+];
+
 export default function ProfileScreen() {
   const { colors } = useThemeColors();
   const { t } = useTranslation();
@@ -118,6 +142,7 @@ export default function ProfileScreen() {
   const openDialog = useAppStore((s) => s.openDialog);
 
   const [editOpen, setEditOpen] = useState(false);
+  const [switchUserOpen, setSwitchUserOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
   const [infoSheet, setInfoSheet] = useState<{ title: string; body: string } | null>(null);
 
@@ -189,6 +214,17 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
+            <Pressable
+              onPress={() => {
+                haptics.light();
+                setSwitchUserOpen(true);
+              }}
+              style={[styles.editBtn, { backgroundColor: '#002970', marginRight: 6 }]}
+              accessibilityRole="button"
+            >
+              <User size={14} color="#FFFFFF" />
+              <Text style={[styles.editText, { color: '#FFFFFF' }]}>Switch User</Text>
+            </Pressable>
             <Pressable
               onPress={() => {
                 haptics.light();
@@ -429,6 +465,47 @@ export default function ProfileScreen() {
           }
         />
       </ScrollView>
+
+      {/* Switch Demo User Sheet */}
+      <BottomSheet
+        visible={switchUserOpen}
+        onClose={() => setSwitchUserOpen(false)}
+        title="Switch Demo User"
+        subtitle="Select a LoanMitra persona for the hackathon demo"
+      >
+        <View style={styles.sheetBody}>
+          {DEMO_PERSONAS.map((p) => {
+            const isCurrent = user.name.toLowerCase() === p.name.toLowerCase();
+            return (
+              <Pressable
+                key={p.customerId}
+                onPress={() => {
+                  haptics.success();
+                  updateUserProfile({
+                    name: p.name,
+                    email: p.email,
+                    upiId: p.upiId,
+                  });
+                  setSwitchUserOpen(false);
+                  showToast(`Switched to ${p.name}`, 'success', 'Active in AI Chat & LoanMitra');
+                }}
+                style={{
+                  padding: 12,
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: isCurrent ? '#002970' : '#E2E8F0',
+                  backgroundColor: isCurrent ? '#EFF6FF' : '#FFFFFF',
+                }}
+              >
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#002970' }}>
+                  {p.name} {isCurrent ? '(Active)' : ''}
+                </Text>
+                <Text style={{ fontSize: 12, color: '#475569', marginTop: 2 }}>{p.subtitle}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </BottomSheet>
 
       {/* Edit Profile Sheet */}
       <BottomSheet

@@ -1,6 +1,21 @@
+import json
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+
+
+def _parse_key_list(raw: str) -> list[str]:
+    val = raw.strip()
+    if not val:
+        return []
+    if val.startswith("["):
+        try:
+            parsed = json.loads(val)
+            if isinstance(parsed, list):
+                return [str(x).strip() for x in parsed if str(x).strip()]
+        except Exception:
+            pass
+    return [k.strip().strip('"').strip("'") for k in val.split(",") if k.strip().strip('"').strip("'")]
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / ".env")
@@ -27,26 +42,20 @@ TESSERACT_CMD = os.getenv("TESSERACT_CMD")
 # LLM Orchestrator (Gemini + Groq round-robin)
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "round_robin").strip().lower()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_API_KEYS = [
-    k.strip() for k in os.getenv("GEMINI_API_KEYS", "").split(",") if k.strip()
-]
+GEMINI_API_KEYS = _parse_key_list(os.getenv("GEMINI_API_KEYS", ""))
 if GEMINI_API_KEY and GEMINI_API_KEY not in GEMINI_API_KEYS:
     GEMINI_API_KEYS.insert(0, GEMINI_API_KEY)
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
-GROQ_API_KEYS = [
-    k.strip() for k in os.getenv("GROQ_API_KEYS", "").split(",") if k.strip()
-]
+GROQ_API_KEYS = _parse_key_list(os.getenv("GROQ_API_KEYS", ""))
 if GROQ_API_KEY and GROQ_API_KEY not in GROQ_API_KEYS:
     GROQ_API_KEYS.insert(0, GROQ_API_KEY)
 GROQ_MODEL = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b").strip()
 
 # Vision OCR (OpenRouter)
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
-OPENROUTER_API_KEYS = [
-    k.strip() for k in os.getenv("OPENROUTER_API_KEYS", "").split(",") if k.strip()
-]
+OPENROUTER_API_KEYS = _parse_key_list(os.getenv("OPENROUTER_API_KEYS", ""))
 if OPENROUTER_API_KEY and OPENROUTER_API_KEY not in OPENROUTER_API_KEYS:
     OPENROUTER_API_KEYS.insert(0, OPENROUTER_API_KEY)
 OPENROUTER_VISION_MODEL = os.getenv(
