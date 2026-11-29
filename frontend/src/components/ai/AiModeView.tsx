@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -11,10 +12,13 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import {
   ArrowRight,
   Sparkles,
+  Square,
   User,
+  Volume2,
 } from 'lucide-react-native';
 import Animated, {
   FadeInUp,
@@ -42,6 +46,7 @@ import {
   setDisbursementBank,
   submitPersonalLoanApplication,
   submitSelfie,
+  synthesizeVoiceSpeech,
   uploadLoanDocument,
   type UiComponentPayload,
 } from '@/services/loanApi';
@@ -56,6 +61,7 @@ import { ChatInputBar } from './ChatInputBar';
 import { DynamicComponentRegistry, type RegistryCallbacks } from './DynamicComponentRegistry';
 import { LoanSaathiHero } from './LoanSaathiHero';
 import { QuickActionsBar } from './QuickActionsBar';
+import { VoiceModeModal } from './VoiceModeModal';
 
 // ─── Paytm AI Color Tokens ──────────────────────────────────────────────────
 const DS = {
@@ -70,6 +76,39 @@ const DS = {
   textMuted: '#647696',
   white: '#FFFFFF',
 };
+
+/** Reusable subtle per-message TTS speaker button placed in AI message footer */
+function MessageSpeakerButton({
+  isPlaying,
+  isLoading,
+  onPress,
+}: {
+  isPlaying: boolean;
+  isLoading: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [
+        styles.msgSpeakerBtn,
+        isPlaying && styles.msgSpeakerBtnPlaying,
+        pressed && { opacity: 0.72 },
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel={isPlaying ? 'Stop reading message' : 'Listen to AI response'}
+    >
+      {isLoading ? (
+        <ActivityIndicator size={11} color="#0066E6" />
+      ) : isPlaying ? (
+        <Square size={10} color="#D9264E" fill="#D9264E" />
+      ) : (
+        <Volume2 size={13} color="#5B7299" strokeWidth={2.1} />
+      )}
+    </Pressable>
+  );
+}
 
 /** Small circular Paytm badge avatar for AI messages */
 function PaytmAiAvatar() {
@@ -267,7 +306,66 @@ export function AiModeView() {
   const [loanMode, setLoanMode] = useState<'customer' | 'merchant'>('customer');
   const [lastRetryAction, setLastRetryAction] = useState<(() => void) | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [voiceModeOpen, setVoiceModeOpen] = useState(false);
+
+  // Centralized per-message TTS state (stops previous message when switching)
+  const [ttsAudioUri, setTtsAudioUri] = useState<string | null>(null);
+  const [playingMsgId, setPlayingMsgId] = useState<string | null>(null);
+  const [loadingTtsMsgId, setLoadingTtsMsgId] = useState<string | null>(null);
+  const ttsPlayer = useAudioPlayer(ttsAudioUri);
+  const ttsPlayerStatus = useAudioPlayerStatus(ttsPlayer);
+  const setLanguage = useAppStore((s) => s.setLanguage);
+
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    if (playingMsgId && ttsPlayerStatus.didJustFinish) {
+      setPlayingMsgId(null);
+    }
+  }, [playingMsgId, ttsPlayerStatus.didJustFinish]);
+
+  const handleToggleMessageTts = useCallback(
+    async (msgId: string, text: string) => {
+      if (!text.trim()) return;
+      haptics.light();
+
+      // If this message is currently playing, stop it immediately
+      if (playingMsgId === msgId) {
+        try {
+          ttsPlayer.pause();
+        } catch {
+          // ignore
+        }
+        setPlayingMsgId(null);
+        return;
+      }
+
+      // Stop any previously playing message first
+      if (playingMsgId) {
+        try {
+          ttsPlayer.pause();
+        } catch {
+          // ignore
+        }
+        setPlayingMsgId(null);
+      }
+
+      setLoadingTtsMsgId(msgId);
+      try {
+        const tts = await synthesizeVoiceSpeech(text, language);
+        const dataUri = `data:${tts.content_type};base64,${tts.audio_base64}`;
+        setTtsAudioUri(dataUri);
+        setLoadingTtsMsgId(null);
+        setPlayingMsgId(msgId);
+        ttsPlayer.play();
+      } catch {
+        setLoadingTtsMsgId(null);
+        setPlayingMsgId(null);
+        showToast('Voice playback requires ElevenLabs API key in backend/.env.', 'info');
+      }
+    },
+    [language, playingMsgId, showToast, ttsPlayer]
+  );
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -1067,13 +1165,77 @@ export function AiModeView() {
     .find((m) => m.uiComponents && m.uiComponents.length > 0)?.id;
 
   const handleClearChat = useCallback(() => {
+    try {
+      ttsPlayer.pause();
+    } catch {
+      // ignore
+    }
+    setPlayingMsgId(null);
+    setLoadingTtsMsgId(null);
     clearAiChat();
     setApplicationId(null);
     setConversationId(null);
     setWorkflowStep('IDLE');
     void clearLoanSessionDraft();
     showToast(t('ai.chatReset'), 'info');
-  }, [clearAiChat, showToast, t]);
+  }, [clearAiChat, showToast, t, ttsPlayer]);
+
+  // Used by full-screen Live Voice Mode: runs the real AI turn & returns the AI reply text for spoken playback
+  const handleLiveVoiceTurn = useCallback(
+    async (spokenText: string): Promise<string | null> => {
+      const trimmed = spokenText.trim();
+      if (!trimmed) return null;
+
+      addAiMessage({ role: 'user', text: trimmed });
+      scrollToEnd();
+
+      try {
+        if (!isBackendConfigured()) {
+          const localReply = buildAiAssistantReply(trimmed, language);
+          addAiMessage({
+            role: 'assistant',
+            text: localReply.text,
+            actions: localReply.actions,
+            intent: localReply.intent,
+          });
+          scrollToEnd();
+          return localReply.text;
+        }
+
+        const convId = await ensureConversation();
+        const reply = await sendConversationTurn(convId, trimmed, language, applicationId);
+        await persistProgress(
+          reply.conversation_id,
+          reply.application_id ?? applicationId,
+          reply.workflow_state
+        );
+        addAiMessage({
+          role: 'assistant',
+          text: reply.assistant_message,
+          applicationId: reply.application_id,
+          uiComponents: reply.ui_components,
+          actions: (reply.actions || []).map((a) => ({
+            label: a.label,
+            route: a.route as import('expo-router').Href,
+            subtitle: a.subtitle ?? undefined,
+          })),
+        });
+        scrollToEnd();
+        return reply.assistant_message;
+      } catch {
+        const localReply = buildAiAssistantReply(trimmed, language);
+        addAiMessage({
+          role: 'assistant',
+          text: localReply.text,
+          actions: localReply.actions,
+          intent: localReply.intent,
+        });
+        scrollToEnd();
+        return localReply.text;
+      }
+    },
+    [addAiMessage, applicationId, ensureConversation, language, persistProgress, scrollToEnd]
+  );
 
   return (
     <LinearGradient
@@ -1154,6 +1316,20 @@ export function AiModeView() {
                         />
                       ))}
                     </View>
+
+                    {/* Footer row: timestamp + subtle per-message speaker button */}
+                    <View style={styles.aiFooterRow}>
+                      <Text style={[styles.timeLabel, { color: DS.textMuted }]}>
+                        {msg.timestamp}
+                      </Text>
+                      {Boolean(displayText) && (
+                        <MessageSpeakerButton
+                          isPlaying={playingMsgId === msg.id}
+                          isLoading={loadingTtsMsgId === msg.id}
+                          onPress={() => void handleToggleMessageTts(msg.id, displayText || '')}
+                        />
+                      )}
+                    </View>
                   </View>
                 </Animated.View>
               );
@@ -1220,9 +1396,18 @@ export function AiModeView() {
                       )}
                     </StreamingMessageContent>
 
-                    <Text style={[styles.timeLabel, { color: DS.textMuted }]}>
-                      {msg.timestamp}
-                    </Text>
+                    <View style={styles.aiFooterRow}>
+                      <Text style={[styles.timeLabel, { color: DS.textMuted }]}>
+                        {msg.timestamp}
+                      </Text>
+                      {Boolean(displayText) && (
+                        <MessageSpeakerButton
+                          isPlaying={playingMsgId === msg.id}
+                          isLoading={loadingTtsMsgId === msg.id}
+                          onPress={() => void handleToggleMessageTts(msg.id, displayText || '')}
+                        />
+                      )}
+                    </View>
                   </View>
                 )}
 
@@ -1245,7 +1430,7 @@ export function AiModeView() {
           )}
         </ScrollView>
 
-        {/* ── Quick Actions + Integrated Voice/Text Composer ──────── */}
+        {/* ── Quick Actions + ChatGPT-Style Dynamic Composer ─────── */}
         <View style={styles.bottomDock}>
           {!keyboardOpen && (
             <QuickActionsBar loanMode={loanMode} onSendPrompt={sendPrompt} />
@@ -1254,6 +1439,18 @@ export function AiModeView() {
             value={input}
             onChangeText={setInput}
             onSend={() => sendPrompt(input)}
+            onSendVoiceMessage={(spokenText) => sendPrompt(spokenText)}
+            onOpenVoiceMode={() => {
+              if (playingMsgId) {
+                try {
+                  ttsPlayer.pause();
+                } catch {
+                  // ignore
+                }
+                setPlayingMsgId(null);
+              }
+              setVoiceModeOpen(true);
+            }}
             placeholder={
               loanMode === 'customer'
                 ? 'Ask about loans, documents, EMI...'
@@ -1262,11 +1459,20 @@ export function AiModeView() {
             disabled={thinking}
             sendLabel={t('ai.sendMessage')}
             language={language}
-            lastAssistantText={lastAssistantText}
             onError={(errMsg) => showToast(errMsg, 'info')}
           />
         </View>
       </KeyboardAvoidingView>
+
+      {/* ── Full-Screen Live Voice Conversation Mode ────────────── */}
+      <VoiceModeModal
+        visible={voiceModeOpen}
+        language={language}
+        onChangeLanguage={setLanguage}
+        onClose={() => setVoiceModeOpen(false)}
+        onProcessVoiceTurn={handleLiveVoiceTurn}
+        onError={(errMsg) => showToast(errMsg, 'info')}
+      />
     </LinearGradient>
   );
 }
@@ -1424,6 +1630,30 @@ const styles = StyleSheet.create({
   actionSub: { color: DS.textMuted, fontSize: 11 },
 
   timeLabel: { fontSize: 10.5, alignSelf: 'flex-end', fontWeight: '500' },
+
+  // Per-message AI footer (timestamp + subtle speaker button, zero overlap)
+  aiFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 8,
+    marginTop: 4,
+    paddingTop: 2,
+  },
+  msgSpeakerBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#F1F6FE',
+    borderWidth: 1,
+    borderColor: '#E1ECFA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  msgSpeakerBtnPlaying: {
+    backgroundColor: '#FFF1F4',
+    borderColor: 'rgba(217, 38, 78, 0.35)',
+  },
 
   // Bottom dock (Compact Quick Actions + Floating Input)
   bottomDock: {

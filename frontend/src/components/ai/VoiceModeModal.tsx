@@ -284,25 +284,32 @@ export function VoiceModeModal({
 
   // Lifecycle when modal opens/closes
   useEffect(() => {
-    if (visible) {
-      activeSessionRef.current = true;
-      setMuted(false);
-      mutedRef.current = false;
-      setUserCaption('');
-      void startListening();
-    } else {
+    if (!visible) {
+      activeSessionRef.current = false;
+      return;
+    }
+
+    activeSessionRef.current = true;
+    mutedRef.current = false;
+    const timer = setTimeout(() => {
+      if (activeSessionRef.current) {
+        setMuted(false);
+        setUserCaption('');
+        void startListening();
+      }
+    }, 60);
+
+    return () => {
+      clearTimeout(timer);
       activeSessionRef.current = false;
       try {
         player.pause();
       } catch {
         // ignore
       }
-      if (recorderState.isRecording) {
-        void recorder.stop().catch(() => undefined);
-      }
-      setState('idle');
-    }
-  }, [visible]);
+      void recorder.stop().catch(() => undefined);
+    };
+  }, [player, recorder, startListening, visible]);
 
   const handleOrbTap = () => {
     haptics.medium();
