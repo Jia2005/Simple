@@ -1,4 +1,3 @@
-================================================
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -452,6 +451,3 @@ const styles = StyleSheet.create({
   },
 });
 
-
-
-================================================
