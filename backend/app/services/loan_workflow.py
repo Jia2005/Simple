@@ -190,7 +190,7 @@ def evaluate_workflow_state(
     db: Session,
     app: PersonalLoanApplication,
     language: str = "en",
-    use_ai: bool = True,
+    use_ai: bool = False,
 ) -> dict[str, Any]:
     """Determines the exact next unfinished step and optionally personalizes the message via Groq AI."""
     res = _evaluate_workflow_state_core(db, app, language=language)
@@ -207,11 +207,32 @@ def evaluate_workflow_state(
     if app.loan_purpose:
         context_parts.append(f"Purpose: {app.loan_purpose}")
 
+    collected_fields = [
+        label
+        for label, value in (
+            ("applicant name", app.applicant_name),
+            ("email", app.email),
+            ("employment type", app.employment_type),
+            ("employer or business name", app.employer_name or app.business_name),
+            ("business type", app.business_type),
+            ("annual income", app.annual_income),
+            ("residential address", app.residential_address),
+            ("PIN code", app.pin_code),
+            ("loan purpose", app.loan_purpose),
+        )
+        if value
+    ]
+    context_parts.append(
+        "Already collected: " + (", ".join(collected_fields) if collected_fields else "no applicant details")
+    )
+    language_name = {"en": "English", "hi": "Hindi", "mr": "Marathi"}.get(language, "English")
     ai_msg = provider.generate_text(
         system_prompt=(
-            f"You are LoanSaathi, Paytm's friendly AI loan assistant. Reply in {language} (en=English, hi=Hindi, mr=Marathi). "
-            "Rewrite the default guidance into 1-2 short, warm, conversational sentences tailored to the applicant's progress. "
-            "NEVER invent or change any rupee amounts, percentages, dates, or technical codes."
+            f"You are LoanSaathi, Paytm's friendly AI loan assistant. Reply only in {language_name}. "
+            "Keep this language fixed; do not switch or mix languages. "
+            "Rewrite the required default guidance into one short, warm sentence. "
+            "Ask only for the information named in that guidance; do not add unrelated or optional questions. "
+            "Never ask for information already collected. Never invent or change rupee amounts, percentages, dates, or technical codes."
         ),
         user_prompt=(
             f"Context: {', '.join(context_parts)}\n"

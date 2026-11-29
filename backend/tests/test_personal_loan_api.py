@@ -23,6 +23,61 @@ def test_parse_spoken_employment_type(message, expected):
     assert _parse_employment_type(message) == expected
 
 
+def test_voice_employment_answer_reprompts_invalid_values(monkeypatch):
+    class NoOpProvider:
+        def generate_text(self, **_kwargs):
+            return None
+
+        def generate_json(self, **_kwargs):
+            return None
+
+    provider = NoOpProvider()
+    monkeypatch.setattr("app.services.orchestrator.get_llm_provider", lambda: provider)
+    monkeypatch.setattr("app.services.loan_workflow.get_llm_provider", lambda: provider)
+
+    with TestClient(app) as client:
+        conversation = client.post(
+            "/api/v1/conversations", json={"language": "en"}
+        ).json()
+        conversation_id = conversation["conversation_id"]
+        start = client.post(
+            f"/api/v1/conversations/{conversation_id}/turn",
+            json={"message": "I want a personal loan.", "language": "en"},
+        ).json()
+        application_id = start["application_id"]
+
+        client.patch(
+            f"/api/v1/loans/personal/{application_id}",
+            json={
+                "applicant_name": "Test Applicant",
+                "pan_verified": True,
+                "aadhaar_demo_ack": True,
+                "email": "test@example.com",
+            },
+        )
+
+        invalid = client.post(
+            f"/api/v1/conversations/{conversation_id}/turn",
+            json={
+                "message": "I am a student",
+                "language": "en",
+                "application_id": application_id,
+            },
+        ).json()
+        assert "Salaried or Self-employed" in invalid["assistant_message"]
+        assert invalid["ui_components"][0]["props"]["employment_type"] is None
+
+        valid = client.post(
+            f"/api/v1/conversations/{conversation_id}/turn",
+            json={
+                "message": "I am self-employed",
+                "language": "en",
+                "application_id": application_id,
+            },
+        ).json()
+        assert valid["ui_components"][0]["props"]["employment_type"] == "SELF_EMPLOYED"
+
+
 def test_reducing_balance_emi_formula():
     # P = 150,000, r = 12% p.a. (1% monthly), n = 12
     emi = calculate_reducing_balance_emi(150000, 12.0, 12)

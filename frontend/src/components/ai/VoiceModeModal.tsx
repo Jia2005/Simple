@@ -125,10 +125,12 @@ export function VoiceModeModal({
   const stateRef = useRef<LiveVoiceState>('idle');
   const silenceTicksRef = useRef(0);
   const heardSpeechRef = useRef(false);
+  const speechPlaybackStartedRef = useRef(false);
   const playbackFinishedRef = useRef<(() => void) | null>(null);
   const voiceTurnIndexRef = useRef(0);
   const turnGenerationRef = useRef(0);
   const voiceTurnInProgressRef = useRef(false);
+  const voiceLanguageLockedRef = useRef(false);
   const lastAssistantMessageIdRef = useRef<string | null>(null);
   const wasVisibleRef = useRef(false);
   const onErrorRef = useRef(onError);
@@ -172,11 +174,18 @@ export function VoiceModeModal({
 
   useEffect(() => {
     if (!pendingPlayback || !playerStatus.isLoaded || !activeSessionRef.current) return;
+    speechPlaybackStartedRef.current = false;
     player.play();
     setPendingPlayback(false);
     setState('speaking');
     setStatusNote('LoanSaathi AI is speaking… Tap the orb to interrupt');
   }, [pendingPlayback, player, playerStatus.isLoaded]);
+
+  useEffect(() => {
+    if (state === 'speaking' && playerStatus.playing) {
+      speechPlaybackStartedRef.current = true;
+    }
+  }, [playerStatus.playing, state]);
 
   // Orb animations
   const orbScale = useSharedValue(1);
@@ -289,6 +298,7 @@ export function VoiceModeModal({
       playsInSilentMode: true,
       shouldRouteThroughEarpiece: false,
     });
+    speechPlaybackStartedRef.current = false;
     player.replace(`data:${tts.content_type};base64,${tts.audio_base64}`);
     setPendingPlayback(true);
   }, [language, player]);
@@ -314,17 +324,14 @@ export function VoiceModeModal({
       // The player may already be stopped.
     }
     setPendingPlayback(false);
-    const speechLanguage = getTextLanguage(text, languageRef.current);
+    const speechLanguage = languageRef.current;
     languageRef.current = speechLanguage;
-    if (speechLanguage !== language) {
-      onChangeLanguageRef.current?.(speechLanguage);
-    }
     setAiCaption(text);
     stateRef.current = 'thinking';
     setState('thinking');
     setStatusNote('One moment — let me guide you through this step…');
     await playAssistantSpeechRef.current(text, speechLanguage);
-  }, [language, player, recorder, recorderState.isRecording]);
+  }, [player, recorder, recorderState.isRecording]);
 
   useEffect(() => {
     if (!visible || !activeSessionRef.current || !assistantMessage) return;
@@ -508,17 +515,22 @@ export function VoiceModeModal({
         return;
       }
 
-      const detectedLanguage = getDetectedLanguage(
-        stt.language_code,
-        spoken,
-        languageRef.current
-      );
-      languageRef.current = detectedLanguage;
-      if (detectedLanguage !== language) {
-        onChangeLanguageRef.current?.(detectedLanguage);
+      let turnLanguage = languageRef.current;
+      if (!voiceLanguageLockedRef.current) {
+        const preferredLanguage = languageRef.current;
+        turnLanguage = getDetectedLanguage(
+          stt.language_code,
+          spoken,
+          preferredLanguage
+        );
+        languageRef.current = turnLanguage;
+        voiceLanguageLockedRef.current = true;
+        if (turnLanguage !== preferredLanguage) {
+          onChangeLanguageRef.current?.(turnLanguage);
+        }
       }
       setUserCaption(spoken);
-      await processUserTurn(spoken, detectedLanguage);
+      await processUserTurn(spoken, turnLanguage);
     } catch (error) {
       if (!activeSessionRef.current) return;
       setStatusNote(error instanceof Error ? error.message : 'Voice transcription failed. Check your backend connection.');
@@ -526,7 +538,7 @@ export function VoiceModeModal({
       setState('idle');
       onErrorRef.current?.(error instanceof Error ? error.message : 'Voice transcription failed. Check your backend connection.');
     }
-  }, [language, processUserTurn, recorder]);
+  }, [processUserTurn, recorder]);
 
   const handleComposerFocus = useCallback(() => {
     if (stateRef.current === 'speaking') {
@@ -556,16 +568,21 @@ export function VoiceModeModal({
     const text = manualInput.trim();
     if (!text || state === 'thinking') return;
 
-    const turnLanguage = getTextLanguage(text, languageRef.current);
-    languageRef.current = turnLanguage;
-    if (turnLanguage !== language) {
-      onChangeLanguageRef.current?.(turnLanguage);
+    let turnLanguage = languageRef.current;
+    if (!voiceLanguageLockedRef.current) {
+      const preferredLanguage = languageRef.current;
+      turnLanguage = getTextLanguage(text, preferredLanguage);
+      languageRef.current = turnLanguage;
+      voiceLanguageLockedRef.current = true;
+      if (turnLanguage !== preferredLanguage) {
+        onChangeLanguageRef.current?.(turnLanguage);
+      }
     }
     Keyboard.dismiss();
     setManualInput('');
     setUserCaption(text);
     void processUserTurn(text, turnLanguage);
-  }, [language, manualInput, processUserTurn, state]);
+  }, [manualInput, processUserTurn, state]);
 
   // Auto end-of-speech detection via audio metering (when device provides metering dB)
   useEffect(() => {
@@ -591,8 +608,10 @@ export function VoiceModeModal({
       state !== 'speaking' ||
       !playerStatus.didJustFinish ||
       playerStatus.playing ||
+      !speechPlaybackStartedRef.current ||
       !activeSessionRef.current
     ) return;
+    speechPlaybackStartedRef.current = false;
     if (playbackFinishedRef.current) {
       const resolve = playbackFinishedRef.current;
       playbackFinishedRef.current = null;
@@ -616,6 +635,7 @@ export function VoiceModeModal({
 
     activeSessionRef.current = true;
     mutedRef.current = false;
+    voiceLanguageLockedRef.current = false;
     voiceTurnIndexRef.current = 0;
     const timer = setTimeout(() => {
       if (activeSessionRef.current) {
@@ -830,6 +850,7 @@ export function VoiceModeModal({
                       onPress={() => {
                         haptics.selection();
                         languageRef.current = item.code;
+                        voiceLanguageLockedRef.current = true;
                         onChangeLanguage(item.code);
                       }}
                       style={[styles.langPill, active && styles.langPillActive]}

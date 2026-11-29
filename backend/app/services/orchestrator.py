@@ -53,6 +53,56 @@ EXISTING_LOAN_KEYWORDS = (
     "माझे कर्ज",
 )
 
+LANGUAGE_NAMES = {"en": "English", "hi": "Hindi", "mr": "Marathi"}
+
+
+def _language_name(language: str) -> str:
+    return LANGUAGE_NAMES.get(language, "English")
+
+
+def _application_memory(app: PersonalLoanApplication | None) -> str:
+    if not app:
+        return "There is no active loan application."
+
+    collected = []
+    for label, value in (
+        ("applicant name", app.applicant_name),
+        ("email address", app.email),
+        ("employment type", app.employment_type),
+        ("employer or business name", app.employer_name or app.business_name),
+        ("business type", app.business_type),
+        ("annual income", app.annual_income),
+        ("residential address", app.residential_address),
+        ("PIN code", app.pin_code),
+        ("loan purpose", app.loan_purpose),
+        ("requested loan amount", app.requested_amount),
+        ("loan tenure", app.tenure_months),
+    ):
+        if value:
+            collected.append(label)
+    collected_text = ", ".join(collected) if collected else "no applicant details yet"
+    return (
+        f"Current workflow step: {app.workflow_step}. "
+        f"Already collected: {collected_text}. "
+        "Treat this application state and the conversation history as memory; do not ask for collected details again."
+    )
+
+
+def _edit_confirmation(language: str) -> str:
+    if language == "hi":
+        return "ठीक है, आपकी जानकारी अपडेट कर दी है।"
+    if language == "mr":
+        return "ठीक आहे, तुमची माहिती अपडेट केली आहे."
+    return "Got it — I’ve updated your details."
+
+
+def _edit_prompt(language: str) -> str:
+    if language == "hi":
+        return "आप क्या बदलना चाहते हैं? नया विवरण बताइए या फ़ॉर्म में खुद भरें।"
+    if language == "mr":
+        return "तुम्हाला काय बदलायचे आहे? नवीन तपशील सांगा किंवा फॉर्ममध्ये भरा."
+    return "What would you like to change? Tell me the new detail or enter it in the form."
+
 
 def detect_intent(message: str, active_app: PersonalLoanApplication | None) -> str:
     q = message.lower().strip()
@@ -242,18 +292,33 @@ def _apply_natural_language_edit(
             if missing == "email":
                 app.email = None
                 db.commit()
-                return True, "Sure, update your email address below and we'll return straight to your summary."
+                return True, _edit_prompt(language)
             if missing == "address":
                 app.residential_address = None
                 db.commit()
-                return True, "Sure, update your residential address and PIN code below and we'll jump right back to your summary."
+                return True, _edit_prompt(language)
             if missing == "purpose":
                 app.loan_purpose = None
                 db.commit()
-                return True, "Sure, pick or type your updated loan purpose below."
+                return True, _edit_prompt(language)
 
     income_context = any(
-        word in q for word in ("income", "salary", "earn", "annual", "उत्पन्न", "आय")
+        word in q
+        for word in (
+            "income",
+            "salary",
+            "earn",
+            "make",
+            "making",
+            "annual",
+            "उत्पन्न",
+            "आय",
+            "कमाता",
+            "कमाती",
+            "कमावतो",
+            "कमावते",
+            "पगार",
+        )
     )
     if income_context and not any(field.startswith("annual income") for field in updated_fields):
         income = _parse_amount_rupees(message)
@@ -300,7 +365,7 @@ def _apply_natural_language_edit(
         elif "email" in q or "ईमेल" in q:
             app.email = None
             db.commit()
-            return True, "Sure, update your email address below and we'll return straight to your summary."
+            return True, _edit_prompt(language)
 
         pin_match = re.search(r"\b(\d{6})\b", message)
         if pin_match and any(w in q for w in ("pin", "pincode", "address", "पता", "पत्ता")):
@@ -314,14 +379,14 @@ def _apply_natural_language_edit(
         elif ("address" in q or "पता" in q or "पत्ता" in q) and not pin_match:
             app.residential_address = None
             db.commit()
-            return True, "Sure, update your residential address and PIN code below and we'll jump right back to your summary."
+            return True, _edit_prompt(language)
 
     if updated_fields:
         record_event(db, app.id, "FIELD_UPDATED_NL", app.workflow_step, app.workflow_step, {"fields": updated_fields})
         db.commit()
-        return True, f"Updated {', '.join(updated_fields)} and recalculated your loan summary."
+        return True, _edit_confirmation(language)
 
-    return False, "What would you like to change? You can say e.g. 'Change loan amount to ₹2 lakh', 'I want 24 months instead', 'Change my email', or 'Change my address'."
+    return False, _edit_prompt(language)
 
 
 def explain_calculation_text(app: PersonalLoanApplication | None, language: str) -> str:
@@ -336,8 +401,9 @@ def explain_calculation_text(app: PersonalLoanApplication | None, language: str)
     provider = get_llm_provider()
     llm_reply = provider.generate_text(
         system_prompt=(
-            f"Explain this reducing-balance loan calculation simply in {language} (en=English, hi=Hindi, mr=Marathi). "
-            "Use ONLY the exact numbers given. Do not invent or change any figure. Keep it under 4 short sentences."
+            f"Explain this reducing-balance loan calculation simply in {_language_name(language)} only. "
+            "Do not switch or mix languages. Use ONLY the exact numbers given. "
+            "Do not invent or change any figure. Keep it under 4 short sentences."
         ),
         user_prompt=(
             f"Principal: ₹{p:,}, Tenure: {n} months, Annual rate: {r}% p.a., "
@@ -385,11 +451,22 @@ def process_conversation_turn(
     db.commit()
 
     # Load recent conversation history for memory (excluding the message just inserted)
+    recent_messages = (
+        db.query(Message)
+        .filter(
+            Message.conversation_id == conv.id,
+            Message.id != user_msg.id,
+            Message.text != "",
+        )
+        .order_by(Message.created_at.desc(), Message.id.desc())
+        .limit(24)
+        .all()
+    )
     history_rows = [
         {"role": m.role, "text": m.text}
-        for m in (conv.messages or [])
-        if m.id != user_msg.id and (m.text or "").strip()
-    ][-8:]
+        for m in reversed(recent_messages)
+        if (m.text or "").strip()
+    ]
 
     intent = detect_intent(message, active_app)
     logger.info(
@@ -447,25 +524,6 @@ def process_conversation_turn(
         conv.workflow_state = wf["workflow_state"]
         db.commit()
 
-        # Let Groq craft a natural conversational opener around the deterministic step
-        provider = get_llm_provider()
-        llm_intro = provider.generate_text(
-            system_prompt=(
-                f"You are LoanSaathi, Paytm's warm, human-like AI loan assistant. Reply in {language} (en=English, hi=Hindi, mr=Marathi). "
-                "Remember what the user has already shared in the conversation history. "
-                "Acknowledge their request naturally in 1-2 short, friendly sentences and guide them to the current step. "
-                "Do not invent interest rates, fees, or EMI numbers."
-            ),
-            user_prompt=(
-                f"User said: {message}\n"
-                f"Current workflow step: {wf['workflow_state']}\n"
-                f"Default guidance: {wf['assistant_message']}"
-            ),
-            history=history_rows,
-        )
-        if llm_intro:
-            wf["assistant_message"] = llm_intro
-
         result = {
             "conversation_id": conv.id,
             "application_id": active_app.id,
@@ -493,7 +551,7 @@ def process_conversation_turn(
                 "application_id": active_app.id,
                 "intent": "EDIT_PERSONAL_LOAN",
                 "workflow_state": active_app.workflow_step,
-                "assistant_message": "What would you like to edit? Type the field or the new value directly (e.g., 'change email to abc@gmail.com', 'change amount to ₹2 lakh', or 'change my address').",
+                "assistant_message": _edit_prompt(language),
                 "ui_components": [],
                 "requires_user_input": True,
             }
@@ -514,7 +572,8 @@ def process_conversation_turn(
                     db.commit()
                     if re.search(
                         r"\d|lakh|lac|income|earn|company|business|employer|"
-                        r"उत्पन्न|आय|कमाता|कमाती|कंपनी|व्यवसाय",
+                        r"work(?:ing)? (?:for|at)|\b(?:at|for)\s+[A-Za-z]|"
+                        r"उत्पन्न|आय|कमाता|कमाती|कमावतो|कमावते|कंपनी|व्यवसाय",
                         message,
                         re.IGNORECASE,
                     ):
@@ -522,12 +581,7 @@ def process_conversation_turn(
             else:
                 _apply_natural_language_edit(db, active_app, message, language)
 
-        wf = evaluate_workflow_state(
-            db,
-            active_app,
-            language=language,
-            use_ai=active_app.workflow_step != "APPLICANT_INFO",
-        )
+        wf = evaluate_workflow_state(db, active_app, language=language, use_ai=False)
         if active_app.email and not active_app.employment_type:
             wf["assistant_message"] = _msg(language, "employment_type")
         conv.workflow_state = wf["workflow_state"]
@@ -544,12 +598,13 @@ def process_conversation_turn(
         provider = get_llm_provider()
         llm_reply = provider.generate_text(
             system_prompt=(
-                f"You are LoanSaathi, Paytm's warm, human-like AI financial assistant. Reply in {language} (en=English, hi=Hindi, mr=Marathi). "
-                "Use the conversation history as your memory so you never repeat yourself or forget prior details. "
-                "Decide whether a dynamic UI action is actually needed: for questions, clarifications, greetings, or advice, just reply naturally in 2-3 short conversational sentences without forcing forms or widgets. "
-                "Never invent personal account numbers, balances, or fake loan offers."
+                f"You are LoanSaathi, Paytm's warm, human-like AI financial assistant. Reply only in {_language_name(language)}. "
+                "Keep this language fixed; do not switch or mix languages. "
+                "Use the conversation history and application memory; never ask for details already provided. "
+                "Answer only what the user asked, in 1-3 concise sentences. "
+                "Do not add unrelated or optional questions. Never invent personal account numbers, balances, or fake loan offers."
             ),
-            user_prompt=message,
+            user_prompt=f"Application memory: {_application_memory(active_app)}\nUser said: {message}",
             history=history_rows,
         )
         result = {
