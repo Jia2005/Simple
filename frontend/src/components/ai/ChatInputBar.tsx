@@ -40,7 +40,7 @@ interface ChatInputBarProps {
   value: string;
   onChangeText: (text: string) => void;
   onSend: () => void;
-  /** Called immediately after one-tap voice recording finishes & transcribes */
+  /** Places the one-tap voice transcription into the editable composer draft */
   onSendVoiceMessage: (text: string) => void;
   /** Opens the dedicated full-screen Live Voice Mode */
   onOpenVoiceMode: () => void;
@@ -105,7 +105,7 @@ export function ChatInputBar({
     return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
   };
 
-  // Feature A: One-tap Voice Message Recording (tap to start -> tap stop -> auto transcribe & send)
+  // One-tap voice recording: stop -> transcribe -> populate the editable draft
   const handleStartVoiceMessage = useCallback(async () => {
     if (disabled || voiceState !== 'idle') return;
     haptics.light();
@@ -154,7 +154,12 @@ export function ChatInputBar({
       const stt = await transcribeVoiceAudio(uri, language);
       setVoiceState('idle');
       if (stt.text?.trim()) {
-        onSendVoiceMessage(stt.text.trim());
+        const cleaned = stt.text
+          .replace(/\[(?:background chatter|background noise|laughter|laughing|music|applause|silence|noise|coughing|breathing|sighing|inaudible)\]/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (cleaned) onSendVoiceMessage(cleaned);
+        else onError?.('No clear speech detected. Try recording again or type below.');
       } else {
         onError?.('Could not hear speech clearly. Try again or type below.');
       }
@@ -199,7 +204,7 @@ export function ChatInputBar({
               onPress={() => void handleStopAndSendVoice()}
               style={({ pressed }) => [styles.stopWrap, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel="Stop recording and send voice message"
+              accessibilityLabel="Stop recording and transcribe into message draft"
             >
               <LinearGradient
                 colors={['#E11D48', '#BE123C']}

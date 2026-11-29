@@ -1197,20 +1197,9 @@ export function AiModeView() {
       const trimmed = spokenText.trim();
       if (!trimmed) return null;
 
-      addAiMessage({ role: 'user', text: trimmed });
-      scrollToEnd();
-
       try {
         if (!isBackendConfigured()) {
-          const localReply = buildAiAssistantReply(trimmed, language);
-          addAiMessage({
-            role: 'assistant',
-            text: localReply.text,
-            actions: localReply.actions,
-            intent: localReply.intent,
-          });
-          scrollToEnd();
-          return localReply.text;
+          return buildAiAssistantReply(trimmed, language).text;
         }
 
         const convId = await ensureConversation();
@@ -1220,32 +1209,12 @@ export function AiModeView() {
           reply.application_id ?? applicationId,
           reply.workflow_state
         );
-        addAiMessage({
-          role: 'assistant',
-          text: reply.assistant_message,
-          applicationId: reply.application_id,
-          uiComponents: reply.ui_components,
-          actions: (reply.actions || []).map((a) => ({
-            label: a.label,
-            route: a.route as import('expo-router').Href,
-            subtitle: a.subtitle ?? undefined,
-          })),
-        });
-        scrollToEnd();
         return reply.assistant_message;
       } catch {
-        const localReply = buildAiAssistantReply(trimmed, language);
-        addAiMessage({
-          role: 'assistant',
-          text: localReply.text,
-          actions: localReply.actions,
-          intent: localReply.intent,
-        });
-        scrollToEnd();
-        return localReply.text;
+        return buildAiAssistantReply(trimmed, language).text;
       }
     },
-    [addAiMessage, applicationId, ensureConversation, language, persistProgress, scrollToEnd]
+    [applicationId, ensureConversation, language, persistProgress]
   );
 
   return (
@@ -1450,7 +1419,7 @@ export function AiModeView() {
             value={input}
             onChangeText={setInput}
             onSend={() => sendPrompt(input)}
-            onSendVoiceMessage={(spokenText) => sendPrompt(spokenText)}
+            onSendVoiceMessage={(spokenText) => setInput(spokenText)}
             onOpenVoiceMode={() => {
               if (playingMsgId) {
                 try {

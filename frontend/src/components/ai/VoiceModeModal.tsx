@@ -66,7 +66,7 @@ export function VoiceModeModal({
   const [state, setState] = useState<LiveVoiceState>('idle');
   const [muted, setMuted] = useState(false);
   const [userCaption, setUserCaption] = useState('');
-  const [aiCaption, setAiCaption] = useState('Hi! I am LoanSaathi AI. Ask me anything about loans, EMI, or documents.');
+  const [aiCaption, setAiCaption] = useState('Hi! I’m LoanSaathi. What can I help you with today?');
   const [statusNote, setStatusNote] = useState('Tap the orb or start speaking');
   const [pendingPlayback, setPendingPlayback] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -76,6 +76,7 @@ export function VoiceModeModal({
   const stateRef = useRef<LiveVoiceState>('idle');
   const silenceTicksRef = useRef(0);
   const heardSpeechRef = useRef(false);
+  const playbackFinishedRef = useRef<(() => void) | null>(null);
 
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
@@ -191,13 +192,53 @@ export function VoiceModeModal({
       heardSpeechRef.current = false;
       setElapsedSec(0);
       setState('listening');
-      setStatusNote('Listening… Speak naturally or tap orb when done');
+      setStatusNote('Listening… Just pause when you’re finished');
     } catch {
       setState('idle');
       setStatusNote('Tap the orb to start speaking');
       onError?.('Could not start microphone in Voice Mode.');
     }
   }, [onError, recorder]);
+
+  const playAssistantSpeech = useCallback(async (text: string) => {
+    const tts = await synthesizeVoiceSpeech(text, language);
+    if (!activeSessionRef.current) return;
+    if (!tts.audio_base64) throw new Error('Voice service returned empty audio data.');
+    await setAudioModeAsync({
+      allowsRecording: false,
+      playsInSilentMode: true,
+      shouldRouteThroughEarpiece: false,
+    });
+    player.replace(`data:${tts.content_type};base64,${tts.audio_base64}`);
+    setPendingPlayback(true);
+  }, [language, player]);
+
+  const getNaturalLeadIn = (spoken: string) => {
+    const text = spoken.toLowerCase();
+    if (language === 'hi') {
+      if (/\b(emi|interest|rate|tenure|monthly|repayment|calculate)\b/.test(text)) return 'Bilkul, main aapke liye iska hisaab lagaati hoon. ';
+      if (/\b(pan|aadhaar|aadhar|kyc|document|upload)\b/.test(text)) return 'Samajh gayi. Main documents aur verification check karti hoon. ';
+      return 'Haan, samajh gayi. Main aapki madad karti hoon. ';
+    }
+    if (language === 'mr') {
+      if (/\b(emi|interest|rate|tenure|monthly|repayment|calculate)\b/.test(text)) return 'नक्की, मी याचा हिशोब करून सांगते. ';
+      if (/\b(pan|aadhaar|aadhar|kyc|document|upload)\b/.test(text)) return 'समजलं. मी कागदपत्रं आणि पडताळणी तपासते. ';
+      return 'हो, समजलं. मी मदत करते. ';
+    }
+    if (/\b(pan|aadhaar|aadhar|kyc|document|upload|digilocker)\b/.test(text)) {
+      return 'Got it. Let me check the document and verification details. ';
+    }
+    if (/\b(emi|interest|rate|tenure|monthly|repayment|calculate|calculation)\b/.test(text)) {
+      return 'Sure, let me work that out for you. ';
+    }
+    if (/\b(apply|application|loan|eligible|eligibility|amount|borrow)\b/.test(text)) {
+      return 'Absolutely. Let’s work through that together. ';
+    }
+    if (/\b(hello|hi|hey|good morning|good evening)\b/.test(text)) {
+      return 'Hey! Good to hear from you. ';
+    }
+    return 'Got you. Let me think that through. ';
+  };
 
   const stopAndRespond = useCallback(async () => {
     if (stateRef.current !== 'listening') return;
@@ -228,35 +269,36 @@ export function VoiceModeModal({
       }
 
       setUserCaption(spoken);
-      setStatusNote('LoanSaathi AI is thinking…');
+      const leadIn = getNaturalLeadIn(spoken);
+      setAiCaption(leadIn.trim());
+      setStatusNote('I’m on it…');
 
-      const replyText = await onProcessVoiceTurn(spoken);
-      if (!activeSessionRef.current) return;
-
-      if (!replyText) {
-        setStatusNote('Ready — tap orb to speak');
-        setState('idle');
-        return;
-      }
-
-      setAiCaption(replyText);
-
-      // Speak the AI response via existing ElevenLabs TTS
       try {
-        setStatusNote('Preparing voice response…');
-        const tts = await synthesizeVoiceSpeech(replyText, language);
-        if (!activeSessionRef.current) return;
-        if (!tts.audio_base64) throw new Error('Voice service returned empty audio data.');
-        await setAudioModeAsync({
-          allowsRecording: false,
-          playsInSilentMode: true,
-          shouldRouteThroughEarpiece: false,
+        const replyPromise = onProcessVoiceTurn(spoken);
+        await new Promise<void>(async (resolve, reject) => {
+          playbackFinishedRef.current = resolve;
+          try {
+            await playAssistantSpeech(leadIn.trim());
+          } catch (error) {
+            playbackFinishedRef.current = null;
+            reject(error);
+          }
         });
-        const dataUri = `data:${tts.content_type};base64,${tts.audio_base64}`;
-        player.replace(dataUri);
-        setPendingPlayback(true);
+        if (!activeSessionRef.current) return;
+
+        const replyText = await replyPromise;
+        if (!activeSessionRef.current) return;
+        if (!replyText) {
+          setStatusNote('Ready — speak whenever you’re ready');
+          if (!mutedRef.current) void startListening();
+          return;
+        }
+
+        setAiCaption(`${leadIn}${replyText}`);
+        await playAssistantSpeech(replyText);
       } catch (error) {
         setPendingPlayback(false);
+        playbackFinishedRef.current = null;
         setStatusNote(error instanceof Error ? error.message : 'Voice playback failed.');
         setState('idle');
       }
@@ -265,7 +307,7 @@ export function VoiceModeModal({
       setStatusNote(error instanceof Error ? error.message : 'Voice transcription failed. Check your backend connection.');
       setState('idle');
     }
-  }, [language, onProcessVoiceTurn, player, recorder, startListening]);
+  }, [language, onProcessVoiceTurn, playAssistantSpeech, recorder, startListening]);
 
   // Auto end-of-speech detection via audio metering (when device provides metering dB)
   useEffect(() => {
@@ -278,8 +320,8 @@ export function VoiceModeModal({
       silenceTicksRef.current = 0;
     } else if (heardSpeechRef.current) {
       silenceTicksRef.current += 1;
-      // ~1.5s of quiet after speech -> automatically process turn
-      if (silenceTicksRef.current >= 6) {
+      // ~1.25s of quiet after speech -> automatically process turn
+      if (silenceTicksRef.current >= 5) {
         void stopAndRespond();
       }
     }
@@ -287,13 +329,18 @@ export function VoiceModeModal({
 
   // When AI finishes speaking, automatically resume listening for continuous conversation
   useEffect(() => {
-    if (state === 'speaking' && playerStatus.didJustFinish && activeSessionRef.current) {
-      if (!mutedRef.current) {
-        void startListening();
-      } else {
-        setState('muted');
-        setStatusNote('Microphone muted');
-      }
+    if (state !== 'speaking' || !playerStatus.didJustFinish || !activeSessionRef.current) return;
+    if (playbackFinishedRef.current) {
+      const resolve = playbackFinishedRef.current;
+      playbackFinishedRef.current = null;
+      resolve();
+      return;
+    }
+    if (!mutedRef.current) {
+      void startListening();
+    } else {
+      setState('muted');
+      setStatusNote('Microphone muted');
     }
   }, [playerStatus.didJustFinish, startListening, state]);
 
@@ -311,7 +358,16 @@ export function VoiceModeModal({
       if (activeSessionRef.current) {
         setMuted(false);
         setUserCaption('');
-        void startListening();
+        const greeting = language === 'hi'
+          ? 'Namaste! Main LoanSaathi hoon. Aaj main aapki kis tarah madad kar sakti hoon?'
+          : language === 'mr'
+            ? 'नमस्कार! मी LoanSaathi आहे. आज मी तुमची कशी मदत करू शकते?'
+            : 'Hi! I’m LoanSaathi. What can I help you with today?';
+        setAiCaption(greeting);
+        setStatusNote('Starting your conversation…');
+        void playAssistantSpeech(greeting).catch(() => {
+          if (activeSessionRef.current && !mutedRef.current) void startListening();
+        });
       }
     }, 60);
 
@@ -325,7 +381,7 @@ export function VoiceModeModal({
       }
       void recorder.stop().catch(() => undefined);
     };
-  }, [player, recorder, startListening, visible]);
+  }, [language, player, playAssistantSpeech, recorder, startListening, visible]);
 
   const handleOrbTap = () => {
     haptics.medium();

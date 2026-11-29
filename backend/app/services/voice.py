@@ -1,7 +1,9 @@
 import base64
 import logging
 import time
+
 import httpx
+
 from app.core.config import (
     ELEVENLABS_API_KEY,
     ELEVENLABS_STT_MODEL,
@@ -27,9 +29,12 @@ async def transcribe_audio_elevenlabs(
         )
 
     lang_map = {"en": "eng", "hi": "hin", "mr": "mar"}
-    mapped_lang = lang_map.get(language_code or "", None)
+    mapped_lang = lang_map.get(language_code or "")
 
-    data: dict[str, str] = {"model_id": ELEVENLABS_STT_MODEL}
+    data: dict[str, str] = {
+        "model_id": ELEVENLABS_STT_MODEL,
+        "tag_audio_events": "false",
+    }
     if mapped_lang:
         data["language_code"] = mapped_lang
 
@@ -39,7 +44,7 @@ async def transcribe_audio_elevenlabs(
         mapped_lang or "auto",
         len(audio_bytes),
     )
-    t0 = time.perf_counter()
+    started = time.perf_counter()
     async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.post(
             "https://api.elevenlabs.io/v1/speech-to-text",
@@ -47,24 +52,27 @@ async def transcribe_audio_elevenlabs(
             data=data,
             files={"file": (filename or "recording.m4a", audio_bytes, "audio/m4a")},
         )
-    ms = int((time.perf_counter() - t0) * 1000)
+
+    elapsed_ms = int((time.perf_counter() - started) * 1000)
     if response.status_code >= 400:
-        logger.warning("ElevenLabs STT failed HTTP %s in %dms: %s", response.status_code, ms, response.text[:200])
-        raise RuntimeError(f"ElevenLabs STT failed ({response.status_code}): {response.text[:200]}")
+        logger.warning(
+            "ElevenLabs STT failed HTTP %s in %dms: %s",
+            response.status_code, elapsed_ms, response.text[:200],
+        )
+        raise RuntimeError(
+            f"ElevenLabs STT failed ({response.status_code}): {response.text[:200]}"
+        )
 
     payload = response.json()
     text_out = payload.get("text", "").strip()
-    logger.info("ElevenLabs STT succeeded in %dms (%d chars)", ms, len(text_out))
+    logger.info("ElevenLabs STT succeeded in %dms (%d chars)", elapsed_ms, len(text_out))
     return {
         "text": text_out,
         "language_code": payload.get("language_code", language_code or "en"),
     }
 
 
-async def synthesize_speech_elevenlabs(
-    text: str,
-    language: str = "en",
-) -> dict:
+async def synthesize_speech_elevenlabs(text: str, language: str = "en") -> dict:
     if not ELEVENLABS_API_KEY:
         raise VoiceConfigurationError(
             "ELEVENLABS_API_KEY is not configured in backend/.env."
@@ -73,12 +81,9 @@ async def synthesize_speech_elevenlabs(
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{ELEVENLABS_VOICE_ID}"
     logger.info(
         "Calling ElevenLabs TTS API (model=%s, voice=%s, lang=%s, chars=%d)",
-        ELEVENLABS_TTS_MODEL,
-        ELEVENLABS_VOICE_ID,
-        language,
-        len(text),
+        ELEVENLABS_TTS_MODEL, ELEVENLABS_VOICE_ID, language, len(text),
     )
-    t0 = time.perf_counter()
+    started = time.perf_counter()
     async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.post(
             url,
@@ -90,21 +95,23 @@ async def synthesize_speech_elevenlabs(
             json={
                 "text": text,
                 "model_id": ELEVENLABS_TTS_MODEL,
-                "voice_settings": {
-                    "stability": 0.5,
-                    "similarity_boost": 0.75,
-                },
+                "voice_settings": {"stability": 0.5, "similarity_boost": 0.75},
             },
         )
-    ms = int((time.perf_counter() - t0) * 1000)
-    if response.status_code >= 400:
-        logger.warning("ElevenLabs TTS failed HTTP %s in %dms: %s", response.status_code, ms, response.text[:200])
-        raise RuntimeError(f"ElevenLabs TTS failed ({response.status_code}): {response.text[:200]}")
 
-    logger.info("ElevenLabs TTS succeeded in %dms (%d audio bytes)", ms, len(response.content))
-    audio_b64 = base64.b64encode(response.content).decode("ascii")
+    elapsed_ms = int((time.perf_counter() - started) * 1000)
+    if response.status_code >= 400:
+        logger.warning(
+            "ElevenLabs TTS failed HTTP %s in %dms: %s",
+            response.status_code, elapsed_ms, response.text[:200],
+        )
+        raise RuntimeError(
+            f"ElevenLabs TTS failed ({response.status_code}): {response.text[:200]}"
+        )
+
+    logger.info("ElevenLabs TTS succeeded in %dms (%d audio bytes)", elapsed_ms, len(response.content))
     return {
-        "audio_base64": audio_b64,
+        "audio_base64": base64.b64encode(response.content).decode("ascii"),
         "content_type": "audio/mpeg",
         "language": language,
     }

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { File as ExpoFile } from 'expo-file-system';
 import type { AppLanguage } from '@/i18n';
 import { apiRequest, getApiBaseUrl } from './api';
 
@@ -19,11 +20,8 @@ async function appendFileToFormData(
     const file = new File([blob], safeName, { type: resolvedType });
     form.append(field, file);
   } else {
-    form.append(field, {
-      uri,
-      name: safeName,
-      type: mimeType,
-    } as any);
+    const localFile = new ExpoFile(uri);
+    form.append(field, localFile, safeName);
   }
 }
 

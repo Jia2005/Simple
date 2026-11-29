@@ -1,3 +1,5 @@
+import { fetch as expoFetch } from "expo/fetch";
+
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "");
 
 export class ApiError extends Error {
@@ -19,7 +21,7 @@ export async function apiRequest<T>(
     );
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await expoFetch(`${API_URL}${path}`, {
     ...options,
     headers: {
       Accept: "application/json",
