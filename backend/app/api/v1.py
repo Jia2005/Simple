@@ -331,15 +331,18 @@ async def voice_transcribe(
 ):
     content = await file.read(MAX_UPLOAD_MB * 1024 * 1024 + 1)
     logger.info(
-        "Document upload received: filename=%s content_type=%s doc_type=%s app_id=%s bytes=%d",
+        "Voice upload received: filename=%s content_type=%s bytes=%d",
         file.filename,
         file.content_type,
-        document_type,
-        application_id,
         len(content),
     )
     if not content:
         raise HTTPException(status_code=400, detail="Audio file is empty.")
+    if len(content) > MAX_UPLOAD_MB * 1024 * 1024:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Audio file exceeds {MAX_UPLOAD_MB} MB limit.",
+        )
     try:
         return await transcribe_audio_elevenlabs(file.filename or "audio.m4a", content, language)
     except VoiceConfigurationError as exc:

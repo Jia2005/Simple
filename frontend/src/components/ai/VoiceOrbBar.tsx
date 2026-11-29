@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -47,7 +46,7 @@ export function VoiceOrbBar({
 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
-  const player = useAudioPlayer(audioSource);
+  const player = useAudioPlayer(null);
 
   const ring1 = useSharedValue(1);
   const ring2 = useSharedValue(1);
@@ -246,7 +245,7 @@ export function VoiceOrbBar({
       const dataUri =
         `data:${tts.content_type};base64,${tts.audio_base64}`;
 
-      // Update the audio source first.
+      player.replace(dataUri);
       setAudioSource(dataUri);
 
     } catch (error) {
@@ -264,7 +263,7 @@ export function VoiceOrbBar({
 
   // Play audio after the player receives the new source.
   useEffect(() => {
-    if (!audioSource || orbState !== 'processing') return;
+    if (!audioSource || orbState !== 'processing' || !player.isLoaded) return;
 
     const startPlayback = async () => {
       try {
@@ -273,6 +272,7 @@ export function VoiceOrbBar({
           allowsRecording: false,
         });
 
+        if (!player.isLoaded) return;
         player.play();
         setOrbState('speaking');
       } catch (error) {

@@ -309,14 +309,21 @@ export function AiModeView() {
   const [voiceModeOpen, setVoiceModeOpen] = useState(false);
 
   // Centralized per-message TTS state (stops previous message when switching)
-  const [ttsAudioUri, setTtsAudioUri] = useState<string | null>(null);
   const [playingMsgId, setPlayingMsgId] = useState<string | null>(null);
   const [loadingTtsMsgId, setLoadingTtsMsgId] = useState<string | null>(null);
-  const ttsPlayer = useAudioPlayer(ttsAudioUri);
+  const [pendingTtsMsgId, setPendingTtsMsgId] = useState<string | null>(null);
+  const ttsPlayer = useAudioPlayer(null);
   const ttsPlayerStatus = useAudioPlayerStatus(ttsPlayer);
   const setLanguage = useAppStore((s) => s.setLanguage);
 
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    if (pendingTtsMsgId && ttsPlayerStatus.isLoaded) {
+      ttsPlayer.play();
+      setPendingTtsMsgId(null);
+    }
+  }, [pendingTtsMsgId, ttsPlayer, ttsPlayerStatus.isLoaded]);
 
   useEffect(() => {
     if (playingMsgId && ttsPlayerStatus.didJustFinish) {
@@ -336,6 +343,7 @@ export function AiModeView() {
         } catch {
           // ignore
         }
+        setPendingTtsMsgId(null);
         setPlayingMsgId(null);
         return;
       }
@@ -347,21 +355,23 @@ export function AiModeView() {
         } catch {
           // ignore
         }
+        setPendingTtsMsgId(null);
         setPlayingMsgId(null);
       }
 
       setLoadingTtsMsgId(msgId);
       try {
         const tts = await synthesizeVoiceSpeech(text, language);
+        if (!tts.audio_base64) throw new Error('Voice service returned empty audio data.');
         const dataUri = `data:${tts.content_type};base64,${tts.audio_base64}`;
-        setTtsAudioUri(dataUri);
+        ttsPlayer.replace(dataUri);
         setLoadingTtsMsgId(null);
         setPlayingMsgId(msgId);
-        ttsPlayer.play();
-      } catch {
+        setPendingTtsMsgId(msgId);
+      } catch (error) {
         setLoadingTtsMsgId(null);
         setPlayingMsgId(null);
-        showToast('Voice playback requires ElevenLabs API key in backend/.env.', 'info');
+        showToast(error instanceof Error ? error.message : 'Voice playback failed. Check your backend connection.', 'info');
       }
     },
     [language, playingMsgId, showToast, ttsPlayer]
@@ -1170,6 +1180,7 @@ export function AiModeView() {
     } catch {
       // ignore
     }
+    setPendingTtsMsgId(null);
     setPlayingMsgId(null);
     setLoadingTtsMsgId(null);
     clearAiChat();

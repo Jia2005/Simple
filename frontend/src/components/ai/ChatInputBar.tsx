@@ -158,9 +158,9 @@ export function ChatInputBar({
       } else {
         onError?.('Could not hear speech clearly. Try again or type below.');
       }
-    } catch {
+    } catch (error) {
       setVoiceState('idle');
-      onError?.('Voice transcription requires ElevenLabs API key in backend/.env.');
+      onError?.(error instanceof Error ? error.message : 'Voice transcription failed. Check your backend connection.');
     }
   }, [language, onError, onSendVoiceMessage, recorder]);
 

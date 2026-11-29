@@ -67,7 +67,7 @@ export function VoiceModeModal({
   const [userCaption, setUserCaption] = useState('');
   const [aiCaption, setAiCaption] = useState('Hi! I am LoanSaathi AI. Ask me anything about loans, EMI, or documents.');
   const [statusNote, setStatusNote] = useState('Tap the orb or start speaking');
-  const [audioSource, setAudioSource] = useState<string | null>(null);
+  const [pendingPlayback, setPendingPlayback] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
 
   const activeSessionRef = useRef(false);
@@ -81,7 +81,7 @@ export function VoiceModeModal({
     isMeteringEnabled: true,
   });
   const recorderState = useAudioRecorderState(recorder, 250);
-  const player = useAudioPlayer(audioSource);
+  const player = useAudioPlayer(null);
   const playerStatus = useAudioPlayerStatus(player);
 
   useEffect(() => {
@@ -91,6 +91,13 @@ export function VoiceModeModal({
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+
+  useEffect(() => {
+    if (pendingPlayback && playerStatus.isLoaded && activeSessionRef.current) {
+      player.play();
+      setPendingPlayback(false);
+    }
+  }, [pendingPlayback, player, playerStatus.isLoaded]);
 
   // Orb animations
   const orbScale = useSharedValue(1);
@@ -236,18 +243,19 @@ export function VoiceModeModal({
         setStatusNote('Speaking… Tap orb to interrupt');
         const tts = await synthesizeVoiceSpeech(replyText, language);
         if (!activeSessionRef.current) return;
+        if (!tts.audio_base64) throw new Error('Voice service returned empty audio data.');
         const dataUri = `data:${tts.content_type};base64,${tts.audio_base64}`;
-        setAudioSource(dataUri);
+        player.replace(dataUri);
         setState('speaking');
-        player.play();
-      } catch {
+        setPendingPlayback(true);
+      } catch (error) {
         // If TTS key is unavailable, still show reply caption and resume listening
         setStatusNote('Voice playback unavailable — tap orb to continue');
         setState('idle');
       }
-    } catch {
+    } catch (error) {
       if (!activeSessionRef.current) return;
-      setStatusNote('Voice transcription requires ElevenLabs key in backend/.env');
+      setStatusNote(error instanceof Error ? error.message : 'Voice transcription failed. Check your backend connection.');
       setState('idle');
     }
   }, [language, onProcessVoiceTurn, player, recorder, startListening]);
@@ -286,6 +294,7 @@ export function VoiceModeModal({
   useEffect(() => {
     if (!visible) {
       activeSessionRef.current = false;
+      setPendingPlayback(false);
       return;
     }
 
@@ -302,6 +311,7 @@ export function VoiceModeModal({
     return () => {
       clearTimeout(timer);
       activeSessionRef.current = false;
+      setPendingPlayback(false);
       try {
         player.pause();
       } catch {
@@ -314,7 +324,7 @@ export function VoiceModeModal({
   const handleOrbTap = () => {
     haptics.medium();
     if (state === 'speaking') {
-      // Interrupt AI speech immediately and listen
+      setPendingPlayback(false);
       player.pause();
       if (!muted) {
         void startListening();
@@ -353,6 +363,7 @@ export function VoiceModeModal({
   const handleEndSession = () => {
     haptics.medium();
     activeSessionRef.current = false;
+    setPendingPlayback(false);
     try {
       player.pause();
     } catch {
