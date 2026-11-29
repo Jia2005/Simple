@@ -1,3 +1,4 @@
+================================================
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -12,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   AudioModule,
   RecordingPresets,
+  setAudioModeAsync,
   useAudioPlayer,
   useAudioPlayerStatus,
   useAudioRecorder,
@@ -93,10 +95,11 @@ export function VoiceModeModal({
   }, [state]);
 
   useEffect(() => {
-    if (pendingPlayback && playerStatus.isLoaded && activeSessionRef.current) {
-      player.play();
-      setPendingPlayback(false);
-    }
+    if (!pendingPlayback || !playerStatus.isLoaded || !activeSessionRef.current) return;
+    player.play();
+    setPendingPlayback(false);
+    setState('speaking');
+    setStatusNote('LoanSaathi AI is speaking… Tap the orb to interrupt');
   }, [pendingPlayback, player, playerStatus.isLoaded]);
 
   // Orb animations
@@ -178,9 +181,10 @@ export function VoiceModeModal({
         setState('muted');
         return;
       }
-      await AudioModule.setAudioModeAsync({
+      await setAudioModeAsync({
         allowsRecording: true,
         playsInSilentMode: true,
+        shouldRouteThroughEarpiece: false,
       });
       await recorder.prepareToRecordAsync();
       recorder.record();
@@ -240,17 +244,21 @@ export function VoiceModeModal({
 
       // Speak the AI response via existing ElevenLabs TTS
       try {
-        setStatusNote('Speaking… Tap orb to interrupt');
+        setStatusNote('Preparing voice response…');
         const tts = await synthesizeVoiceSpeech(replyText, language);
         if (!activeSessionRef.current) return;
         if (!tts.audio_base64) throw new Error('Voice service returned empty audio data.');
+        await setAudioModeAsync({
+          allowsRecording: false,
+          playsInSilentMode: true,
+          shouldRouteThroughEarpiece: false,
+        });
         const dataUri = `data:${tts.content_type};base64,${tts.audio_base64}`;
         player.replace(dataUri);
-        setState('speaking');
         setPendingPlayback(true);
       } catch (error) {
-        // If TTS key is unavailable, still show reply caption and resume listening
-        setStatusNote('Voice playback unavailable — tap orb to continue');
+        setPendingPlayback(false);
+        setStatusNote(error instanceof Error ? error.message : 'Voice playback failed.');
         setState('idle');
       }
     } catch (error) {
@@ -311,7 +319,6 @@ export function VoiceModeModal({
     return () => {
       clearTimeout(timer);
       activeSessionRef.current = false;
-      setPendingPlayback(false);
       try {
         player.pause();
       } catch {
@@ -792,3 +799,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.96 }],
   },
 });
+
+
+
+================================================
