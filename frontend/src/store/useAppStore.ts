@@ -102,7 +102,9 @@ interface AppState {
   submitInsuranceApplication: (
     app: Omit<InsuranceApplication, 'id' | 'submittedDate'>
   ) => InsuranceApplication;
-  updateUserProfile: (patch: Partial<Pick<UserProfile, 'name' | 'email' | 'upiId'>>) => void;
+  updateUserProfile: (
+    patch: Partial<Pick<UserProfile, 'name' | 'phone' | 'email' | 'upiId'>>
+  ) => void;
   toggleBalanceVisibility: () => void;
   toggleUpiLite: () => void;
   toggleBiometricLock: () => void;

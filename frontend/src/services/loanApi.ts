@@ -42,6 +42,11 @@ export interface OrchestratorTurnResponse {
   actions?: { label: string; route: string; subtitle?: string | null }[];
 }
 
+export interface VoiceTurnResult {
+  text: string;
+  uiComponents: UiComponentPayload[];
+}
+
 export interface ConversationHistoryResponse {
   conversation_id: string;
   language: AppLanguage;
@@ -311,7 +316,7 @@ export async function submitPersonalLoanApplication(
 
 export async function transcribeVoiceAudio(
   uri: string,
-  language: AppLanguage = 'en'
+  language: AppLanguage | 'auto' = 'en'
 ) {
   const form = new FormData();
   form.append('language', language);

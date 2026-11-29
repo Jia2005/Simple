@@ -67,9 +67,15 @@ export function ChatInputBar({
   const [voiceState, setVoiceState] = useState<ComposerVoiceState>('idle');
   const [durationSec, setDurationSec] = useState(0);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const silenceTicksRef = useRef(0);
+  const heardSpeechRef = useRef(false);
+  const finalizingVoiceRef = useRef(false);
 
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
-  const recorderState = useAudioRecorderState(recorder);
+  const recorder = useAudioRecorder({
+    ...RecordingPresets.HIGH_QUALITY,
+    isMeteringEnabled: true,
+  });
+  const recorderState = useAudioRecorderState(recorder, 250);
 
   const pulse = useSharedValue(1);
   useEffect(() => {
@@ -121,6 +127,9 @@ export function ChatInputBar({
       });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      silenceTicksRef.current = 0;
+      heardSpeechRef.current = false;
+      finalizingVoiceRef.current = false;
       setDurationSec(0);
       setVoiceState('recording');
     } catch {
@@ -138,10 +147,13 @@ export function ChatInputBar({
     } catch {
       // ignore
     }
+    finalizingVoiceRef.current = false;
     setVoiceState('idle');
   }, [recorder, recorderState.isRecording]);
 
   const handleStopAndSendVoice = useCallback(async () => {
+    if (finalizingVoiceRef.current || voiceState !== 'recording') return;
+    finalizingVoiceRef.current = true;
     haptics.medium();
     setVoiceState('transcribing');
     try {
@@ -166,8 +178,31 @@ export function ChatInputBar({
     } catch (error) {
       setVoiceState('idle');
       onError?.(error instanceof Error ? error.message : 'Voice transcription failed. Check your backend connection.');
+    } finally {
+      finalizingVoiceRef.current = false;
     }
-  }, [language, onError, onSendVoiceMessage, recorder]);
+  }, [language, onError, onSendVoiceMessage, recorder, voiceState]);
+
+  useEffect(() => {
+    if (voiceState !== 'recording' || !recorderState.isRecording) return;
+    const db = recorderState.metering;
+    if (typeof db !== 'number') return;
+
+    if (db > -34) {
+      heardSpeechRef.current = true;
+      silenceTicksRef.current = 0;
+    } else if (heardSpeechRef.current) {
+      silenceTicksRef.current += 1;
+      if (silenceTicksRef.current >= 5) {
+        void handleStopAndSendVoice();
+      }
+    }
+  }, [
+    handleStopAndSendVoice,
+    recorderState.isRecording,
+    recorderState.metering,
+    voiceState,
+  ]);
 
   const hasText = Boolean(value.trim());
   const canSend = hasText && !disabled && voiceState === 'idle';
@@ -188,7 +223,7 @@ export function ChatInputBar({
             <Animated.View style={[styles.recDot, pulseStyle]} />
             <Text style={styles.recTime}>{formatDuration(durationSec)}</Text>
             <Text style={styles.recHint} numberOfLines={1}>
-              Recording voice message…
+              Speak naturally — pause to finish
             </Text>
 
             <Pressable
@@ -204,7 +239,7 @@ export function ChatInputBar({
               onPress={() => void handleStopAndSendVoice()}
               style={({ pressed }) => [styles.stopWrap, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel="Stop recording and transcribe into message draft"
+              accessibilityLabel="Finish voice recording now"
             >
               <LinearGradient
                 colors={['#E11D48', '#BE123C']}

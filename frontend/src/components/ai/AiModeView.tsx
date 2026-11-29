@@ -34,6 +34,7 @@ import {
   calculateMonthlyEmi,
   getLocalizedAiReply,
 } from '@/data/financialJourneys';
+import type { AppLanguage } from '@/i18n';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
   calculatePersonalLoan,
@@ -48,6 +49,7 @@ import {
   submitSelfie,
   synthesizeVoiceSpeech,
   uploadLoanDocument,
+  type VoiceTurnResult,
   type UiComponentPayload,
 } from '@/services/loanApi';
 import {
@@ -76,6 +78,51 @@ const DS = {
   textMuted: '#647696',
   white: '#FFFFFF',
 };
+
+function extractProfilePhone(text: string): { phone: string; matchedText: string } | null {
+  const mentionsPhone =
+    /(?:\b(?:phone|mobile|contact|telephone)\b|फोन|मोबाइल|मोबाईल|क्रमांक|(?:my|mera|meri|maza|majha|majhi)\s+number|(?:मेरा|मेरी|माझा|माझी)\s+नंबर)/iu;
+  if (!mentionsPhone.test(text)) {
+    return null;
+  }
+
+  const normalized = text.replace(/[०-९]/g, (digit) =>
+    String(digit.charCodeAt(0) - 0x0966)
+  );
+  const phonePattern = /(?:\+?91[\s().-]*)?[6-9](?:[\s().-]*\d){9}/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = phonePattern.exec(normalized)) !== null) {
+    const before = normalized[match.index - 1] ?? '';
+    const after = normalized[match.index + match[0].length] ?? '';
+    if (/\d/.test(before) || /\d/.test(after)) continue;
+
+    let digits = match[0].replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) {
+      digits = digits.slice(2);
+    }
+    if (!/^[6-9]\d{9}$/.test(digits)) continue;
+
+    return {
+      phone: `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`,
+      matchedText: text.slice(match.index, match.index + match[0].length),
+    };
+  }
+
+  return null;
+}
+
+function addProfilePhoneConfirmation(text: string, phone: string | null, language: AppLanguage) {
+  if (!phone) return text;
+  const lastFour = phone.replace(/\D/g, '').slice(-4);
+  const confirmation =
+    language === 'hi'
+      ? `आपके प्रोफ़ाइल का ${lastFour} पर खत्म होने वाला फोन नंबर अपडेट कर दिया है।`
+      : language === 'mr'
+        ? `तुमच्या प्रोफाइलवरील ${lastFour} ने संपणारा फोन नंबर अपडेट केला आहे.`
+        : `I updated your profile phone number ending in ${lastFour}.`;
+  return `${text} ${confirmation}`.trim();
+}
 
 /** Reusable subtle per-message TTS speaker button placed in AI message footer */
 function MessageSpeakerButton({
@@ -291,6 +338,7 @@ export function AiModeView() {
   const updateAiMessage = useAppStore((s) => s.updateAiMessage);
   const clearAiChat = useAppStore((s) => s.clearAiChat);
   const showToast = useAppStore((s) => s.showToast);
+  const updateUserProfile = useAppStore((s) => s.updateUserProfile);
   const user = useAppStore((s) => s.user);
   const banks = useAppStore((s) => s.banks);
   const activeLoans = useAppStore((s) => s.activeLoans);
@@ -448,7 +496,12 @@ export function AiModeView() {
   }, []);
 
   const persistProgress = useCallback(
-    async (convId: string, appId: string | null, step: string) => {
+    async (
+      convId: string,
+      appId: string | null,
+      step: string,
+      progressLanguage: AppLanguage = language
+    ) => {
       setConversationId(convId);
       setApplicationId(appId);
       setWorkflowStep(step);
@@ -456,17 +509,19 @@ export function AiModeView() {
         conversationId: convId,
         applicationId: appId,
         workflowStep: step,
-        language,
+        language: progressLanguage,
         lastUpdatedAt: new Date().toISOString(),
       });
     },
     [language]
   );
 
-  const ensureConversation = useCallback(async (): Promise<string> => {
+  const ensureConversation = useCallback(async (
+    conversationLanguage: AppLanguage = language
+  ): Promise<string> => {
     if (conversationId) return conversationId;
     if (isBackendConfigured()) {
-      const created = await createConversation(language, applicationId);
+      const created = await createConversation(conversationLanguage, applicationId);
       setConversationId(created.conversation_id);
       return created.conversation_id;
     }
@@ -1173,6 +1228,9 @@ export function AiModeView() {
   const latestUiMessageId = [...aiMessages]
     .reverse()
     .find((m) => m.uiComponents && m.uiComponents.length > 0)?.id;
+  const liveVoiceComponents = [...aiMessages]
+    .reverse()
+    .find((m) => m.role === 'assistant' && m.uiComponents?.length)?.uiComponents ?? [];
 
   const handleClearChat = useCallback(() => {
     try {
@@ -1193,28 +1251,89 @@ export function AiModeView() {
 
   // Used by full-screen Live Voice Mode: runs the real AI turn & returns the AI reply text for spoken playback
   const handleLiveVoiceTurn = useCallback(
-    async (spokenText: string): Promise<string | null> => {
+    async (spokenText: string, turnLanguage: AppLanguage): Promise<VoiceTurnResult | null> => {
       const trimmed = spokenText.trim();
-      if (!trimmed) return null;
+      if (!trimmed) return { text: '', uiComponents: [] };
+
+      const extractedPhone = extractProfilePhone(trimmed);
+      let updatedPhone: string | null = null;
+      if (extractedPhone) {
+        const currentDigits = user.phone.replace(/\D/g, '');
+        const newDigits = extractedPhone.phone.replace(/\D/g, '');
+        if (currentDigits !== newDigits) {
+          updateUserProfile({ phone: extractedPhone.phone });
+          updatedPhone = extractedPhone.phone;
+        }
+      }
+
+      addAiMessage({ role: 'user', text: trimmed });
+      scrollToEnd();
+
+      const requestText = extractedPhone
+        ? trimmed.replace(extractedPhone.matchedText, '[phone number saved to profile]')
+        : trimmed;
+
+      const addAssistantResponse = (
+        text: string,
+        uiComponents: UiComponentPayload[] = [],
+        applicationIdValue?: string | null,
+        actions?: { label: string; route: string; subtitle?: string | null }[]
+      ): VoiceTurnResult => {
+        const confirmedText = addProfilePhoneConfirmation(text, updatedPhone, turnLanguage);
+        addAiMessage({
+          role: 'assistant',
+          text: confirmedText,
+          uiComponents,
+          applicationId: applicationIdValue,
+          actions: actions?.map((action) => ({
+            label: action.label,
+            route: action.route as import('expo-router').Href,
+            subtitle: action.subtitle ?? undefined,
+          })),
+        });
+        scrollToEnd();
+        return { text: confirmedText, uiComponents };
+      };
+
+      if (!isBackendConfigured()) {
+        const localReply = buildAiAssistantReply(requestText, turnLanguage);
+        return addAssistantResponse(localReply.text);
+      }
 
       try {
-        if (!isBackendConfigured()) {
-          return buildAiAssistantReply(trimmed, language).text;
-        }
-
-        const convId = await ensureConversation();
-        const reply = await sendConversationTurn(convId, trimmed, language, applicationId);
+        const convId = await ensureConversation(turnLanguage);
+        const reply = await sendConversationTurn(
+          convId,
+          requestText,
+          turnLanguage,
+          applicationId
+        );
         await persistProgress(
           reply.conversation_id,
           reply.application_id ?? applicationId,
-          reply.workflow_state
+          reply.workflow_state,
+          turnLanguage
         );
-        return reply.assistant_message;
+        return addAssistantResponse(
+          reply.assistant_message,
+          reply.ui_components || [],
+          reply.application_id,
+          reply.actions
+        );
       } catch {
-        return buildAiAssistantReply(trimmed, language).text;
+        const localReply = buildAiAssistantReply(requestText, turnLanguage);
+        return addAssistantResponse(localReply.text);
       }
     },
-    [applicationId, ensureConversation, language, persistProgress]
+    [
+      addAiMessage,
+      applicationId,
+      ensureConversation,
+      persistProgress,
+      scrollToEnd,
+      updateUserProfile,
+      user.phone,
+    ]
   );
 
   return (
@@ -1451,6 +1570,9 @@ export function AiModeView() {
         onChangeLanguage={setLanguage}
         onClose={() => setVoiceModeOpen(false)}
         onProcessVoiceTurn={handleLiveVoiceTurn}
+        components={liveVoiceComponents}
+        registryCallbacks={registryCallbacks}
+        componentsDisabled={thinking}
         onError={(errMsg) => showToast(errMsg, 'info')}
       />
     </LinearGradient>

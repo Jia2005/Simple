@@ -68,7 +68,7 @@ async def transcribe_audio_elevenlabs(
     logger.info("ElevenLabs STT succeeded in %dms (%d chars)", elapsed_ms, len(text_out))
     return {
         "text": text_out,
-        "language_code": payload.get("language_code", language_code or "en"),
+        "language_code": payload.get("language_code") or language_code or "auto",
     }
 
 

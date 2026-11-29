@@ -327,7 +327,7 @@ def document_status(document_id: str, db: Session = Depends(get_db)):
 @router.post("/voice/transcribe")
 async def voice_transcribe(
     file: UploadFile = File(...),
-    language: str = Form("en"),
+    language: str = Form("auto"),
 ):
     content = await file.read(MAX_UPLOAD_MB * 1024 * 1024 + 1)
     logger.info(
@@ -344,7 +344,10 @@ async def voice_transcribe(
             detail=f"Audio file exceeds {MAX_UPLOAD_MB} MB limit.",
         )
     try:
-        return await transcribe_audio_elevenlabs(file.filename or "audio.m4a", content, language)
+            language_code = None if language == "auto" else language
+            return await transcribe_audio_elevenlabs(
+                file.filename or "audio.m4a", content, language_code
+            )
     except VoiceConfigurationError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
     except Exception as exc:

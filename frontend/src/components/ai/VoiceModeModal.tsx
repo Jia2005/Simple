@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
+  ScrollView,
   SafeAreaView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -31,11 +36,18 @@ import {
   Mic,
   MicOff,
   PhoneOff,
+  Send,
   Sparkles,
 } from 'lucide-react-native';
 import type { AppLanguage } from '@/i18n';
-import { synthesizeVoiceSpeech, transcribeVoiceAudio } from '@/services/loanApi';
+import {
+  synthesizeVoiceSpeech,
+  transcribeVoiceAudio,
+  type UiComponentPayload,
+  type VoiceTurnResult,
+} from '@/services/loanApi';
 import { haptics } from '@/utils/haptics';
+import { DynamicComponentRegistry, type RegistryCallbacks } from './DynamicComponentRegistry';
 
 type LiveVoiceState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'muted';
 
@@ -44,8 +56,13 @@ interface VoiceModeModalProps {
   language: AppLanguage;
   onChangeLanguage?: (lang: AppLanguage) => void;
   onClose: () => void;
-  /** Sends a spoken user turn through the real AI pipeline and returns the AI's reply text */
-  onProcessVoiceTurn: (spokenText: string) => Promise<string | null>;
+  onProcessVoiceTurn: (
+    spokenText: string,
+    language: AppLanguage
+  ) => Promise<VoiceTurnResult | null>;
+  components: UiComponentPayload[];
+  registryCallbacks: RegistryCallbacks;
+  componentsDisabled?: boolean;
   onError?: (msg: string) => void;
 }
 
@@ -55,12 +72,41 @@ const LANGUAGES: { code: AppLanguage; label: string }[] = [
   { code: 'mr', label: 'मरा' },
 ];
 
+function getDetectedLanguage(
+  code: string | undefined,
+  text: string,
+  fallback: AppLanguage
+): AppLanguage {
+  const normalized = code?.toLowerCase();
+  if (normalized === 'eng' || normalized?.startsWith('en')) return 'en';
+  if (normalized === 'hin' || normalized?.startsWith('hi')) return 'hi';
+  if (normalized === 'mar' || normalized?.startsWith('mr')) return 'mr';
+  return getTextLanguage(text, fallback);
+}
+
+function getTextLanguage(text: string, fallback: AppLanguage): AppLanguage {
+  if (/[\u0900-\u097f]/.test(text)) {
+    if (/(आहे|नाही|मला|माझा|माझी|तुम्ही|काय|करते|करतो)/u.test(text)) return 'mr';
+    if (/(है|नहीं|मुझे|मेरा|मेरी|आपका|क्या|करूँ|करना)/u.test(text)) return 'hi';
+    return fallback === 'mr' ? 'mr' : 'hi';
+  }
+
+  const latinText = text.toLowerCase();
+  if (/\b(mujhe|mera|meri|hai|nahi|chahiye|kya|aap|karna)\b/.test(latinText)) return 'hi';
+  if (/\b(mala|majha|maza|majhi|aahe|pahije|tumhi|karaycha)\b/.test(latinText)) return 'mr';
+  if (/[a-z]/i.test(text)) return 'en';
+  return fallback;
+}
+
 export function VoiceModeModal({
   visible,
   language,
   onChangeLanguage,
   onClose,
   onProcessVoiceTurn,
+  components,
+  registryCallbacks,
+  componentsDisabled = false,
   onError,
 }: VoiceModeModalProps) {
   const [state, setState] = useState<LiveVoiceState>('idle');
@@ -70,6 +116,7 @@ export function VoiceModeModal({
   const [statusNote, setStatusNote] = useState('Tap the orb or start speaking');
   const [pendingPlayback, setPendingPlayback] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [manualInput, setManualInput] = useState('');
 
   const activeSessionRef = useRef(false);
   const mutedRef = useRef(false);
@@ -77,6 +124,19 @@ export function VoiceModeModal({
   const silenceTicksRef = useRef(0);
   const heardSpeechRef = useRef(false);
   const playbackFinishedRef = useRef<(() => void) | null>(null);
+  const voiceTurnIndexRef = useRef(0);
+  const turnGenerationRef = useRef(0);
+  const onErrorRef = useRef(onError);
+  const onProcessVoiceTurnRef = useRef(onProcessVoiceTurn);
+  const onChangeLanguageRef = useRef(onChangeLanguage);
+  const languageRef = useRef(language);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+    onProcessVoiceTurnRef.current = onProcessVoiceTurn;
+    onChangeLanguageRef.current = onChangeLanguage;
+    languageRef.current = language;
+  }, [language, onChangeLanguage, onError, onProcessVoiceTurn]);
 
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
@@ -191,17 +251,21 @@ export function VoiceModeModal({
       silenceTicksRef.current = 0;
       heardSpeechRef.current = false;
       setElapsedSec(0);
+      stateRef.current = 'listening';
       setState('listening');
       setStatusNote('Listening… Just pause when you’re finished');
     } catch {
       setState('idle');
       setStatusNote('Tap the orb to start speaking');
-      onError?.('Could not start microphone in Voice Mode.');
+      onErrorRef.current?.('Could not start microphone in Voice Mode.');
     }
-  }, [onError, recorder]);
+  }, [recorder]);
 
-  const playAssistantSpeech = useCallback(async (text: string) => {
-    const tts = await synthesizeVoiceSpeech(text, language);
+  const playAssistantSpeech = useCallback(async (
+    text: string,
+    speechLanguage: AppLanguage = language
+  ) => {
+    const tts = await synthesizeVoiceSpeech(text, speechLanguage);
     if (!activeSessionRef.current) return;
     if (!tts.audio_base64) throw new Error('Voice service returned empty audio data.');
     await setAudioModeAsync({
@@ -213,35 +277,146 @@ export function VoiceModeModal({
     setPendingPlayback(true);
   }, [language, player]);
 
-  const getNaturalLeadIn = (spoken: string) => {
+  const startListeningRef = useRef(startListening);
+  const playAssistantSpeechRef = useRef(playAssistantSpeech);
+  useEffect(() => {
+    startListeningRef.current = startListening;
+    playAssistantSpeechRef.current = playAssistantSpeech;
+  }, [playAssistantSpeech, startListening]);
+
+  const getNaturalLeadIn = useCallback((
+    spoken: string,
+    turnIndex: number,
+    turnLanguage: AppLanguage
+  ) => {
     const text = spoken.toLowerCase();
-    if (language === 'hi') {
-      if (/\b(emi|interest|rate|tenure|monthly|repayment|calculate)\b/.test(text)) return 'Bilkul, main aapke liye iska hisaab lagaati hoon. ';
-      if (/\b(pan|aadhaar|aadhar|kyc|document|upload)\b/.test(text)) return 'Samajh gayi. Main documents aur verification check karti hoon. ';
-      return 'Haan, samajh gayi. Main aapki madad karti hoon. ';
+    const choose = (phrases: string[]) => phrases[turnIndex % phrases.length];
+    if (turnLanguage === 'hi') {
+      if (/\b(emi|interest|rate|tenure|monthly|repayment|calculate)\b/.test(text)) {
+        return choose([
+          'बिल्कुल, मैं आपके लिए इसका हिसाब लगा देती हूँ। ',
+          'हाँ, चलिए इसका हिसाब देखते हैं। ',
+        ]);
+      }
+      if (/\b(pan|aadhaar|aadhar|kyc|document|upload)\b/.test(text)) {
+        return choose([
+          'समझ गई। मैं दस्तावेज़ और सत्यापन देखती हूँ। ',
+          'ठीक है, मैं इसकी जानकारी देख लेती हूँ। ',
+        ]);
+      }
+      return choose([
+        'हाँ, समझ गई। मैं आपकी मदद करती हूँ। ',
+        'बिल्कुल, चलिए देखते हैं। ',
+      ]);
     }
-    if (language === 'mr') {
-      if (/\b(emi|interest|rate|tenure|monthly|repayment|calculate)\b/.test(text)) return 'नक्की, मी याचा हिशोब करून सांगते. ';
-      if (/\b(pan|aadhaar|aadhar|kyc|document|upload)\b/.test(text)) return 'समजलं. मी कागदपत्रं आणि पडताळणी तपासते. ';
-      return 'हो, समजलं. मी मदत करते. ';
+    if (turnLanguage === 'mr') {
+      if (/\b(emi|interest|rate|tenure|monthly|repayment|calculate)\b/.test(text)) {
+        return choose([
+          'नक्की, मी याचा हिशोब करून सांगते. ',
+          'हो, चला याचा हिशोब पाहूया. ',
+        ]);
+      }
+      if (/\b(pan|aadhaar|aadhar|kyc|document|upload)\b/.test(text)) {
+        return choose([
+          'समजलं. मी कागदपत्रं आणि पडताळणी तपासते. ',
+          'ठीक आहे, मी याची माहिती पाहते. ',
+        ]);
+      }
+      return choose([
+        'हो, समजलं. मी मदत करते. ',
+        'नक्की, चला पाहूया. ',
+      ]);
     }
     if (/\b(pan|aadhaar|aadhar|kyc|document|upload|digilocker)\b/.test(text)) {
-      return 'Got it. Let me check the document and verification details. ';
+      return choose([
+        'Got it. Let me check the document and verification details. ',
+        'Sure, I’ll take a look at those details. ',
+      ]);
     }
     if (/\b(emi|interest|rate|tenure|monthly|repayment|calculate|calculation)\b/.test(text)) {
-      return 'Sure, let me work that out for you. ';
+      return choose([
+        'Sure, let me work that out for you. ',
+        'I’ve got you. Let me run through the numbers. ',
+      ]);
     }
     if (/\b(apply|application|loan|eligible|eligibility|amount|borrow)\b/.test(text)) {
-      return 'Absolutely. Let’s work through that together. ';
+      return choose([
+        'Absolutely. Let’s work through that together. ',
+        'I can help with that. Let me check your options. ',
+      ]);
     }
     if (/\b(hello|hi|hey|good morning|good evening)\b/.test(text)) {
       return 'Hey! Good to hear from you. ';
     }
-    return 'Got you. Let me think that through. ';
-  };
+    return choose([
+      'Got you. Let me think that through. ',
+      'Okay, let me work through that with you. ',
+    ]);
+  }, []);
+
+  const processUserTurn = useCallback(async (
+    text: string,
+    turnLanguage: AppLanguage
+  ) => {
+    if (!activeSessionRef.current) return;
+
+    const turnGeneration = ++turnGenerationRef.current;
+    stateRef.current = 'thinking';
+    setState('thinking');
+    setStatusNote('I’m on it…');
+    const leadIn = getNaturalLeadIn(text, voiceTurnIndexRef.current++, turnLanguage);
+    setAiCaption(leadIn.trim());
+
+    try {
+      let replyFailed = false;
+      let replyFailure: unknown;
+      const replyPromise = onProcessVoiceTurnRef.current(text, turnLanguage).catch((error) => {
+        replyFailed = true;
+        replyFailure = error;
+        return null;
+      });
+      let leadInFailed = false;
+      await new Promise<void>((resolve) => {
+        playbackFinishedRef.current = resolve;
+        void playAssistantSpeechRef.current(leadIn.trim(), turnLanguage).catch((error) => {
+          playbackFinishedRef.current = null;
+          leadInFailed = true;
+          onErrorRef.current?.(
+            error instanceof Error ? error.message : 'Could not play the voice acknowledgement.'
+          );
+          resolve();
+        });
+      });
+      if (!activeSessionRef.current || turnGeneration !== turnGenerationRef.current) return;
+
+      stateRef.current = 'thinking';
+      setState('thinking');
+      setStatusNote(leadInFailed ? 'Preparing your answer…' : 'Putting that together…');
+      const reply = await replyPromise;
+      if (replyFailed) throw replyFailure;
+      if (!activeSessionRef.current || turnGeneration !== turnGenerationRef.current) return;
+      if (!reply?.text) {
+        setStatusNote('Ready — speak or type whenever you’re ready');
+        if (!mutedRef.current) void startListeningRef.current();
+        return;
+      }
+
+      setAiCaption(reply.text);
+      await playAssistantSpeechRef.current(reply.text, turnLanguage);
+    } catch (error) {
+      if (!activeSessionRef.current) return;
+      playbackFinishedRef.current = null;
+      setPendingPlayback(false);
+      setStatusNote(error instanceof Error ? error.message : 'Voice response failed.');
+      stateRef.current = 'idle';
+      setState('idle');
+      onErrorRef.current?.(error instanceof Error ? error.message : 'Voice response failed.');
+    }
+  }, [getNaturalLeadIn]);
 
   const stopAndRespond = useCallback(async () => {
     if (stateRef.current !== 'listening') return;
+    stateRef.current = 'thinking';
     setState('thinking');
     setStatusNote('Processing your voice…');
     try {
@@ -249,65 +424,83 @@ export function VoiceModeModal({
       const uri = recorder.uri;
       if (!uri || !activeSessionRef.current) {
         if (activeSessionRef.current && !mutedRef.current) {
-          void startListening();
+          void startListeningRef.current();
         }
         return;
       }
 
-      const stt = await transcribeVoiceAudio(uri, language);
+      const stt = await transcribeVoiceAudio(uri, 'auto');
       if (!activeSessionRef.current) return;
 
       const spoken = stt.text?.trim();
       if (!spoken) {
         setStatusNote('Didn’t catch that — listening again…');
         if (!mutedRef.current) {
-          void startListening();
+          void startListeningRef.current();
         } else {
           setState('muted');
         }
         return;
       }
 
-      setUserCaption(spoken);
-      const leadIn = getNaturalLeadIn(spoken);
-      setAiCaption(leadIn.trim());
-      setStatusNote('I’m on it…');
-
-      try {
-        const replyPromise = onProcessVoiceTurn(spoken);
-        await new Promise<void>(async (resolve, reject) => {
-          playbackFinishedRef.current = resolve;
-          try {
-            await playAssistantSpeech(leadIn.trim());
-          } catch (error) {
-            playbackFinishedRef.current = null;
-            reject(error);
-          }
-        });
-        if (!activeSessionRef.current) return;
-
-        const replyText = await replyPromise;
-        if (!activeSessionRef.current) return;
-        if (!replyText) {
-          setStatusNote('Ready — speak whenever you’re ready');
-          if (!mutedRef.current) void startListening();
-          return;
-        }
-
-        setAiCaption(`${leadIn}${replyText}`);
-        await playAssistantSpeech(replyText);
-      } catch (error) {
-        setPendingPlayback(false);
-        playbackFinishedRef.current = null;
-        setStatusNote(error instanceof Error ? error.message : 'Voice playback failed.');
-        setState('idle');
+      const detectedLanguage = getDetectedLanguage(
+        stt.language_code,
+        spoken,
+        languageRef.current
+      );
+      languageRef.current = detectedLanguage;
+      if (detectedLanguage !== language) {
+        onChangeLanguageRef.current?.(detectedLanguage);
       }
+      setUserCaption(spoken);
+      await processUserTurn(spoken, detectedLanguage);
     } catch (error) {
       if (!activeSessionRef.current) return;
       setStatusNote(error instanceof Error ? error.message : 'Voice transcription failed. Check your backend connection.');
+      stateRef.current = 'idle';
       setState('idle');
+      onErrorRef.current?.(error instanceof Error ? error.message : 'Voice transcription failed. Check your backend connection.');
     }
-  }, [language, onProcessVoiceTurn, playAssistantSpeech, recorder, startListening]);
+  }, [language, processUserTurn, recorder]);
+
+  const handleComposerFocus = useCallback(() => {
+    if (stateRef.current === 'speaking') {
+      turnGenerationRef.current += 1;
+      playbackFinishedRef.current?.();
+      playbackFinishedRef.current = null;
+      player.pause();
+      setPendingPlayback(false);
+    }
+
+    if (stateRef.current === 'listening' && recorderState.isRecording) {
+      silenceTicksRef.current = 0;
+      heardSpeechRef.current = false;
+      void recorder.stop().catch((error) => {
+        onErrorRef.current?.(
+          error instanceof Error ? error.message : 'Could not pause microphone for typing.'
+        );
+      });
+    }
+
+    stateRef.current = 'idle';
+    setState('idle');
+    setStatusNote('Type a message — your call stays active');
+  }, [player, recorder, recorderState.isRecording]);
+
+  const handleSendText = useCallback(() => {
+    const text = manualInput.trim();
+    if (!text || state === 'thinking') return;
+
+    const turnLanguage = getTextLanguage(text, languageRef.current);
+    languageRef.current = turnLanguage;
+    if (turnLanguage !== language) {
+      onChangeLanguageRef.current?.(turnLanguage);
+    }
+    Keyboard.dismiss();
+    setManualInput('');
+    setUserCaption(text);
+    void processUserTurn(text, turnLanguage);
+  }, [language, manualInput, processUserTurn, state]);
 
   // Auto end-of-speech detection via audio metering (when device provides metering dB)
   useEffect(() => {
@@ -329,7 +522,12 @@ export function VoiceModeModal({
 
   // When AI finishes speaking, automatically resume listening for continuous conversation
   useEffect(() => {
-    if (state !== 'speaking' || !playerStatus.didJustFinish || !activeSessionRef.current) return;
+    if (
+      state !== 'speaking' ||
+      !playerStatus.didJustFinish ||
+      playerStatus.playing ||
+      !activeSessionRef.current
+    ) return;
     if (playbackFinishedRef.current) {
       const resolve = playbackFinishedRef.current;
       playbackFinishedRef.current = null;
@@ -342,31 +540,34 @@ export function VoiceModeModal({
       setState('muted');
       setStatusNote('Microphone muted');
     }
-  }, [playerStatus.didJustFinish, startListening, state]);
+  }, [playerStatus.didJustFinish, playerStatus.playing, startListening, state]);
 
   // Lifecycle when modal opens/closes
   useEffect(() => {
     if (!visible) {
       activeSessionRef.current = false;
-      setPendingPlayback(false);
       return;
     }
 
     activeSessionRef.current = true;
     mutedRef.current = false;
+    voiceTurnIndexRef.current = 0;
     const timer = setTimeout(() => {
       if (activeSessionRef.current) {
         setMuted(false);
         setUserCaption('');
-        const greeting = language === 'hi'
-          ? 'Namaste! Main LoanSaathi hoon. Aaj main aapki kis tarah madad kar sakti hoon?'
-          : language === 'mr'
+        const greetingLanguage = languageRef.current;
+        const greeting = greetingLanguage === 'hi'
+          ? 'नमस्ते! मैं LoanSaathi हूँ। आज मैं आपकी किस तरह मदद कर सकती हूँ?'
+          : greetingLanguage === 'mr'
             ? 'नमस्कार! मी LoanSaathi आहे. आज मी तुमची कशी मदत करू शकते?'
             : 'Hi! I’m LoanSaathi. What can I help you with today?';
         setAiCaption(greeting);
         setStatusNote('Starting your conversation…');
-        void playAssistantSpeech(greeting).catch(() => {
-          if (activeSessionRef.current && !mutedRef.current) void startListening();
+        void playAssistantSpeechRef.current(greeting).catch(() => {
+          if (activeSessionRef.current && !mutedRef.current) {
+            void startListeningRef.current();
+          }
         });
       }
     }, 60);
@@ -374,6 +575,7 @@ export function VoiceModeModal({
     return () => {
       clearTimeout(timer);
       activeSessionRef.current = false;
+      setPendingPlayback(false);
       try {
         player.pause();
       } catch {
@@ -381,11 +583,14 @@ export function VoiceModeModal({
       }
       void recorder.stop().catch(() => undefined);
     };
-  }, [language, player, playAssistantSpeech, recorder, startListening, visible]);
+  }, [player, recorder, visible]);
 
   const handleOrbTap = () => {
     haptics.medium();
     if (state === 'speaking') {
+      turnGenerationRef.current += 1;
+      playbackFinishedRef.current?.();
+      playbackFinishedRef.current = null;
       setPendingPlayback(false);
       player.pause();
       if (!muted) {
@@ -400,6 +605,7 @@ export function VoiceModeModal({
       return;
     }
     if (state === 'idle' || state === 'muted') {
+      Keyboard.dismiss();
       setMuted(false);
       mutedRef.current = false;
       void startListening();
@@ -424,6 +630,9 @@ export function VoiceModeModal({
 
   const handleEndSession = () => {
     haptics.medium();
+    turnGenerationRef.current += 1;
+    playbackFinishedRef.current?.();
+    playbackFinishedRef.current = null;
     activeSessionRef.current = false;
     setPendingPlayback(false);
     try {
@@ -470,154 +679,197 @@ export function VoiceModeModal({
         end={{ x: 1, y: 1 }}
         style={styles.root}
       >
-        <SafeAreaView style={styles.safe}>
-          {/* Top Header */}
-          <View style={styles.topBar}>
-            <View style={styles.brandRow}>
-              <View style={styles.brandIcon}>
-                <Sparkles size={16} color="#38BDF8" strokeWidth={2.2} />
-              </View>
-              <View>
-                <Text style={styles.brandTitle}>
-                  LoanSaathi <Text style={{ color: '#60C5FF' }}>Voice</Text>
-                </Text>
-                <Text style={styles.brandSub}>Paytm AI Live Conversation</Text>
-              </View>
-            </View>
-
-            <Pressable
-              onPress={handleEndSession}
-              style={({ pressed }) => [styles.textChatBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Switch back to text chat"
-            >
-              <MessageSquare size={14} color="#E0F2FE" strokeWidth={2.1} />
-              <Text style={styles.textChatLabel}>Text Chat</Text>
-            </Pressable>
-          </View>
-
-          {/* Language Pills */}
-          {onChangeLanguage && (
-            <View style={styles.langRow}>
-              {LANGUAGES.map((item) => {
-                const active = item.code === language;
-                return (
-                  <Pressable
-                    key={item.code}
-                    onPress={() => {
-                      haptics.selection();
-                      onChangeLanguage(item.code);
-                    }}
-                    style={[styles.langPill, active && styles.langPillActive]}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Voice language ${item.label}`}
-                  >
-                    <Text style={[styles.langText, active && styles.langTextActive]}>
-                      {item.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          )}
-
-          {/* Center Animated Voice Orb */}
-          <View style={styles.centerStage}>
-            <View style={styles.statePill}>
-              <View
-                style={[
-                  styles.stateDot,
-                  {
-                    backgroundColor:
-                      state === 'listening'
-                        ? '#38BDF8'
-                        : state === 'speaking'
-                          ? '#00E5A3'
-                          : state === 'thinking'
-                            ? '#FBBF24'
-                            : '#94A3B8',
-                  },
-                ]}
-              />
-              <Text style={styles.statePillText}>{stateBadgeLabel}</Text>
-            </View>
-
-            <Pressable
-              onPress={handleOrbTap}
-              style={styles.orbContainer}
-              accessibilityRole="button"
-              accessibilityLabel="Voice orb. Tap to finish speaking or interrupt AI"
-            >
-              <Animated.View style={[styles.ring, styles.ring2, ring2Style]} />
-              <Animated.View style={[styles.ring, styles.ring1, ring1Style]} />
-              <Animated.View style={orbStyle}>
-                <LinearGradient
-                  colors={orbGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.orb}
+        <KeyboardAvoidingView
+          style={styles.keyboardSafe}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <SafeAreaView style={styles.safe}>
+            <View style={styles.topBar}>
+              <View style={styles.brandRow}>
+                <Pressable
+                  onPress={handleOrbTap}
+                  style={styles.miniOrbContainer}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voice orb. Tap to speak or interrupt"
                 >
-                  {state === 'thinking' ? (
-                    <ActivityIndicator size="large" color="#FFFFFF" />
-                  ) : (
-                    <AudioLines size={44} color="#FFFFFF" strokeWidth={2} />
-                  )}
-                </LinearGradient>
-              </Animated.View>
-            </Pressable>
+                  <Animated.View style={[styles.ring, styles.miniRing2, ring2Style]} />
+                  <Animated.View style={[styles.ring, styles.miniRing1, ring1Style]} />
+                  <Animated.View style={orbStyle}>
+                    <LinearGradient
+                      colors={orbGradient}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={styles.miniOrb}
+                    >
+                      {state === 'thinking' ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <AudioLines size={24} color="#FFFFFF" strokeWidth={2} />
+                      )}
+                    </LinearGradient>
+                  </Animated.View>
+                </Pressable>
 
-            <Text style={styles.statusHint}>{statusNote}</Text>
-          </View>
+                <View style={styles.headerCopy}>
+                  <View style={styles.brandTitleRow}>
+                    <View style={styles.brandIcon}>
+                      <Sparkles size={14} color="#38BDF8" strokeWidth={2.2} />
+                    </View>
+                    <Text style={styles.brandTitle}>
+                      LoanSaathi <Text style={{ color: '#60C5FF' }}>Voice</Text>
+                    </Text>
+                  </View>
+                  <Text style={styles.brandSub}>Live conversation</Text>
+                  <Text style={styles.statusHint} numberOfLines={1}>
+                    {statusNote}
+                  </Text>
+                  <View style={styles.headerStatus}>
+                    <View
+                      style={[
+                        styles.stateDot,
+                        {
+                          backgroundColor:
+                            state === 'listening'
+                              ? '#38BDF8'
+                              : state === 'speaking'
+                                ? '#00E5A3'
+                                : state === 'thinking'
+                                  ? '#FBBF24'
+                                  : '#94A3B8',
+                        },
+                      ]}
+                    />
+                    <Text style={styles.statePillText}>{stateBadgeLabel}</Text>
+                  </View>
+                </View>
+              </View>
 
-          {/* Live Captions Card */}
-          <View style={styles.captionsCard}>
-            {Boolean(userCaption) && (
-              <View style={styles.captionBlock}>
-                <Text style={styles.captionRole}>You</Text>
-                <Text style={styles.captionUser} numberOfLines={2}>
-                  {userCaption}
-                </Text>
+              <Pressable
+                onPress={handleEndSession}
+                style={({ pressed }) => [styles.textChatBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="End voice call and return to chat"
+              >
+                <MessageSquare size={14} color="#E0F2FE" strokeWidth={2.1} />
+                <Text style={styles.textChatLabel}>End</Text>
+              </Pressable>
+            </View>
+
+            {onChangeLanguage && (
+              <View style={styles.langRow}>
+                {LANGUAGES.map((item) => {
+                  const active = item.code === language;
+                  return (
+                    <Pressable
+                      key={item.code}
+                      onPress={() => {
+                        haptics.selection();
+                        languageRef.current = item.code;
+                        onChangeLanguage(item.code);
+                      }}
+                      style={[styles.langPill, active && styles.langPillActive]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Voice language ${item.label}`}
+                    >
+                      <Text style={[styles.langText, active && styles.langTextActive]}>
+                        {item.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
             )}
-            <View style={styles.captionBlock}>
-              <Text style={styles.captionRoleAi}>LoanSaathi AI</Text>
-              <Text style={styles.captionAi} numberOfLines={4}>
-                {aiCaption}
-              </Text>
+
+            <ScrollView
+              style={styles.conversationScroll}
+              contentContainerStyle={styles.conversationContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator
+            >
+              <View style={styles.captionsCard}>
+                {Boolean(userCaption) && (
+                  <View style={styles.captionBlock}>
+                    <Text style={styles.captionRole}>You</Text>
+                    <Text style={styles.captionUser}>{userCaption}</Text>
+                  </View>
+                )}
+                <View style={styles.captionBlock}>
+                  <Text style={styles.captionRoleAi}>LoanSaathi AI</Text>
+                  <Text style={styles.captionAi}>{aiCaption}</Text>
+                </View>
+              </View>
+
+              {components.map((component) => (
+                <View key={component.id} style={styles.inCallComponent}>
+                  <DynamicComponentRegistry
+                    component={component}
+                    callbacks={registryCallbacks}
+                    disabled={componentsDisabled || state === 'thinking'}
+                  />
+                </View>
+              ))}
+            </ScrollView>
+
+            <View style={styles.composerRow}>
+              <TextInput
+                value={manualInput}
+                onChangeText={setManualInput}
+                onFocus={handleComposerFocus}
+                onSubmitEditing={handleSendText}
+                placeholder="Type a message or customer detail…"
+                placeholderTextColor="#64748B"
+                returnKeyType="send"
+                editable={state !== 'thinking' && !componentsDisabled}
+                style={styles.composerInput}
+                accessibilityLabel="Type a message during the voice call"
+              />
+              <Pressable
+                onPress={handleSendText}
+                disabled={!manualInput.trim() || state === 'thinking' || componentsDisabled}
+                style={({ pressed }) => [
+                  styles.sendButton,
+                  (!manualInput.trim() || state === 'thinking' || componentsDisabled) &&
+                    styles.sendButtonDisabled,
+                  pressed && styles.pressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel="Send typed message"
+              >
+                <Send size={18} color="#FFFFFF" strokeWidth={2.2} />
+              </Pressable>
             </View>
-          </View>
 
-          {/* Bottom Controls: Mute / End Call */}
-          <View style={styles.bottomControls}>
-            <Pressable
-              onPress={() => void handleToggleMute()}
-              style={({ pressed }) => [
-                styles.ctrlBtn,
-                muted && styles.ctrlBtnMuted,
-                pressed && styles.pressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={muted ? 'Unmute microphone' : 'Mute microphone'}
-            >
-              {muted ? (
-                <MicOff size={22} color="#FCA5A5" strokeWidth={2.2} />
-              ) : (
-                <Mic size={22} color="#FFFFFF" strokeWidth={2.2} />
-              )}
-              <Text style={styles.ctrlLabel}>{muted ? 'Unmute' : 'Mute'}</Text>
-            </Pressable>
+            <View style={styles.bottomControls}>
+              <Pressable
+                onPress={() => void handleToggleMute()}
+                style={({ pressed }) => [
+                  styles.ctrlBtn,
+                  muted && styles.ctrlBtnMuted,
+                  pressed && styles.pressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={muted ? 'Unmute microphone' : 'Mute microphone'}
+              >
+                {muted ? (
+                  <MicOff size={22} color="#FCA5A5" strokeWidth={2.2} />
+                ) : (
+                  <Mic size={22} color="#FFFFFF" strokeWidth={2.2} />
+                )}
+                <Text style={styles.ctrlLabel}>{muted ? 'Unmute' : 'Mute'}</Text>
+              </Pressable>
 
-            <Pressable
-              onPress={handleEndSession}
-              style={({ pressed }) => [styles.endBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="End live voice conversation"
-            >
-              <PhoneOff size={22} color="#FFFFFF" strokeWidth={2.2} />
-              <Text style={styles.endLabel}>End</Text>
-            </Pressable>
-          </View>
-        </SafeAreaView>
+              <Pressable
+                onPress={handleEndSession}
+                style={({ pressed }) => [styles.endBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="End live voice conversation"
+              >
+                <PhoneOff size={22} color="#FFFFFF" strokeWidth={2.2} />
+                <Text style={styles.endLabel}>End call</Text>
+              </Pressable>
+            </View>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
       </LinearGradient>
     </Modal>
   );
@@ -625,51 +877,97 @@ export function VoiceModeModal({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  keyboardSafe: { flex: 1 },
   safe: {
     flex: 1,
     maxWidth: 560,
     width: '100%',
     alignSelf: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingTop: 10,
+    paddingBottom: 8,
+    gap: 10,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 4,
+    gap: 10,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    flex: 1,
+    minWidth: 0,
+  },
+  miniOrbContainer: {
+    width: 70,
+    height: 70,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  miniRing1: { width: 56, height: 56 },
+  miniRing2: { width: 66, height: 66 },
+  miniOrb: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#38BDF8',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.55,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  headerCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  brandTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   brandIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: 'rgba(56, 189, 248, 0.16)',
     borderWidth: 1,
     borderColor: 'rgba(56, 189, 248, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   brandTitle: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: '800',
   },
   brandSub: {
     color: 'rgba(191, 219, 254, 0.8)',
-    fontSize: 11.5,
+    fontSize: 10.5,
     fontWeight: '500',
+  },
+  statusHint: {
+    color: 'rgba(219, 234, 254, 0.85)',
+    fontSize: 10.5,
+    fontWeight: '500',
+  },
+  headerStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 2,
   },
   textChatBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
@@ -683,9 +981,9 @@ const styles = StyleSheet.create({
   },
   langRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     gap: 8,
-    marginTop: 10,
+    paddingLeft: 4,
   },
   langPill: {
     paddingHorizontal: 14,
@@ -707,22 +1005,13 @@ const styles = StyleSheet.create({
   langTextActive: {
     color: '#061B5A',
   },
-  centerStage: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 20,
+  conversationScroll: {
     flex: 1,
+    minHeight: 0,
   },
-  statePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+  conversationContent: {
+    gap: 10,
+    paddingBottom: 8,
   },
   stateDot: {
     width: 8,
@@ -731,41 +1020,14 @@ const styles = StyleSheet.create({
   },
   statePillText: {
     color: '#FFFFFF',
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '700',
-  },
-  orbContainer: {
-    width: 200,
-    height: 200,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   ring: {
     position: 'absolute',
     borderRadius: 999,
     borderWidth: 2,
     borderColor: '#38BDF8',
-  },
-  ring1: { width: 152, height: 152 },
-  ring2: { width: 186, height: 186 },
-  orb: {
-    width: 132,
-    height: 132,
-    borderRadius: 66,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#38BDF8',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.55,
-    shadowRadius: 24,
-    elevation: 10,
-  },
-  statusHint: {
-    color: 'rgba(219, 234, 254, 0.85)',
-    fontSize: 13,
-    fontWeight: '500',
-    textAlign: 'center',
-    paddingHorizontal: 16,
   },
   captionsCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
@@ -774,7 +1036,11 @@ const styles = StyleSheet.create({
     gap: 10,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.16)',
-    marginBottom: 16,
+  },
+  inCallComponent: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 8,
   },
   captionBlock: { gap: 2 },
   captionRole: {
@@ -803,12 +1069,42 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     lineHeight: 19,
   },
+  composerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 28,
+    paddingLeft: 16,
+    paddingRight: 5,
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: 'rgba(219, 234, 254, 0.8)',
+  },
+  composerInput: {
+    flex: 1,
+    color: '#061B5A',
+    fontSize: 15,
+    paddingVertical: 12,
+  },
+  sendButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#0077FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendButtonDisabled: {
+    opacity: 0.45,
+  },
   bottomControls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 24,
-    paddingBottom: 10,
+    gap: 22,
+    paddingTop: 2,
+    paddingBottom: 2,
   },
   ctrlBtn: {
     width: 72,
