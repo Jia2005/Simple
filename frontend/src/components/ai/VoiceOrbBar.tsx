@@ -1,6 +1,6 @@
+
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   AudioModule,
   RecordingPresets,
@@ -17,10 +17,33 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Mic, MicOff, Volume2, VolumeX } from 'lucide-react-native';
 import type { AppLanguage } from '@/i18n';
+<<<<<<< HEAD
 import { synthesizeVoiceSpeech, transcribeVoiceAudio } from '@/services/loanApi';
 import { haptics } from '@/utils/haptics';
+=======
+import {
+  synthesizeVoiceSpeech,
+  transcribeVoiceAudio,
+} from '@/services/loanApi';
 
-export type VoiceOrbState = 'idle' | 'listening' | 'processing' | 'speaking';
+const DS = {
+  navy: '#001F5B',
+  blue: '#4F8EF7',
+  blueLight: '#7AABFF',
+  success: '#00C896',
+  error: '#FF4B6E',
+  amber: '#F59E0B',
+  white: '#FFFFFF',
+  surface: '#F0F4FF',
+  textMuted: 'rgba(13,27,62,0.5)',
+};
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
+
+export type VoiceOrbState =
+  | 'idle'
+  | 'listening'
+  | 'processing'
+  | 'speaking';
 
 export function VoiceOrbBar({
   language,
@@ -35,6 +58,7 @@ export function VoiceOrbBar({
 }) {
   const [orbState, setOrbState] = useState<VoiceOrbState>('idle');
   const [audioSource, setAudioSource] = useState<string | null>(null);
+
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
   const player = useAudioPlayer(audioSource);
@@ -43,32 +67,72 @@ export function VoiceOrbBar({
   const ring2 = useSharedValue(1);
   const orbScale = useSharedValue(1);
 
+  // Animation
   useEffect(() => {
     if (orbState === 'listening') {
       ring1.value = withRepeat(
+<<<<<<< HEAD
         withSequence(withTiming(1.55, { duration: 600 }), withTiming(1, { duration: 600 })),
+=======
+        withSequence(
+          withTiming(1.6, { duration: 600 }),
+          withTiming(1, { duration: 600 })
+        ),
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
         -1,
         false
       );
+
       ring2.value = withRepeat(
+<<<<<<< HEAD
         withSequence(withTiming(1, { duration: 600 }), withTiming(1.45, { duration: 600 })),
+=======
+        withSequence(
+          withTiming(1, { duration: 600 }),
+          withTiming(1.5, { duration: 600 })
+        ),
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
         -1,
         false
       );
+
       orbScale.value = withRepeat(
+<<<<<<< HEAD
         withSequence(withTiming(1.07, { duration: 500 }), withTiming(1, { duration: 500 })),
+=======
+        withSequence(
+          withTiming(1.08, { duration: 500 }),
+          withTiming(1, { duration: 500 })
+        ),
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
         -1,
         true
       );
     } else if (orbState === 'speaking') {
       ring1.value = withRepeat(
+<<<<<<< HEAD
         withSequence(withTiming(1.38, { duration: 420 }), withTiming(1, { duration: 420 })),
+=======
+        withSequence(
+          withTiming(1.4, { duration: 400 }),
+          withTiming(1, { duration: 400 })
+        ),
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
         -1,
         true
       );
+
       ring2.value = withTiming(1, { duration: 200 });
+
       orbScale.value = withRepeat(
+<<<<<<< HEAD
         withSequence(withTiming(1.05, { duration: 320 }), withTiming(1, { duration: 320 })),
+=======
+        withSequence(
+          withTiming(1.05, { duration: 300 }),
+          withTiming(1, { duration: 300 })
+        ),
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
         -1,
         true
       );
@@ -81,16 +145,28 @@ export function VoiceOrbBar({
 
   const ring1Style = useAnimatedStyle(() => ({
     transform: [{ scale: ring1.value }],
+<<<<<<< HEAD
     opacity: orbState === 'listening' ? 0.42 : orbState === 'speaking' ? 0.32 : 0,
+=======
+    opacity:
+      orbState === 'listening'
+        ? 0.4
+        : orbState === 'speaking'
+          ? 0.3
+          : 0,
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
   }));
+
   const ring2Style = useAnimatedStyle(() => ({
     transform: [{ scale: ring2.value }],
     opacity: orbState === 'listening' ? 0.24 : 0,
   }));
+
   const orbStyle = useAnimatedStyle(() => ({
     transform: [{ scale: orbScale.value }],
   }));
 
+  // Voice recording and transcription
   const toggleRecording = async () => {
     haptics.light();
     if (orbState === 'speaking') {
@@ -99,11 +175,16 @@ export function VoiceOrbBar({
       return;
     }
 
+    if (orbState === 'processing') return;
+
     if (recorderState.isRecording) {
       setOrbState('processing');
+
       try {
         await recorder.stop();
+
         const uri = recorder.uri;
+<<<<<<< HEAD
         if (!uri) {
           setOrbState('idle');
           return;
@@ -114,55 +195,174 @@ export function VoiceOrbBar({
           onTranscribedText(stt.text);
         } else {
           onError?.('Could not hear speech clearly. Try again or type below.');
+=======
+
+        if (!uri) {
+          setOrbState('idle');
+          onError?.('Recording was empty. Please try again.');
+          return;
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
         }
-      } catch {
+
+        const stt = await transcribeVoiceAudio(uri, language);
+
         setOrbState('idle');
-        onError?.('Voice transcription requires ElevenLabs API key in backend/.env.');
+
+        if (stt.text?.trim()) {
+          onTranscribedText(stt.text.trim());
+        } else {
+          onError?.(
+            'Could not hear speech clearly. Try again or type below.'
+          );
+        }
+      } catch (error) {
+        console.error('VOICE TRANSCRIPTION ERROR:', error);
+
+        setOrbState('idle');
+
+        onError?.(
+          error instanceof Error
+            ? error.message
+            : 'Voice transcription failed. Check your backend connection.'
+        );
       }
+
       return;
     }
 
     try {
+<<<<<<< HEAD
       const perm = await AudioModule.requestRecordingPermissionsAsync();
       if (!perm.granted) {
         onError?.('Microphone permission denied.');
         return;
       }
+=======
+      const permission =
+        await AudioModule.requestRecordingPermissionsAsync();
+
+      if (!permission.granted) {
+        onError?.('Microphone permission denied.');
+        return;
+      }
+
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
       await AudioModule.setAudioModeAsync({
         allowsRecording: true,
         playsInSilentMode: true,
       });
+<<<<<<< HEAD
+=======
+
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
       await recorder.prepareToRecordAsync();
       recorder.record();
+
       setOrbState('listening');
-    } catch {
+    } catch (error) {
+      console.error('RECORDING ERROR:', error);
+
       setOrbState('idle');
-      onError?.('Could not start voice recording on this device.');
+
+      onError?.(
+        error instanceof Error
+          ? error.message
+          : 'Could not start voice recording on this device.'
+      );
     }
   };
 
+  // Text-to-speech playback
   const handleSpeakOrInterrupt = async () => {
+<<<<<<< HEAD
     if (!lastAssistantText) return;
     haptics.light();
+=======
+    if (!lastAssistantText?.trim()) return;
+
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
     if (orbState === 'speaking') {
       player.pause();
       setOrbState('idle');
       return;
     }
+
+    if (orbState === 'processing') return;
+
     setOrbState('processing');
+
     try {
-      const tts = await synthesizeVoiceSpeech(lastAssistantText, language);
-      const dataUri = `data:${tts.content_type};base64,${tts.audio_base64}`;
+      console.log('Requesting ElevenLabs speech synthesis...');
+
+      const tts = await synthesizeVoiceSpeech(
+        lastAssistantText,
+        language
+      );
+
+      if (!tts.audio_base64) {
+        throw new Error('ElevenLabs returned empty audio data.');
+      }
+
+      console.log(
+        'TTS audio received:',
+        tts.content_type,
+        'Base64 length:',
+        tts.audio_base64.length
+      );
+
+      const dataUri =
+        `data:${tts.content_type};base64,${tts.audio_base64}`;
+
+      // Update the audio source first.
       setAudioSource(dataUri);
-      setOrbState('speaking');
-      player.play();
-    } catch {
+
+    } catch (error) {
+      console.error('VOICE PLAYBACK API ERROR:', error);
+
       setOrbState('idle');
-      onError?.('Voice playback requires ElevenLabs API key in backend/.env.');
+
+      onError?.(
+        error instanceof Error
+          ? error.message
+          : 'Voice synthesis failed. Check the backend connection.'
+      );
     }
   };
 
+<<<<<<< HEAD
   const orbColors: [string, string] =
+=======
+  // Play audio after the player receives the new source.
+  useEffect(() => {
+    if (!audioSource || orbState !== 'processing') return;
+
+    const startPlayback = async () => {
+      try {
+        await AudioModule.setAudioModeAsync({
+          playsInSilentMode: true,
+          allowsRecording: false,
+        });
+
+        player.play();
+        setOrbState('speaking');
+      } catch (error) {
+        console.error('AUDIO PLAYER ERROR:', error);
+
+        setOrbState('idle');
+
+        onError?.(
+          error instanceof Error
+            ? error.message
+            : 'Audio playback failed on this device.'
+        );
+      }
+    };
+
+    void startPlayback();
+  }, [audioSource]);
+
+  const orbColor =
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
     orbState === 'listening'
       ? ['#FF4B6E', '#D9264E']
       : orbState === 'speaking'
@@ -183,6 +383,7 @@ export function VoiceOrbBar({
           : 'Tap mic to speak in Hindi, Marathi or English';
 
   return (
+<<<<<<< HEAD
     <View style={styles.row}>
       {/* Left: Rounded white voice input pill */}
       <Pressable
@@ -252,6 +453,79 @@ export function VoiceOrbBar({
           {orbState === 'speaking' ? 'Stop' : 'Speak'}
         </Text>
       </Pressable>
+=======
+    <View style={styles.bar}>
+      <View style={styles.orbWrap}>
+        <Animated.View
+          style={[
+            styles.ring,
+            styles.ring2,
+            { borderColor: orbColor },
+            ring2Style,
+          ]}
+        />
+
+        <Animated.View
+          style={[
+            styles.ring,
+            styles.ring1,
+            { borderColor: orbColor },
+            ring1Style,
+          ]}
+        />
+
+        <Animated.View style={orbStyle}>
+          <Pressable
+            onPress={() => void toggleRecording()}
+            style={[styles.orb, { backgroundColor: orbColor }]}
+            accessibilityRole="button"
+            accessibilityLabel="Voice assistant"
+            disabled={orbState === 'processing'}
+          >
+            {orbState === 'listening' ? (
+              <MicOff size={15} color={DS.white} />
+            ) : (
+              <Mic size={15} color={DS.white} />
+            )}
+          </Pressable>
+        </Animated.View>
+      </View>
+
+      <Text style={styles.status} numberOfLines={1}>
+        {statusText}
+      </Text>
+
+      {Boolean(lastAssistantText) && (
+        <Pressable
+          onPress={() => void handleSpeakOrInterrupt()}
+          style={[
+            styles.speakBtn,
+            orbState === 'speaking' && {
+              backgroundColor: 'rgba(255,75,110,0.1)',
+              borderColor: DS.error,
+            },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel="Replay or stop voice"
+          disabled={orbState === 'processing'}
+        >
+          {orbState === 'speaking' ? (
+            <VolumeX size={13} color={DS.error} />
+          ) : (
+            <Volume2 size={13} color={DS.blue} />
+          )}
+
+          <Text
+            style={[
+              styles.speakBtnText,
+              orbState === 'speaking' && { color: DS.error },
+            ]}
+          >
+            {orbState === 'speaking' ? 'Stop' : 'Speak'}
+          </Text>
+        </Pressable>
+      )}
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
     </View>
   );
 }
@@ -297,8 +571,19 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     borderWidth: 2,
   },
+<<<<<<< HEAD
   ring1: { width: 44, height: 44 },
   ring2: { width: 52, height: 52 },
+=======
+  ring1: {
+    width: 46,
+    height: 46,
+  },
+  ring2: {
+    width: 56,
+    height: 56,
+  },
+>>>>>>> 454e248a06c051d36f7928e6f1e6d0d3303d0bac
   orb: {
     width: 36,
     height: 36,
