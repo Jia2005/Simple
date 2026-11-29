@@ -1,0 +1,519 @@
+{
+  "disclaimer": "SIMULATED KFS \u2014 NOT ISSUED BY A LENDER \u2014 SYNTHETIC DEMO DATA",
+  "offers": [
+    {
+      "offer_id": "offer_alpha_001",
+      "document_id": "kfs_alpha_001",
+      "demo_lender_id": "demo_nbfc_alpha",
+      "lender_name": "Demo NBFC Alpha",
+      "regulated_entity_category": "NBFC-ML (Simulated)",
+      "customer_session_id": "demo_session_rahul",
+      "product_type": "merchant_business_loan",
+      "loan_purpose": "Business Expansion (MSE Shop Inventory)",
+      "borrower_category": "Individual MSE Borrower",
+      "sanctioned_amount": 200000.0,
+      "interest_rate": 14.0,
+      "interest_rate_type": "Fixed",
+      "tenure_months": 24,
+      "processing_fee_pct": 1.5,
+      "insurance_charges": 0.0,
+      "valuation_fees": 0.0,
+      "other_upfront_charges": 0.0,
+      "sanction_date": "2026-03-15",
+      "penal_charge_structure": "Penal charge of 2.0% per month (non-compounded) levied strictly on the overdue instalment amount in default after a 3-day grace period. No capitalisation of penal charges.",
+      "other_penal_charges": "Rs. 500 + GST per bounced NACH mandate",
+      "penal_compounds_interest": false,
+      "penal_on_total_outstanding": false,
+      "foreclosure_charge_pct": 0.0,
+      "foreclosure_conditions": "Zero foreclosure charge after 6 months; 0% prepayment penalty.",
+      "prepayment_conditions": "Partial prepayment permitted without penalty after 3 EMIs.",
+      "switching_charges": "Not applicable (Fixed rate loan)",
+      "cooling_off_period": "3 days from loan disbursement (exit by paying principal + proportionate APR; one-time processing fee retained).",
+      "grievance_contact_placeholder": "Demo Grievance Officer Alpha | demo-grievance-alpha@example.invalid | 1800-000-0001 (Simulated)",
+      "pdf_filename": "alpha_offer_kfs.pdf",
+      "processing_fee": 3000.0,
+      "applicable_tax": 540.0,
+      "total_upfront_deductions": 3540.0,
+      "net_disbursement": 196460.0,
+      "EMI": 9602.58,
+      "APR": 15.82,
+      "total_interest": 30461.92,
+      "total_repayment": 230461.92,
+      "amortisation_schedule": [
+        {
+          "instalment_no": 1,
+          "emi": 9602.58,
+          "principal": 7269.25,
+          "interest": 2333.33,
+          "closing_balance": 192730.75
+        },
+        {
+          "instalment_no": 2,
+          "emi": 9602.58,
+          "principal": 7354.05,
+          "interest": 2248.53,
+          "closing_balance": 185376.7
+        },
+        {
+          "instalment_no": 3,
+          "emi": 9602.58,
+          "principal": 7439.85,
+          "interest": 2162.73,
+          "closing_balance": 177936.85
+        },
+        {
+          "instalment_no": 4,
+          "emi": 9602.58,
+          "principal": 7526.65,
+          "interest": 2075.93,
+          "closing_balance": 170410.2
+        },
+        {
+          "instalment_no": 5,
+          "emi": 9602.58,
+          "principal": 7614.46,
+          "interest": 1988.12,
+          "closing_balance": 162795.74
+        },
+        {
+          "instalment_no": 6,
+          "emi": 9602.58,
+          "principal": 7703.3,
+          "interest": 1899.28,
+          "closing_balance": 155092.44
+        },
+        {
+          "instalment_no": 7,
+          "emi": 9602.58,
+          "principal": 7793.17,
+          "interest": 1809.41,
+          "closing_balance": 147299.27
+        },
+        {
+          "instalment_no": 8,
+          "emi": 9602.58,
+          "principal": 7884.09,
+          "interest": 1718.49,
+          "closing_balance": 139415.18
+        },
+        {
+          "instalment_no": 9,
+          "emi": 9602.58,
+          "principal": 7976.07,
+          "interest": 1626.51,
+          "closing_balance": 131439.11
+        },
+        {
+          "instalment_no": 10,
+          "emi": 9602.58,
+          "principal": 8069.12,
+          "interest": 1533.46,
+          "closing_balance": 123369.99
+        },
+        {
+          "instalment_no": 11,
+          "emi": 9602.58,
+          "principal": 8163.26,
+          "interest": 1439.32,
+          "closing_balance": 115206.73
+        },
+        {
+          "instalment_no": 12,
+          "emi": 9602.58,
+          "principal": 8258.5,
+          "interest": 1344.08,
+          "closing_balance": 106948.23
+        },
+        {
+          "instalment_no": 13,
+          "emi": 9602.58,
+          "principal": 8354.85,
+          "interest": 1247.73,
+          "closing_balance": 98593.38
+        },
+        {
+          "instalment_no": 14,
+          "emi": 9602.58,
+          "principal": 8452.32,
+          "interest": 1150.26,
+          "closing_balance": 90141.06
+        },
+        {
+          "instalment_no": 15,
+          "emi": 9602.58,
+          "principal": 8550.93,
+          "interest": 1051.65,
+          "closing_balance": 81590.13
+        },
+        {
+          "instalment_no": 16,
+          "emi": 9602.58,
+          "principal": 8650.7,
+          "interest": 951.88,
+          "closing_balance": 72939.43
+        },
+        {
+          "instalment_no": 17,
+          "emi": 9602.58,
+          "principal": 8751.62,
+          "interest": 850.96,
+          "closing_balance": 64187.81
+        },
+        {
+          "instalment_no": 18,
+          "emi": 9602.58,
+          "principal": 8853.72,
+          "interest": 748.86,
+          "closing_balance": 55334.09
+        },
+        {
+          "instalment_no": 19,
+          "emi": 9602.58,
+          "principal": 8957.02,
+          "interest": 645.56,
+          "closing_balance": 46377.07
+        },
+        {
+          "instalment_no": 20,
+          "emi": 9602.58,
+          "principal": 9061.51,
+          "interest": 541.07,
+          "closing_balance": 37315.56
+        },
+        {
+          "instalment_no": 21,
+          "emi": 9602.58,
+          "principal": 9167.23,
+          "interest": 435.35,
+          "closing_balance": 28148.33
+        },
+        {
+          "instalment_no": 22,
+          "emi": 9602.58,
+          "principal": 9274.18,
+          "interest": 328.4,
+          "closing_balance": 18874.15
+        },
+        {
+          "instalment_no": 23,
+          "emi": 9602.58,
+          "principal": 9382.38,
+          "interest": 220.2,
+          "closing_balance": 9491.77
+        },
+        {
+          "instalment_no": 24,
+          "emi": 9602.51,
+          "principal": 9491.77,
+          "interest": 110.74,
+          "closing_balance": 0.0
+        }
+      ],
+      "pdf_path": "demo_kfs/alpha_offer_kfs.pdf",
+      "disclaimer": "SIMULATED KFS \u2014 NOT ISSUED BY A LENDER \u2014 SYNTHETIC DEMO DATA",
+      "is_synthetic": true
+    },
+    {
+      "offer_id": "offer_beta_001",
+      "document_id": "kfs_beta_001",
+      "demo_lender_id": "demo_nbfc_beta",
+      "lender_name": "Demo NBFC Beta",
+      "regulated_entity_category": "NBFC-ML (Simulated)",
+      "customer_session_id": "demo_session_rahul",
+      "product_type": "merchant_business_loan",
+      "loan_purpose": "Business Expansion (MSE Shop Inventory)",
+      "borrower_category": "Individual MSE Borrower",
+      "sanctioned_amount": 200000.0,
+      "interest_rate": 12.25,
+      "interest_rate_type": "Fixed",
+      "tenure_months": 12,
+      "processing_fee_pct": 4.5,
+      "insurance_charges": 0.0,
+      "valuation_fees": 0.0,
+      "other_upfront_charges": 1500.0,
+      "sanction_date": "2026-03-15",
+      "penal_charge_structure": "Fixed penal charge of Rs. 500 + GST per bounced EMI, levied on the defaulted instalment only.",
+      "other_penal_charges": "None",
+      "penal_compounds_interest": false,
+      "penal_on_total_outstanding": false,
+      "foreclosure_charge_pct": 2.0,
+      "foreclosure_conditions": "Foreclosure allowed anytime with 2.0% + GST on outstanding principal.",
+      "prepayment_conditions": "Minimum 25% of principal required for part-prepayment.",
+      "switching_charges": "Not applicable (Fixed rate loan)",
+      "cooling_off_period": "3 days from loan disbursement (pro-rata APR applies; upfront processing fee is non-refundable as disclosed).",
+      "grievance_contact_placeholder": "Demo Grievance Officer Beta | demo-grievance-beta@example.invalid | 1800-000-0002 (Simulated)",
+      "pdf_filename": "beta_offer_kfs.pdf",
+      "processing_fee": 9000.0,
+      "applicable_tax": 1890.0,
+      "total_upfront_deductions": 12390.0,
+      "net_disbursement": 187610.0,
+      "EMI": 17793.16,
+      "APR": 24.58,
+      "total_interest": 13517.92,
+      "total_repayment": 213517.92,
+      "amortisation_schedule": [
+        {
+          "instalment_no": 1,
+          "emi": 17793.16,
+          "principal": 15751.49,
+          "interest": 2041.67,
+          "closing_balance": 184248.51
+        },
+        {
+          "instalment_no": 2,
+          "emi": 17793.16,
+          "principal": 15912.29,
+          "interest": 1880.87,
+          "closing_balance": 168336.22
+        },
+        {
+          "instalment_no": 3,
+          "emi": 17793.16,
+          "principal": 16074.73,
+          "interest": 1718.43,
+          "closing_balance": 152261.49
+        },
+        {
+          "instalment_no": 4,
+          "emi": 17793.16,
+          "principal": 16238.82,
+          "interest": 1554.34,
+          "closing_balance": 136022.67
+        },
+        {
+          "instalment_no": 5,
+          "emi": 17793.16,
+          "principal": 16404.6,
+          "interest": 1388.56,
+          "closing_balance": 119618.07
+        },
+        {
+          "instalment_no": 6,
+          "emi": 17793.16,
+          "principal": 16572.06,
+          "interest": 1221.1,
+          "closing_balance": 103046.01
+        },
+        {
+          "instalment_no": 7,
+          "emi": 17793.16,
+          "principal": 16741.23,
+          "interest": 1051.93,
+          "closing_balance": 86304.78
+        },
+        {
+          "instalment_no": 8,
+          "emi": 17793.16,
+          "principal": 16912.13,
+          "interest": 881.03,
+          "closing_balance": 69392.65
+        },
+        {
+          "instalment_no": 9,
+          "emi": 17793.16,
+          "principal": 17084.78,
+          "interest": 708.38,
+          "closing_balance": 52307.87
+        },
+        {
+          "instalment_no": 10,
+          "emi": 17793.16,
+          "principal": 17259.18,
+          "interest": 533.98,
+          "closing_balance": 35048.69
+        },
+        {
+          "instalment_no": 11,
+          "emi": 17793.16,
+          "principal": 17435.37,
+          "interest": 357.79,
+          "closing_balance": 17613.32
+        },
+        {
+          "instalment_no": 12,
+          "emi": 17793.12,
+          "principal": 17613.32,
+          "interest": 179.8,
+          "closing_balance": 0.0
+        }
+      ],
+      "pdf_path": "demo_kfs/beta_offer_kfs.pdf",
+      "disclaimer": "SIMULATED KFS \u2014 NOT ISSUED BY A LENDER \u2014 SYNTHETIC DEMO DATA",
+      "is_synthetic": true
+    },
+    {
+      "offer_id": "offer_gamma_001",
+      "document_id": "kfs_gamma_001",
+      "demo_lender_id": "demo_nbfc_gamma",
+      "lender_name": "Demo NBFC Gamma",
+      "regulated_entity_category": "NBFC-UL (Simulated)",
+      "customer_session_id": "demo_session_rahul",
+      "product_type": "merchant_business_loan",
+      "loan_purpose": "Business Expansion (MSE Shop Inventory)",
+      "borrower_category": "Individual MSE Borrower",
+      "sanctioned_amount": 200000.0,
+      "interest_rate": 13.0,
+      "interest_rate_type": "Floating",
+      "reference_benchmark": "External Benchmark (Simulated Repo-linked)",
+      "benchmark_rate_pct": 6.5,
+      "spread_pct": 6.5,
+      "reset_periodicity_months": 3,
+      "tenure_months": 18,
+      "processing_fee_pct": 2.0,
+      "insurance_charges": 0.0,
+      "valuation_fees": 0.0,
+      "other_upfront_charges": 500.0,
+      "sanction_date": "2026-03-15",
+      "penal_charge_structure": "Penal interest of 3.0% per month added to the rate of interest and compounded on the total outstanding principal on EMI default (deliberate simulated clause requiring regulatory review).",
+      "other_penal_charges": "Rs. 750 per late instalment notice",
+      "penal_compounds_interest": true,
+      "penal_on_total_outstanding": true,
+      "foreclosure_charge_pct": 4.0,
+      "foreclosure_conditions": "4.0% foreclosure penalty on outstanding principal even on this floating-rate MSE loan.",
+      "prepayment_conditions": "4.0% prepayment charge applies on all early repayments.",
+      "switching_charges": "Rs. 1,000 + GST for floating-to-fixed switch",
+      "cooling_off_period": "1 day from loan disbursement (minimum 1-day cooling-off window).",
+      "grievance_contact_placeholder": "Demo Grievance Officer Gamma | demo-grievance-gamma@example.invalid | 1800-000-0003 (Simulated)",
+      "pdf_filename": "gamma_offer_kfs.pdf",
+      "processing_fee": 4000.0,
+      "applicable_tax": 810.0,
+      "total_upfront_deductions": 5310.0,
+      "net_disbursement": 194690.0,
+      "EMI": 12289.52,
+      "APR": 16.56,
+      "total_interest": 21211.36,
+      "total_repayment": 221211.36,
+      "amortisation_schedule": [
+        {
+          "instalment_no": 1,
+          "emi": 12289.52,
+          "principal": 10122.85,
+          "interest": 2166.67,
+          "closing_balance": 189877.15
+        },
+        {
+          "instalment_no": 2,
+          "emi": 12289.52,
+          "principal": 10232.52,
+          "interest": 2057.0,
+          "closing_balance": 179644.63
+        },
+        {
+          "instalment_no": 3,
+          "emi": 12289.52,
+          "principal": 10343.37,
+          "interest": 1946.15,
+          "closing_balance": 169301.26
+        },
+        {
+          "instalment_no": 4,
+          "emi": 12289.52,
+          "principal": 10455.42,
+          "interest": 1834.1,
+          "closing_balance": 158845.84
+        },
+        {
+          "instalment_no": 5,
+          "emi": 12289.52,
+          "principal": 10568.69,
+          "interest": 1720.83,
+          "closing_balance": 148277.15
+        },
+        {
+          "instalment_no": 6,
+          "emi": 12289.52,
+          "principal": 10683.18,
+          "interest": 1606.34,
+          "closing_balance": 137593.97
+        },
+        {
+          "instalment_no": 7,
+          "emi": 12289.52,
+          "principal": 10798.92,
+          "interest": 1490.6,
+          "closing_balance": 126795.05
+        },
+        {
+          "instalment_no": 8,
+          "emi": 12289.52,
+          "principal": 10915.91,
+          "interest": 1373.61,
+          "closing_balance": 115879.14
+        },
+        {
+          "instalment_no": 9,
+          "emi": 12289.52,
+          "principal": 11034.16,
+          "interest": 1255.36,
+          "closing_balance": 104844.98
+        },
+        {
+          "instalment_no": 10,
+          "emi": 12289.52,
+          "principal": 11153.7,
+          "interest": 1135.82,
+          "closing_balance": 93691.28
+        },
+        {
+          "instalment_no": 11,
+          "emi": 12289.52,
+          "principal": 11274.53,
+          "interest": 1014.99,
+          "closing_balance": 82416.75
+        },
+        {
+          "instalment_no": 12,
+          "emi": 12289.52,
+          "principal": 11396.67,
+          "interest": 892.85,
+          "closing_balance": 71020.08
+        },
+        {
+          "instalment_no": 13,
+          "emi": 12289.52,
+          "principal": 11520.14,
+          "interest": 769.38,
+          "closing_balance": 59499.94
+        },
+        {
+          "instalment_no": 14,
+          "emi": 12289.52,
+          "principal": 11644.94,
+          "interest": 644.58,
+          "closing_balance": 47855.0
+        },
+        {
+          "instalment_no": 15,
+          "emi": 12289.52,
+          "principal": 11771.09,
+          "interest": 518.43,
+          "closing_balance": 36083.91
+        },
+        {
+          "instalment_no": 16,
+          "emi": 12289.52,
+          "principal": 11898.61,
+          "interest": 390.91,
+          "closing_balance": 24185.3
+        },
+        {
+          "instalment_no": 17,
+          "emi": 12289.52,
+          "principal": 12027.51,
+          "interest": 262.01,
+          "closing_balance": 12157.79
+        },
+        {
+          "instalment_no": 18,
+          "emi": 12289.5,
+          "principal": 12157.79,
+          "interest": 131.71,
+          "closing_balance": 0.0
+        }
+      ],
+      "pdf_path": "demo_kfs/gamma_offer_kfs.pdf",
+      "disclaimer": "SIMULATED KFS \u2014 NOT ISSUED BY A LENDER \u2014 SYNTHETIC DEMO DATA",
+      "is_synthetic": true
+    }
+  ]
+}

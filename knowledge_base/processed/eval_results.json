@@ -1,0 +1,83 @@
+{
+  "total_eval_questions": 34,
+  "retrieval_comparison": [
+    {
+      "mode": "dense",
+      "positive_questions": 29,
+      "adversarial_abstention_tests": 5,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.9517,
+      "mrr": 1.0,
+      "avg_latency_ms": 410.84,
+      "forbidden_doc_violations": 0,
+      "abstention_accuracy": 1.0
+    },
+    {
+      "mode": "bm25",
+      "positive_questions": 29,
+      "adversarial_abstention_tests": 5,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.7724,
+      "mrr": 1.0,
+      "avg_latency_ms": 7.89,
+      "forbidden_doc_violations": 0,
+      "abstention_accuracy": 1.0
+    },
+    {
+      "mode": "hybrid",
+      "positive_questions": 29,
+      "adversarial_abstention_tests": 5,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.8759,
+      "mrr": 1.0,
+      "avg_latency_ms": 87.38,
+      "forbidden_doc_violations": 0,
+      "abstention_accuracy": 1.0
+    }
+  ],
+  "hybrid_citation_correctness": 1.0,
+  "hybrid_answer_faithfulness": 0.931,
+  "multi_turn_resolved_query": "What happens if I miss my EMI? Follow-up: What if I miss two months?",
+  "multi_turn_retrieval_passed": true,
+  "sample_citations": [
+    {
+      "question": "Who actually provides the personal loan on Paytm?",
+      "citation": {
+        "document_id": "doc_paytm_pl_faqs",
+        "source_name": "paytm_personal_loan_faqs.pdf",
+        "page_number": 1,
+        "section": "Q4: Who are the lenders offering loans through Paytm?",
+        "organisation": "Paytm",
+        "document_version": "2026-11-29 (145 RAG-cleaned Q&As)",
+        "effective_date": "2026-11-29"
+      },
+      "answer_preview": "Q4. Who are the lenders offering loans through Paytm?\nPaytm (One97 Communications Ltd) partners with various lenders to offer loan services to it's customers. The\nlender that is approving the Personal Loan offer is shown"
+    },
+    {
+      "question": "What loan amount range and tenure can I get on Paytm personal loan?",
+      "citation": {
+        "document_id": "doc_paytm_pl_faqs",
+        "source_name": "paytm_personal_loan_faqs.pdf",
+        "page_number": 1,
+        "section": "Q2: How can I apply?",
+        "organisation": "Paytm",
+        "document_version": "2026-11-29 (145 RAG-cleaned Q&As)",
+        "effective_date": "2026-11-29"
+      },
+      "answer_preview": "Q2. How can I apply?\nWe are enabling more and more active Paytm customers to avail Quick and easy Personal Loan through Paytm!\nYou can check your loan eligibility by searching for \"Personal Loan\" on Paytm APP and clickin"
+    },
+    {
+      "question": "Can I apply for a personal loan jointly with my spouse or from outside India?",
+      "citation": {
+        "document_id": "doc_paytm_pl_faqs",
+        "source_name": "paytm_personal_loan_faqs.pdf",
+        "page_number": 8,
+        "section": "Q79: Can I apply for a personal loan jointly with my spouse?",
+        "organisation": "Paytm",
+        "document_version": "2026-11-29 (145 RAG-cleaned Q&As)",
+        "effective_date": "2026-11-29"
+      },
+      "answer_preview": "Q79. Can I apply for a personal loan jointly with my spouse?\nCurrently, Paytm doesn't accept joint loan applications. [paytm_personal_loan_faqs.pdf, p.8, Q79: Can I apply for a personal loan jointly with my spouse?]\n\nQ30"
+    }
+  ]
+}

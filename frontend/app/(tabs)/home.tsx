@@ -170,7 +170,7 @@ export default function HomeScreen() {
             </Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable
-                onPress={() => router.push('/loanmitra' as never)}
+                onPress={() => useAppStore.getState().setAppMode('ai')}
                 style={{ flex: 1, backgroundColor: '#002970', paddingVertical: 11, borderRadius: 10, alignItems: 'center' }}
               >
                 <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>Check my financial health</Text>

@@ -62,8 +62,16 @@ import { haptics } from '@/utils/haptics';
 import { ChatInputBar } from './ChatInputBar';
 import { DynamicComponentRegistry, type RegistryCallbacks } from './DynamicComponentRegistry';
 import { LoanSaathiHero } from './LoanSaathiHero';
+import { LoanMitraDynamicComponents } from './LoanMitraDynamicComponents';
 import { QuickActionsBar } from './QuickActionsBar';
+import { RagLayeredAnswerCards } from './RagLayeredAnswerCards';
 import { VoiceModeModal } from './VoiceModeModal';
+import {
+  deleteLoanMitraConversation,
+  sendLoanMitraChat,
+  type LoanMitraChatResponse,
+} from '@/services/loanMitraApi';
+import { type RagQueryResponse } from '@/services/ragApi';
 
 // ─── Paytm AI Color Tokens ──────────────────────────────────────────────────
 const DS = {
@@ -352,6 +360,10 @@ export function AiModeView() {
   const [applicationId, setApplicationId] = useState<string | null>(null);
   const [workflowStep, setWorkflowStep] = useState<string>('IDLE');
   const [loanMode, setLoanMode] = useState<'customer' | 'merchant'>('customer');
+  const [selectedDemoOffer, setSelectedDemoOffer] = useState<string>('offer_gamma_001');
+  const [ragMetaByText, setRagMetaByText] = useState<Record<string, RagQueryResponse>>({});
+  const [dynamicRepliesByText, setDynamicRepliesByText] = useState<Record<string, LoanMitraChatResponse>>({});
+  const [showDebugTrace, setShowDebugTrace] = useState(false);
   const [lastRetryAction, setLastRetryAction] = useState<(() => void) | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [voiceModeOpen, setVoiceModeOpen] = useState(false);
@@ -680,8 +692,19 @@ export function AiModeView() {
     [activeLoans, addAiMessage, applicationId, conversationId, language, persistProgress, user.name]
   );
 
-  const sendPrompt = useCallback(
-    (text: string) => {
+  const activeCustomerId = user.name.toLowerCase().includes('ramesh')
+    ? 'cust_ramesh'
+    : user.name.toLowerCase().includes('sunita')
+      ? 'cust_sunita'
+      : 'cust_imran';
+
+  const dispatchLoanMitraTurn = useCallback(
+    (
+      text: string,
+      actionId?: string,
+      simOverrides?: Record<string, number>,
+      offerIdOverride?: string,
+    ) => {
       const trimmed = text.trim();
       if (!trimmed || thinking) return;
 
@@ -697,28 +720,33 @@ export function AiModeView() {
             handleLocalFallbackPrompt(trimmed);
             return;
           }
-          const convId = await ensureConversation();
-          const reply = await sendConversationTurn(convId, trimmed, language, applicationId);
-          await persistProgress(
-            reply.conversation_id,
-            reply.application_id ?? applicationId,
-            reply.workflow_state
-          );
+          const offerToUse = offerIdOverride || selectedDemoOffer;
+          if (offerIdOverride) setSelectedDemoOffer(offerIdOverride);
+          const chatRes = await sendLoanMitraChat({
+            conversation_id: conversationId || `conv_${activeCustomerId}`,
+            customer_id: activeCustomerId,
+            message: trimmed,
+            action_id: actionId ?? null,
+            selected_offer_id: offerToUse,
+            sim_overrides: simOverrides ?? null,
+          });
+          setDynamicRepliesByText((prev) => ({ ...prev, [chatRes.message]: chatRes }));
           addAiMessage({
             role: 'assistant',
-            text: reply.assistant_message,
-            applicationId: reply.application_id,
-            uiComponents: reply.ui_components,
-            actions: (reply.actions || []).map((a) => ({
-              label: a.label,
-              route: a.route as import('expo-router').Href,
-              subtitle: a.subtitle ?? undefined,
-            })),
+            text: chatRes.message,
+            applicationId,
           });
           haptics.selection();
-        } catch {
-          handleLocalFallbackPrompt(trimmed);
-          haptics.selection();
+        } catch (err) {
+          const errText =
+            err instanceof Error
+              ? `Could not reach LoanMitra backend (${err.message}). Your conversation history is preserved—please retry.`
+              : 'Could not reach LoanMitra backend. Please retry.';
+          addAiMessage({
+            role: 'assistant',
+            text: errText,
+            applicationId,
+          });
         } finally {
           setThinking(false);
           scrollToEnd();
@@ -726,15 +754,22 @@ export function AiModeView() {
       })();
     },
     [
+      activeCustomerId,
       addAiMessage,
       applicationId,
-      ensureConversation,
+      conversationId,
       handleLocalFallbackPrompt,
-      language,
-      persistProgress,
       scrollToEnd,
+      selectedDemoOffer,
       thinking,
     ]
+  );
+
+  const sendPrompt = useCallback(
+    (text: string) => {
+      dispatchLoanMitraTurn(text);
+    },
+    [dispatchLoanMitraTurn]
   );
 
   const registryCallbacks: RegistryCallbacks = {
@@ -1238,16 +1273,18 @@ export function AiModeView() {
     } catch {
       // ignore
     }
+    const targetConvId = conversationId || `conv_${activeCustomerId}`;
     setPendingTtsMsgId(null);
     setPlayingMsgId(null);
     setLoadingTtsMsgId(null);
     clearAiChat();
     setApplicationId(null);
-    setConversationId(null);
+    setConversationId(`conv_${activeCustomerId}_${Date.now()}`);
     setWorkflowStep('IDLE');
     void clearLoanSessionDraft();
+    void deleteLoanMitraConversation(targetConvId).catch(() => {});
     showToast(t('ai.chatReset'), 'info');
-  }, [clearAiChat, showToast, t, ttsPlayer]);
+  }, [activeCustomerId, clearAiChat, conversationId, showToast, t, ttsPlayer]);
 
   // Used by full-screen Live Voice Mode: runs the real AI turn & returns the AI reply text for spoken playback
   const handleLiveVoiceTurn = useCallback(
@@ -1473,6 +1510,51 @@ export function AiModeView() {
                       onDone={markStreamDone}
                       onTick={scrollToEnd}
                     >
+                      {dynamicRepliesByText[msg.text] && (
+                        <>
+                          <LoanMitraDynamicComponents
+                            components={dynamicRepliesByText[msg.text].components}
+                            onAction={(actionId, label) => dispatchLoanMitraTurn(label, actionId)}
+                            onSimulateChange={(overrides) =>
+                              dispatchLoanMitraTurn(
+                                `Simulate with ${Object.entries(overrides).map(([k, v]) => `${k}=${v}`).join(', ')}`,
+                                undefined,
+                                overrides,
+                              )
+                            }
+                            onSelectOfferAudit={(oid) =>
+                              dispatchLoanMitraTurn('Isme koi catch hai?', 'audit_offer', undefined, oid)
+                            }
+                          />
+                          {showDebugTrace && dynamicRepliesByText[msg.text].debug && (
+                            <View style={{ marginTop: 6, padding: 6, borderRadius: 6, backgroundColor: '#F1F5F9' }}>
+                              <Text style={{ fontSize: 9.5, color: '#475569' }}>
+                                intent={dynamicRepliesByText[msg.text].debug?.routed_intent} | stage={dynamicRepliesByText[msg.text].journey_stage} | tools={dynamicRepliesByText[msg.text].debug?.tools_invoked.join(',')} | chunks={dynamicRepliesByText[msg.text].debug?.chunk_count} | llm={String(dynamicRepliesByText[msg.text].debug?.used_llm)}
+                              </Text>
+                            </View>
+                          )}
+                        </>
+                      )}
+                      {ragMetaByText[msg.text] && (
+                        <RagLayeredAnswerCards
+                          sourceCards={ragMetaByText[msg.text].source_cards}
+                          citations={ragMetaByText[msg.text].citations}
+                          auditFindings={ragMetaByText[msg.text].audit_findings}
+                          evidenceStatus={ragMetaByText[msg.text].evidence_status}
+                        />
+                      )}
+                      {msg.uiComponents && msg.uiComponents.length > 0 && (
+                        <View style={styles.dynamicStack}>
+                          {msg.uiComponents.map((comp) => (
+                            <DynamicComponentRegistry
+                              key={comp.id}
+                              component={comp}
+                              callbacks={registryCallbacks}
+                              disabled={msg.id !== latestUiMessageId || thinking}
+                            />
+                          ))}
+                        </View>
+                      )}
                       {displayActions && displayActions.length > 0 && (
                         <View style={styles.actionsList}>
                           {displayActions.map((act) => (

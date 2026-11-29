@@ -1,0 +1,55 @@
+{
+  "document_id": "doc_rbi_kfs_format",
+  "filename": "rbi_standard_kfs_format_2026_09_29.pdf",
+  "source_url": "https://rbidocs.rbi.org.in/rdocs/content/pdfs/362MD29092026_AN1.pdf",
+  "source_category": "REFERENCE_ONLY",
+  "organisation": "Reserve Bank of India (RBI)",
+  "lender_id": "rbi",
+  "offer_id": "",
+  "document_type": "regulatory_reference",
+  "product_type": "kfs_format",
+  "document_version": "362MD29092026_AN1",
+  "effective_date": "2026-09-29",
+  "retrieval_date": "2026-11-29T05:01:07+00:00",
+  "authority_level": "official_regulator",
+  "verification_status": "verified",
+  "relevance_status": "REFERENCE_ONLY",
+  "target_collection": "reference_kfs_templates",
+  "content_hash": "847115e6493bffc3134aedab06acc77e8dbe6b0a5a50cf9c21312e728356a53c",
+  "ingested_at": "2026-11-29T06:59:51.733794+00:00",
+  "diagnostics": {
+    "total_pages": 2,
+    "empty_pages": [],
+    "ocr_required_pages": [],
+    "broken_pages": [],
+    "duplicate_pages": [],
+    "stripped_repeated_lines": [],
+    "total_chars": 3049
+  },
+  "qa_pairs": [],
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "Annex I – Format of Key Facts Statement (KFS) \nPart 1 (Interest rate and fees / charges) \n \n1 \nLoan proposal/ account \nNo. \n \nType of Loan \n \n2 \nSanctioned Loan amount (in \nRupees) \n \n3 \nDisbursal schedule  \n(i) Disbursement in stages or 100% \nupfront. \n(ii) If it is stage wise, mention the clause \nof loan agreement having relevant \ndetails \n \n4 \nLoan term (year/months/days) \n \n5 \nInstalment details \nType of instalments \nNumber of EPIs \nEPI (₹) \n Commencement of \nrepayment, post sanction \n \n \n \n \n6 \nInterest rate (%) and type (fixed or floating or \nhybrid)  \n \n7 \nAdditional Information in case of Floating rate of interest \nReferen\nce \nBenchm\nark  \nBenchm\nark rate \n(%) (B) \nSpread (%) \n(S) \nFinal rate \n(%) \nR = (B) + \n(S) \nReset \nperiodicity* \n(Months) \nImpact of change in \nthe reference \nbenchmark  \n(for 25 bps change \nin ‘R’, change in:) \nB \nS \n EPI (₹) \nNo. of \nEPIs \n \n \n \n \n \n \n \n \n8 \nFee/ Charges (An NBFC may disclose the amount net of any taxes such as GST) \n \nPayable to the NBFC (A) \nPayable to a third party \nthrough the NBFC (B) \n \n \nOne-time/ \nRecurring \nAmount (in \n₹) or \nPercentag\ne (%) as \napplicable \n(Mention \nfrequency, \nwhere \nrecurring) \nOne-\ntime/Rec\nurring  \nAmount (in \n₹) or \nPercentag\ne (%) as \napplicable \n(Mention \nfrequency, \nwhere \nrecurring) \n(i) \nProcessing fees  \n \n \n \n \n(ii) \nInsurance charges  \n \n \n \n \n(iii) \nValuation fees  \n \n \n \n \n(iv) \nAny other (please \nspecify)",
+      "tables": [
+        "1 | Loan proposal/ account No. |  |  |  |  |  | Type of Loan |  |  |  |  |  |  | \n2 | Sanctioned Loan amount (in Rupees) |  |  |  |  |  |  |  |  |  |  |  |  | \n3 | Disbursal schedule (i) Disbursement in stages or 100% upfront. (ii) If it is stage wise, mention the clause of loan agreement having relevant details |  |  |  |  |  |  |  |  |  |  |  |  | \n4 | Loan term (year/months/days) |  |  |  |  |  |  |  |  |  |  |  |  | \n5 | Instalment details |  |  |  |  |  |  |  |  |  |  |  |  | \nType of instalments |  |  |  | Number of EPIs |  | EPI (₹) |  |  | Commencement of repayment, post sanction |  |  |  |  | \n |  |  |  |  |  |  |  |  |  |  |  |  |  | \n6 | Interest rate (%) and type (fixed or floating or hybrid) |  |  |  |  |  |  |  |  |  |  |  |  | \n7 | Additional Information in case of Floating rate of interest |  |  |  |  |  |  |  |  |  |  |  |  | \nReferen ce Benchm ark |  | Benchm ark rate (%) (B) | Spread (%) (S) |  | Final rate (%) R = (B) + (S) |  | Reset periodicity* (Months) |  |  |  | Impact of change in the reference benchmark (for 25 bps change in ‘R’, change in:) |  |  | \n |  |  |  |  |  |  | B | S |  |  | EPI (₹) |  |  | No. of EPIs\n |  |  |  |  |  |  |  |  |  |  |  |  |  | \n8 | Fee/ Charges (An NBFC may disclose the amount net of any taxes such as GST) |  |  |  |  |  |  |  |  |  |  |  |  | \n |  |  |  | Payable to the NBFC (A) |  |  |  |  |  | Payable to a third party through the NBFC (B) |  |  |  | \n |  |  |  | One-time/ Recurring |  | Amount (in ₹) or Percentag e (%) as applicable (Mention frequency, where recurring) |  |  |  | One- time/Rec urring |  |  | Amount (in ₹) or Percentag e (%) as applicable (Mention frequency, where recurring) | \n(i) | Processing fees |  |  |  |  |  |  |  |  |  |  |  |  | \n(ii) | Insurance charges |  |  |  |  |  |  |  |  |  |  |  |  | \n(iii) | Valuation fees |  |  |  |  |  |  |  |  |  |  |  |  | \n(iv) | Any other (please specify) |  |  |  |  |  |  |  |  |  |  |  |  | "
+      ],
+      "char_count": 1416,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 2,
+      "text": "35 \n \n9 \nAnnual Percentage Rate (APR) (%) \n(Please refer to the illustration in sub-\nparagraph (3) of paragraph 29 of these \ndirections)  \n \n10 \nDetails of Contingent Charges (in ₹ or %, as applicable) \n(i) \nPenal charges, if any, in case of delayed payment \n \n(ii) \nOther penal charges, if any \n \n(iii) \nForeclosure charges, if applicable \n \n(iv) \nCharges for switching of loans from floating to fixed rate and \nvice versa \n \n(v) \nAny other charges (please specify) \n \n*Fixed reset, other than on account of changes in credit profile \n \nPart 2 (Other qualitative information) \n1 \nClause of Loan agreement relating to \nengagement of recovery agents \n \n2 \nClause of Loan agreement which details \ngrievance redressal mechanism \n \n3 \nPhone number and email id of the nodal \ngrievance redressal officer  \n(An NBFC may furnish generic email id, provided a \nresponse is made within 1 working day) \n \n4 \nWhether the loan is, or in future, subject to \ntransfer to other REs or securitisation (Yes/ \nNo) \n \n5 \nIn case of lending under collaborative lending arrangements (e.g., co-\nlending / outsourcing), following additional details may be furnished: \nName of the \noriginating RE, along \nwith its funding \nproportion \nName of the partner RE along \nwith its \nproportion of funding  \nBlended rate of \ninterest \n \n \n \n6 \nIn case of digital loans, following specific disclosures may be furnished: \n(i) Cooling off / look-up period, in terms of the \nRE’s board approved policy, during which \nborrower shall not be charged any penalty on \nprepayment of loan \n \n(ii) \nDetails of LSP acting as recovery \nagent and authorized to approach the borrower",
+      "tables": [
+        "9 | Annual Percentage Rate (APR) (%) (Please refer to the illustration in sub- paragraph (3) of paragraph 29 of these directions) |  | \n10 | Details of Contingent Charges (in ₹ or %, as applicable) |  | \n(i) | Penal charges, if any, in case of delayed payment |  | \n(ii) | Other penal charges, if any |  | \n(iii) | Foreclosure charges, if applicable |  | \n(iv) | Charges for switching of loans from floating to fixed rate and vice versa |  | \n(v) | Any other charges (please specify) |  | ",
+        "1 | Clause of Loan agreement relating to engagement of recovery agents |  |  | \n2 | Clause of Loan agreement which details grievance redressal mechanism |  |  | \n3 | Phone number and email id of the nodal grievance redressal officer (An NBFC may furnish generic email id, provided a response is made within 1 working day) |  |  | \n4 | Whether the loan is, or in future, subject to transfer to other REs or securitisation (Yes/ No) |  |  | \n5 | In case of lending under collaborative lending arrangements (e.g., co- lending / outsourcing), following additional details may be furnished: |  |  | \nName of the originating RE, along with its funding proportion |  | Name of the partner RE along with its proportion of funding |  | Blended rate of interest\n |  |  |  | \n6 | In case of digital loans, following specific disclosures may be furnished: |  |  | \n(i) Cooling off / look-up period, in terms of the RE’s board approved policy, during which borrower shall not be charged any penalty on prepayment of loan |  |  |  | \n(ii) Details of LSP acting as recovery agent and authorized to approach the borrower |  |  |  | "
+      ],
+      "char_count": 1633,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    }
+  ]
+}

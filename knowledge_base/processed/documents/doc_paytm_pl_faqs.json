@@ -1,0 +1,1030 @@
+{
+  "document_id": "doc_paytm_pl_faqs",
+  "filename": "paytm_personal_loan_faqs.pdf",
+  "source_url": "https://paytm.com/offer/personal-loan-faqs?utm_source=chatgpt.com",
+  "source_category": "PAYTM_PLATFORM",
+  "organisation": "Paytm",
+  "lender_id": "paytm",
+  "offer_id": "",
+  "document_type": "faq",
+  "product_type": "personal_loan",
+  "document_version": "2026-11-29 (145 RAG-cleaned Q&As)",
+  "effective_date": "2026-11-29",
+  "retrieval_date": "2026-11-29T05:40:00+00:00",
+  "authority_level": "official_platform",
+  "verification_status": "verified",
+  "relevance_status": "ACTIVE_RAG",
+  "target_collection": "customer_faqs",
+  "content_hash": "2d547f15f8a3e65bf75fecea0aed6bd7b535127603d8d6ade8ad5a264a22f5ac",
+  "ingested_at": "2026-11-29T06:59:43.641608+00:00",
+  "diagnostics": {
+    "total_pages": 14,
+    "empty_pages": [],
+    "ocr_required_pages": [],
+    "broken_pages": [],
+    "duplicate_pages": [],
+    "stripped_repeated_lines": [],
+    "total_chars": 35990,
+    "qa_pairs_extracted": 145
+  },
+  "qa_pairs": [
+    {
+      "qa_index": 1,
+      "question": "How can I reach Personal Loan customer support?",
+      "answer": "You can connect with us via the \"Help\" section in your personal loan application or passbook. You can also\nreach out to us via Paytm app's central help & support section -\nHelp & Support -> Credit Score & Loans -> Personal Loans",
+      "page_number": 1
+    },
+    {
+      "qa_index": 2,
+      "question": "How can I apply?",
+      "answer": "We are enabling more and more active Paytm customers to avail Quick and easy Personal Loan through Paytm!\nYou can check your loan eligibility by searching for \"Personal Loan\" on Paytm APP and clicking on the Personal\nLoan icon.\nYou must be between 23-60 years of age to be eligible for the loan.",
+      "page_number": 1
+    },
+    {
+      "qa_index": 3,
+      "question": "What are Details required to apply for personal loan? Is it simple?",
+      "answer": "Yes, it's simple and application can be completed while sipping Coffee!\n1. Start with your KYC and Occupation Details\n2. Select Bank Account for Loan Disbursal and EMI Repayment Setup",
+      "page_number": 1
+    },
+    {
+      "qa_index": 4,
+      "question": "Who are the lenders offering loans through Paytm?",
+      "answer": "Paytm (One97 Communications Ltd) partners with various lenders to offer loan services to it's customers. The\nlender that is approving the Personal Loan offer is shown on the application screens, Loan Agreement as well as\nin the Loan documents clearly.\nThe Credit Information companies such as CIBIL, Experian will also show the Personal Loan with the same\nlender name.\nYou would receive the T&C document on your registered email address post activation of your Personal Loan\naccount. The T&C document mentions the contact details of the lender.\nAlternatively, you can find the detailed contact information of our registered lenders below -\nName – Hero FinCorp Limited\nWebsite – https://www.herofincorp.com/\nGRO Officer name – Rajib Sen\nPhone – 18001024145\nEmail – customer.care@herofincorp.com\nName –Aditya Birla Finance Limited\nWebsite –\nhttps://www.adityabirla.com/businesses/companies/aditya-birla-capital-abcl/aditya-birla-finance-limited\nGRO Officer name – Shruti Saraf\nPhone – 18002707000\nEmail – care.finance@adityabirlacapital.com\nWebsite – https://www.tatacapital.com\nGRO Officer name – Francyna Dias\nPhone – 1860-267-6060\nEmail – customercare@tatacapital.com",
+      "page_number": 1
+    },
+    {
+      "qa_index": 5,
+      "question": "How is my KYC conducted for Loan through Paytm?",
+      "answer": "KYC is completed through the below steps\n1. Identifying CKYC ID basis PAN, and then downloading the KYC Data from Central KYC Registry (CKYCR).\n2. Via Paperless Offline Aadhaar XML\nYou may also be asked to take a selfie during the loan application and other digital checks are performed to\nascertain the correctness of your identity.\nThe overall KYC process requires zero documentation and can be finished within few minutes.",
+      "page_number": 1
+    },
+    {
+      "qa_index": 6,
+      "question": "How much interest will be charged?",
+      "answer": "Interest rate along with applicable EMIs is shown to you during the loan application before availing the Loan.",
+      "page_number": 2
+    },
+    {
+      "qa_index": 7,
+      "question": "Where will Paytm transfer my loan amount?",
+      "answer": "Your loan would be transferred to your preferred Bank Account that you select during the loan application. The\nEMI repayment Enach needs to be set up from the same Bank account and will also be deducted from the same\nBank Account once loan is active. In case you are unable to set up the enach from your preferred Bank account\ndue to some issue like internet down time, you may try after some time or choose an alternate bank account",
+      "page_number": 2
+    },
+    {
+      "qa_index": 8,
+      "question": "What are the fees? Why should I pay them? Are there hidden fees?",
+      "answer": "Standard charges that are applicable are as follows\n1. Processing Fee + GST\n2. Late Payment Fee - Only in cases of delayed EMI payments\n3. Bounce Charges - Only in cases of EMI instalment auto-debit bounce from linked Bank Account\nAmount received in your bank account is after Processing Fee deduction and GST Invoice for the same will be\nsent on your preferred e-mail ID.\nAll the Charges and Fees are shown clearly in the Loan Agreement",
+      "page_number": 2
+    },
+    {
+      "qa_index": 9,
+      "question": "What happens if I don't pay back OR miss EMI repayments on the Loan ?",
+      "answer": "We strongly urge customers to avoid missing their instalment payments.\n1. Paytm, on behalf of Lender, will remind you through multiple channels to make your instalment payment\nimmediately if you have missed. A legal re-course may also be taken.\n2. You will be charged additional interest for Non-payment as per the Loan agreement, which will increase your\nLoan balance. Till you pay the additional balance, your loan will not be considered closed, and will lower your\nCredit Score.\n3. Paytm may consider to not provide additional loan offers in future.\n4. Credit Score such as CIBIL, Experian will also reduce which will create difficulty for banks to give you even\nCredit Card or 2-Wheeler or House loan to you in future.",
+      "page_number": 2
+    },
+    {
+      "qa_index": 10,
+      "question": "What documents will be shared with me during the loan and on closure?",
+      "answer": "Paytm, on behalf of lender, will provide you below documents 24X7 on the registered e-mail ID\n1. Welcome Letter (on loan activation)\n2. Loan Agreement (on loan activation)\n3. EMI Repayment Schedule (on loan activation)\n4. Statement of Loan Account\n5. GST Invoices for Charges paid\n6. No Objection Certificate (on loan closure)",
+      "page_number": 2
+    },
+    {
+      "qa_index": 11,
+      "question": "How to manage my data stored with Paytm for the Personal Loan account?",
+      "answer": "For any queries related to your Personal data, you can write to us at Consent.revoke@paytm.com with the\nsubject \"My Personal Data-Personal Loan\" from your Paytm registered email id. Kindly mention your registered\nphone number and query in the mail body.\nIf you want to delete your personal data stored with us for the Personal Loan product, kindly follow the below\nsteps: 1. Drop an email to our Customer Success team at Consent.revoke@paytm.com with the subject\n\"Remove my Personal Data-Personal Loan”.\n2. Mention your Paytm Phone number in the mail body. Kindly ensure to send this from your Paytm registered\nmail id only.\n3. If you wish to remove your data from all the loan products, follow the above steps and just change the subject\nto \"Remove my Personal Data-All Loan Products\".\n4. Our customer success team will get back to you with the next steps and the confirmation of data deletion.\nKindly note that the customers with the closed loan accounts only can avail this option. If your account is active\nand still want to delete your data, we request you to pay the remaining dues, close the account and then follow\nthe above steps. To foreclose the loan account, go to Personal Loan Passbook page, click Close now and\nproceed with the payment.",
+      "page_number": 2
+    },
+    {
+      "qa_index": 12,
+      "question": "When would my EMI repayments start after Loan Disbursal? Is Gap Day Interest applicable to me?",
+      "answer": "For Loans disbursed before Cut off date (i.e.15 th of month), First EMI date would start from next month on EMI\ndue date. Loan disbursed after Cut off date , First EMI date would start from next to next month on EMI due date.\nFor Loan disbursals between 1st-4th of Month and 16- End of Month, Gap day interest would be applicable as\nthe interest amount for this period is not included in scheduled EMIs repayments. An upfront Gap day interest is\ndeducted from the loan amount at the time of disbursement in these cases.\nDisbursement Date Schedule:\n• Disbursal 1–4 of month: Gap Day Interest = Yes | First EMI Date = Next Month EMI due date | Interest built in\nFirst EMI = Full Month\n• Disbursal 5–15 of month: Gap Day Interest = No | First EMI Date = Next Month EMI due date | Interest built in\nFirst EMI = From date of disbursal to Next emi due date\n• Disbursal 16–EoM of month: Gap Day Interest = Yes | First EMI Date = Next to Next Month EMI due date |\nInterest built in First EMI = Full Month",
+      "page_number": 3
+    },
+    {
+      "qa_index": 13,
+      "question": "How can I pay my missed EMI / Foreclose the Loan?",
+      "answer": "In case due to inadvertent circumstances your EMI is not cleared from your bank account via the auto debit\nEnach mandate on the due date, you can deposit it yourself through the Paynow Section of the loan pass book\nin the Paytm app itself using your net banking / debit card. Alternately the EMI mandate will be represented.\nYou may foreclose the loan as per the terms and conditions of the Lender, through the Paynow Section of the\nloan pass book in the Paytm app itself using your net banking / debit card.",
+      "page_number": 3
+    },
+    {
+      "qa_index": 14,
+      "question": "How can I change my Bank account used for repaying the Emi ?",
+      "answer": "Presently we do not have the feature of facilitating change of bank account used to set up the EMI mandate. We\nurge you to continue servicing your EMI through your Bank account that was used to set up at the time of Loan\nDisbursement.",
+      "page_number": 3
+    },
+    {
+      "qa_index": 15,
+      "question": "I applied but my loan got rejected. why?",
+      "answer": "We regret to inform you that your application did not align with the requirements of our lender partner policy. We\nare unable to offer you a loan at this point in time.",
+      "page_number": 3
+    },
+    {
+      "qa_index": 16,
+      "question": "When can I re-apply for a loan?",
+      "answer": "You are welcome to re-apply for a loan after a span of 90 days. Please note that this time frame may be subject\nto modification in accordance with the lender partner’s policy.",
+      "page_number": 3
+    },
+    {
+      "qa_index": 17,
+      "question": "How can I increase my chances of getting a personal loan?",
+      "answer": "To be eligible for a loan, you should be within the age group of 23-60 years. Additionally, your credit score, due\nrepayment track record and employment status significantly influence your potential for loan approval and better\nterms.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 18,
+      "question": "How much loan can I get?",
+      "answer": "Personal Loan offers begin at a minimum of Rs. 10,000 and go up to Rs. 5 lakh. The specific amount you are\neligible for will be determined by factors such as your credit score, your eligibility for a loan, lender partner’s\npolicy, etc.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 19,
+      "question": "What will I miss out if I close my loan early?",
+      "answer": "Paytm's provides quick loans with fully digital experience. We recommend to continue loan with Paytm in order\nto get better offers at lower interest rate & higher loan amount. This will also allow you to save any additional\nforeclosure charges.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 20,
+      "question": "When can I foreclose my loan?",
+      "answer": "Your eligibility for foreclosure varies depending on the lender partner. Please check your loan documents for\ndetails.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 21,
+      "question": "How can I foreclose my loan?",
+      "answer": "If you are eligible, you can go to the \"Close Loan\" icon in your passbook for foreclosing loan. You will have to\npay the entire principal outstanding amount in a single payment including additional foreclosure charges that\nmay be applicable as per your loan & interest till date.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 22,
+      "question": "Do I have to pay any addition charges for foreclosure?",
+      "answer": "Yes, foreclosure charges will be levied on you that vary depending on factors including the loan amount and\ntenure. The foreclosure charges tend to be higher if you choose to close your loan earlier.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 23,
+      "question": "What is loan foreclosure?",
+      "answer": "Loan foreclosure is the full repayment of your remaining loan amount in one single payment instead of paying\nmultiple EMIs. Along with principal amount, additional amount is also charged at the time of foreclosure, as per\npolicy.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 24,
+      "question": "What can I use a personal loan for?",
+      "answer": "A personal loan can be used for almost any type of expense ranging from purchasing appliances, home\nimprovements, vacations, debt consolidation, medical bills, car repairs, down payments, and more.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 25,
+      "question": "Any minimum amount that I can borrow?",
+      "answer": "The exact amount of the minimum personal loan amount varies from one lending institution to another. This can\nbe checked on Loan offer screen while applying.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 26,
+      "question": "What is the tenure of a personal loan?",
+      "answer": "Peronal loan tenure varies as per our lender partner policies. Currently, our lenders offer personal loan from 6\nmonths to 36 months. However, we recommend to visit loan offer screen to verify for your profile.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 27,
+      "question": "Can I transfer an ongoing loan to Paytm?",
+      "answer": "Currently, we doesn't offer this functionality. We will notify once we have it.",
+      "page_number": 4
+    },
+    {
+      "qa_index": 28,
+      "question": "What are terms n conditions of Paytm personal loan?",
+      "answer": "You can read our T&C here (https://cif.paytm.com/kyc/tnc/get/150002323) .",
+      "page_number": 4
+    },
+    {
+      "qa_index": 29,
+      "question": "Why choose a personal loan through Paytm instead of directly from a bank?",
+      "answer": "Personal Loan from a bank may involve extensive documentation and multiple branch visits. Paytm's 100%\ndigital & transparent process takes just around 5 minutes based on your details. The amount is directly\ndeposited into your account, immediate usability and convenience.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 30,
+      "question": "Can someone from outside india apply for loan via Paytm?",
+      "answer": "No, Paytm doesn't offer this functionality. We will notify you once we have. it",
+      "page_number": 5
+    },
+    {
+      "qa_index": 31,
+      "question": "Do I have to provide any security, collateral or guarantors?",
+      "answer": "No, our application process doesn't require you to do so.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 32,
+      "question": "I've recently started a new job. Can I still get a personal loan?",
+      "answer": "Certainly, you can secure a personal loan after beginning a new job. Your loan will be approved if you meet our\nthe lender's eligibility criteria.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 33,
+      "question": "Can I choose the loan repayment tenure?",
+      "answer": "Yes, you can select a loan tenure that suits your needs.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 34,
+      "question": "Should I select lowest EMI for my loan?",
+      "answer": "Low EMI could be due to a low interest rate or extended repayment term, or both. We advise to base your EMI\nchoice on your repayment ability.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 35,
+      "question": "What are the benefits of having a higher credit score?",
+      "answer": "A high credit score reflects good repayment behaviour & improves the chances of loan approval. Also, you can\npotentially get better terms like lower interest, higher amount, or waived charges due to your good credit rating.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 36,
+      "question": "What is a credit score?",
+      "answer": "A credit score is a number that reflects your creditworthiness and repayment capability. It helps lenders assess\nyour repayment capability when considering loans.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 37,
+      "question": "How is my credit limit decided?",
+      "answer": "Your credit limit depends on document authenticity and repayment history, traceable through your KYC\ndocuments. This is also governed by our partner policies.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 38,
+      "question": "Is successful repayment only criteria to increase my maximum disbursal amount?",
+      "answer": "Your repayment history on Paytm platform plays a key role in determining your maximum disbursal amount\nhowever other factors like salary, active loans etc also affects this.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 39,
+      "question": "Are personal loan interest rates fixed or floating?",
+      "answer": "Our lending partner charges loans at fixed rate of interest rate. Your EMI amount remains fixed therefore every\nmonth during the loan tenure, you will pay the exact same amount as EMI.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 40,
+      "question": "What is Annual Percentage Rate (APR)?",
+      "answer": "APR represents the overall annual loan cost as a percentage, covering interest rate and additional charges like\nprocessing fees. It reveals the true borrowing expense, crucial for customers to comprehend their actual loan\nexpenditure.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 41,
+      "question": "Is there a processing fee for the loan application?",
+      "answer": "Processing fees vary and will be mentioned during the application process.",
+      "page_number": 5
+    },
+    {
+      "qa_index": 42,
+      "question": "In case of Top-up loan, do I need to pay any foreclosure charges to close my old parent loan account?",
+      "answer": "No, Foreclosure charges is levied on you for closing the parent loan account in case of Top-up loan request.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 43,
+      "question": "Why do you need my bank account details?",
+      "answer": "We need your bank account details to transfer the loan amount",
+      "page_number": 6
+    },
+    {
+      "qa_index": 44,
+      "question": "Why do you need to verify my bank account?",
+      "answer": "We need to ensure that the bank account that you have provided belongs to you.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 45,
+      "question": "Why do I need to set up mandate/auto pay?",
+      "answer": "Mandate set up is required to ensure user does not have to pay the EMI manually. It will be auto debited from\nuser's bank account every month automatically.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 46,
+      "question": "I am not able to add my bank account. Why?",
+      "answer": "Please check for the following -\n1) Ensure you're the account holder\n2) Verify correct account number and IFSC\n3) Confirm if bank supports eNACH or UPI mandate facility",
+      "page_number": 6
+    },
+    {
+      "qa_index": 47,
+      "question": "I have entered the details for Mandate setup but bank server is not responding. What to do now?",
+      "answer": "Please try after some time or try with a different bank account.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 48,
+      "question": "Without setting up the mandate, how will my EMI payment occur?",
+      "answer": "If you skip the mandate setup, you will have to visit passbook section & select \"Pay Now\" to make payments\nevery month. Please note that advance payment functionality is only enabled between 1st -3rd of every month.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 49,
+      "question": "Not able to setup mandate as I do not remember Internet banking User-ID & Password. What to do now?",
+      "answer": "Authentication details will be required to set up mandate. Please arrange the same and try later. We also allow\nother modes such setup via debit card or UPI. You can explore those as well",
+      "page_number": 6
+    },
+    {
+      "qa_index": 50,
+      "question": "Not able to setup mandate as I do not have card details for debit card. What to do now?",
+      "answer": "Authentication details will be required to set up mandate. Please arrange the same and try later. We also allow\nother modes such setup via internet banking or UPI. You can explore those as well.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 51,
+      "question": "What amount will be deducted through auto debit?",
+      "answer": "Auto debit amount will be equal to your EMI amount. But, if there is any outstanding amount on your loan then\nthe auto debit amount will be equal to the total loan outstanding amount.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 52,
+      "question": "Can my bank account for loan disbursal and EMI repayment be different?",
+      "answer": "No, it has to be same as per our lender partner policies.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 53,
+      "question": "How will I receive the loan amount?",
+      "answer": "The loan amount will be credited to your registered bank account.",
+      "page_number": 6
+    },
+    {
+      "qa_index": 54,
+      "question": "I applied for loan, but I didn't receive the loan amount immediately. why?",
+      "answer": "In some cases, the loan may take up to 48 hours to be transferred to your bank account. Please reach out to\ncustomer support if your loan is not disbursed even after 48hrs",
+      "page_number": 6
+    },
+    {
+      "qa_index": 55,
+      "question": "How long does it take for personal loan to be disbursed?",
+      "answer": "Complete our 100% digital application process. The loan amount is transferred instantly however in few cases it\nmay take upto to 24-48 hours.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 56,
+      "question": "What documents do I need to apply for a loan?",
+      "answer": "We don't collect any physical documents but during loan process it is advisable to keep PAN & Aadhaar card\nnumbers handy.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 57,
+      "question": "Can I apply for personal loan without income proof?",
+      "answer": "Paytm allows you to apply for personal loans without income proof. However, you need to have an Aadhaar\nCard and a PAN Card at your disposal to apply for such instant loans.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 58,
+      "question": "My mobile is not linked with Aadhaar. What to do now?",
+      "answer": "Although an Aadhaar-linked mobile is preferred for completing your KYC. However we also offer alternate\nmodes of KYC verification.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 59,
+      "question": "Can I apply for two or more loans simultaneously?",
+      "answer": "You can only avail one loan at a time.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 60,
+      "question": "Can I change my loan terms?",
+      "answer": "Once a loan is approved and disbursed, the loan terms such as amount and repayment date cannot be\nchanged.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 61,
+      "question": "Can I get my loan cancelled?",
+      "answer": "We allow users to cancel the loan within the cooling period as per our lender partner policies. For more\ninformation, you can download the loan agreement.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 62,
+      "question": "How can I get my loan agreement/ repayment schedule/ interest certificates/statement of accounts/NOC?",
+      "answer": "You can access all loan-related documents online via our app. Visit Passbook section by selecting \"Personal\nloan\" icon on Paytm app.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 63,
+      "question": "What happens if I don't pay the loan?",
+      "answer": "Loan repayment defaults lower your credit scores, impacting future loan prospects. Defaults for significant days\nmight also lead to legal actions by lender.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 64,
+      "question": "How can I repay my loan?",
+      "answer": "Repay your loan through the Paytm app's Personal Loan section using online methods like Net Banking, Debit\nCard, UPI, or Paytm Wallet.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 65,
+      "question": "How can I track my repayment schedule of the loan?",
+      "answer": "You can find it by logging into the Paytm app under Personal Loan icon. Also, repayment schedule is mentioned\nin the loan documents.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 66,
+      "question": "Can I pay through cash?",
+      "answer": "As of now, we support online modes of repayment only.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 67,
+      "question": "Is there a way in which I can make a partial payment on the due date, and pay the remaining amount later?",
+      "answer": "No. The entire amount needs to be paid on or before the due date.",
+      "page_number": 7
+    },
+    {
+      "qa_index": 68,
+      "question": "Can I reschedule or postpone my EMI date?",
+      "answer": "No. Paytm does not provide any option to reschedule or postpone your EMI date.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 69,
+      "question": "Can I pay before the EMI date?",
+      "answer": "Yes, you can make an advance payments on the app.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 70,
+      "question": "Why I am not able to change my bank account for top-up loan?",
+      "answer": "As per lender partner policy, if you are applying for a TopUp loan, amount will be credited in your existing bank\naccount.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 71,
+      "question": "I am taking Top-up loan but why is my loan disbursed amount lower than the amount shown in loan offer screen?",
+      "answer": "Paytm will close your parent loan account first. The balance outstanding will get adjusted in your sanctioned\namount & net disbursal will be done.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 72,
+      "question": "What are Paytm Personal Loans Nodal Officer Details?",
+      "answer": "For grievances related to to your loan facility, you can reach out to the below mentioned nodal officers:\nName : Aditya Ranade\nEmail id: grievance-redressal_lending@paytm.com\nPhone No.: 0120-5083345\nDesignation: Nodal Grievance Redressal Officer",
+      "page_number": 8
+    },
+    {
+      "qa_index": 73,
+      "question": "Can I apply for loan from any location through Paytm?",
+      "answer": "Paytm provides loans in all metro and major tier 1 and tier 2 cities. We are growing our network everyday.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 74,
+      "question": "Is employment necessary to apply for credit on Paytm?",
+      "answer": "Paytm provides personal loans to salaried and self employed individuals. You can go to personal loans icon on\nyour app and check your eligibility.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 75,
+      "question": "Are there any late payment charges?",
+      "answer": "Yes, in case of late payment you will have to pay late fee. You can find the details of these charges in your loan\ndocuments.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 76,
+      "question": "My CIBIL score is low. Can I get a personal loan?",
+      "answer": "CIBIL Score plays an important role in determining your eligibility for availing a personal loan. Please go to\npersonal loans icon on your Paytm app to apply for one.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 77,
+      "question": "I want to transfer my loan to a different organization. Can I do that?",
+      "answer": "Paytm doesn't allow the functionality to transfer the loan through the app however you can close the current loan\nas per lender policies.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 78,
+      "question": "What is the minimum salary required to get personal loan?",
+      "answer": "Eligibility for availing a personal loan depends on a number of factors including your salary, credit score and\nemployment status and not on any one.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 79,
+      "question": "Can I apply for a personal loan jointly with my spouse?",
+      "answer": "Currently, Paytm doesn't accept joint loan applications.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 80,
+      "question": "Can I get amount disbursed to someone else's account?",
+      "answer": "No, you can only get the loan amount disbursed to your registered personal bank account.",
+      "page_number": 8
+    },
+    {
+      "qa_index": 81,
+      "question": "I have a joint bank account. Can I get loan amount transferred to that account?",
+      "answer": "Yes, it is possible to get the loan amount transferred to a bank account jointly held by you. However, you should\nbe the primary account holder of that joint bank account.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 82,
+      "question": "How to get higher loan amount?",
+      "answer": "Loan amount is calculated as per lender partner policy based on multiple factors such as location, age, credit\nhistory etc. Please go to personal loans icon to check your loan amount.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 83,
+      "question": "Why are the processing fees charges deducted from my loan amount upfront?",
+      "answer": "Due to the operational work in credit checks and loan approval, It is a standard practice to deduct the processing\nfee upfront from the loan amount.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 84,
+      "question": "How much time does it take to complete personal loan documentation process?",
+      "answer": "Our truly digital experiance allows you finish process just in few minutes.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 85,
+      "question": "Why do I need to share my PAN card details?",
+      "answer": "Your PAN card details are needed for identity and financial history verification.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 86,
+      "question": "Why is mandate amount higher than my EMI amount?",
+      "answer": "This is to ensure we can reuse the mandate for best offers in future. Also, due to selected lender parters,\nrepayment of broken period interest is also deducted with the EMI amount. Please be assured Paytm will never\ncharge more than due amount.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 87,
+      "question": "Why is mandate expiry longer than my loan tenure?",
+      "answer": "This is to ensure we can reuse the mandate for best offers in future. Please be assured Paytm will never charge\nmore than due amount.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 88,
+      "question": "I was offered a top-up loan, but since I've paid off the parent loan, the offer is no more. Why?",
+      "answer": "Top-up loans require an existing active loan. Closing the parent loan removes the top-up offer. Instead, now you\ncan apply for a renewal loan with improved benefits.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 89,
+      "question": "What happens if I miss EMI payments?",
+      "answer": "Missing your EMIs could lead to bounce charges and harm your credit score. This may also hinder future credit\nopportunities. We advise you to always settle dues within due date.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 90,
+      "question": "Can I change my loan tenure after the loan is sanctioned?",
+      "answer": "You can't change the loan tenure once the amount is disbursed.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 91,
+      "question": "Do I need to verify my profile again while taking Top up loan?",
+      "answer": "No, you do not need to verify your profile again when taking a Top-up loan.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 92,
+      "question": "What is a Top-up loan?",
+      "answer": "Top up loan allows you to get extra amount on existing loan. It is currently invite-only & can be unlocked by\ncustomer with good repayment history.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 93,
+      "question": "What happens to my existing loan in case of Top-up loan?",
+      "answer": "The existing loan account is closed by Top-up loan amount. We deduct outstanding amount of existing loan first\n& then transfer the remaining amount to your registered bank account.",
+      "page_number": 9
+    },
+    {
+      "qa_index": 94,
+      "question": "Do I have to pay any fees for Top-up?",
+      "answer": "There are no special fees & charges. Standard processing fees will be applicable to the loan",
+      "page_number": 9
+    },
+    {
+      "qa_index": 95,
+      "question": "How to get eligible for Top-up loan?",
+      "answer": "An existing customer who makes timely EMI repayments continuously over a fair period of time gets eligible for a\nTop-up loan.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 96,
+      "question": "What happens if my savings account doesn't have the minimum balance due at the time of due date?",
+      "answer": "One should always keep enough balance on due date for payment. Low balance may lead to bounce charges. It\ncan also attract penalties and negatively impact your credit score.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 97,
+      "question": "What happens if I skip one EMI? Can I pay it all at once in the next month?",
+      "answer": "We strongly advise to avoid missing EMIs as it impacts credit score & incurs additional charges.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 98,
+      "question": "Money got deducted from bank but EMI is still due. What should I do?",
+      "answer": "Please wait for 5-7 working days. Any amount deducted from your account will be refunded in case we have not\nreceived it.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 99,
+      "question": "My netbanking transaction limit is exhausted. Can I make multiple payments to close loan?",
+      "answer": "Currently, we do not offer this functionality. We will notify you once this is available.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 100,
+      "question": "If I pay for an EMI by using the Pay Now button on the app, will you deduct the EMI through auto-debit as well?",
+      "answer": "No. If payment is made from 'Pay Now' functionality on the app then auto-debit will not happen for that month.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 101,
+      "question": "You have asked me to share the Internet banking details in the application process. Is it safe?",
+      "answer": "We never store any password related information that you share with us. Please be assured it is completely safe\nprocess",
+      "page_number": 10
+    },
+    {
+      "qa_index": 102,
+      "question": "If my salary account is changed to some other Bank. Can I modify the mandate and link new account ?",
+      "answer": "Currently, option to modify the mandate is not available on the app. We will keep you posted once we make this\nfunctionality live. However, we recommend you to maintain sufficient balance in your account to avoid bounce\ncharges.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 103,
+      "question": "I am stuck at bank details page. Why?",
+      "answer": "Please make sure that KYC name and bank name match. You can also try again after some time and If you are\nstill unable to move ahead, you can connect with us to get resolution.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 104,
+      "question": "I have cancelled/ foreclosed my loan but my mandate is still active. Will my money be deducted?",
+      "answer": "No, once your loan is closed/ cancelled, money will not be deducted from your account. You can cancel your\nmandate directly from your bank.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 105,
+      "question": "I want to cancel my Mandate. How to do it?",
+      "answer": "You can cancel mandate with your bank directly. Currently, Paytm cannot cancel the mandate on your behalf.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 106,
+      "question": "I tried to foreclose the loan but not able to pay entire amount in single payment. Why?",
+      "answer": "This usually happens if there is a transaction limit applicable at your Bank's end. Please update this limit & try\nagain.",
+      "page_number": 10
+    },
+    {
+      "qa_index": 107,
+      "question": "When can I do prepayment / advance EMI payment?",
+      "answer": "Advance EMI payment functionality is enabled from 1st - 3rd of every month. Please select \"Personal loan\" icon\nto visit passbook section & explore advance payment functionality.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 108,
+      "question": "What is EMI?",
+      "answer": "EMI refers to Equated Monthly Instalment. It simply means refers to a fixed amount paid by you (borrower) to\nlender at a specific date every month. EMI enables you to pay a portion of your total outstanding loan principal\nand interest every month so that by end of the loan tenure your loan is fully repaid.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 109,
+      "question": "Can a personal loan increase my credit score?",
+      "answer": "Yes. A personal loan can help you enhance your credit score. This strategy can be helpful when you are\nplanning to avail of a bigger loan amount or have a limited credit history.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 110,
+      "question": "Will there be a credit report enquiry when I apply for this loan?",
+      "answer": "Yes, there will be a credit report enquiry made whenever you borrow from our lender partners via Paytm. This\nenquiry will only be made after you submit the loan application.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 111,
+      "question": "How does my credit score get affected by this loan?",
+      "answer": "Your credit score gets affected only if you’re not able to pay back the loan EMIs on time or if you miss payments\naltogether. With consistent repayments, your credit score will only improve.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 112,
+      "question": "Why is work email required?",
+      "answer": "This information is required as per our lender partner polciies to verify your employment.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 113,
+      "question": "I am not able to fill my current address, what should I do?",
+      "answer": "Enter your complete address, including house number and street name (if applicable). Please use standard\ncharacters, no special keyboards. Ensure it matches your official documents.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 114,
+      "question": "Do I have to complete my profile in one go?",
+      "answer": "Completing your profile in one go is recommended. If some documents or information are missing, you can\nreturn later to add them and resume from where you left.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 115,
+      "question": "Will you be contacting my employers?",
+      "answer": "No. We only ask for this information as per our lender partner polciies. Your official email ID verification is a way\nof verifying your employment.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 116,
+      "question": "I don't have a work email. Can I use my personal email?",
+      "answer": "No. This information is required as per our lender partner polciies to verify your employment.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 117,
+      "question": "Mandate setup is complete but application is rejected at last step. Why?",
+      "answer": "As per our lender partners policies, one final assessment is done right before transferring money in your bank\naccount.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 118,
+      "question": "What is Video KYC?",
+      "answer": "Users can do the KYC verification now remotely on a video call, this will be done via specialized banking staff.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 119,
+      "question": "What do I need before starting Video KYC?",
+      "answer": "To do Video KYC, please ensure you have a stable internet connection, good lighting, your original PAN card,\nand you're in India.",
+      "page_number": 11
+    },
+    {
+      "qa_index": 120,
+      "question": "What if I get disconnected during Video KYC?",
+      "answer": "If you get dropped off / disconnected, due to some reason while doing VKYC, you can reinitiate the journey from\nthe same screen within 72 hours post EKYC completion provided the application is valid. Post 72 hours, you will\nbe required to repeat EKYC & complete VKYC till such a time the application is valid.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 121,
+      "question": "What details do I need to confirm during VKYC?",
+      "answer": "You need to verify and confirm your KYC/Application details during VKYC.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 122,
+      "question": "Can I record and upload videos as part of video KYC?",
+      "answer": "No. Real time video call should happen in the process of video KYC verification.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 123,
+      "question": "I have recieved a call from Paytm employee for KYC verification. What should I do?",
+      "answer": "If you have received a call for KYC verification from a person posing as Paytm employee, do not respond to any\nquery asking for your personal details, it might result in a fraud. Paytm never calls you to share your personal\ndetails. Further, to know about the KYC status of your account, you can visit the 'Profile' section on your Paytm\napp.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 124,
+      "question": "Why do I need KYC verification?",
+      "answer": "KYC Verification is required to confirm the identity of the customer and subsequently avoid any identity theft or\nrelated frauds.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 125,
+      "question": "What is the difference between VKYC & selfie asked at the time of KYC process?",
+      "answer": "Video KYC or vKYC is the process where an agent verifies your identity through video call on the app, whereas\nuploading selfie is a process of matching the selfie with government records. You only have to upload your selfie\nfor verification.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 126,
+      "question": "Is VKYC mandatory?",
+      "answer": "Requirement to complete VKYC is dependent on the lender partner providing the loan.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 127,
+      "question": "What happens if my KYC verification fails?",
+      "answer": "Paytm allows you to verify KYC in 3 different ways. However, if your KYC fails even after all the three attempts,\nyou will not be eligible to get a personal loan through us.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 128,
+      "question": "Can I get a loan without KYC?",
+      "answer": "KYC Verification is mandatory for availing a personal loan through Paytm.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 129,
+      "question": "How do you calculate broken period interest?",
+      "answer": "Broken period interest is calculated on the time period between your loan disbursement and the first EMI date.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 130,
+      "question": "How is broken period interest deducted from my loan?",
+      "answer": "Broken period deduction is basis on lender partner polciies. Some partners may deduct the interest from loan\nsanctioned amount while others may charge from 1st EMI. Please refer to loan documents for more information.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 131,
+      "question": "Does \"broken period interest\" refer to an additional recurring interest charge applied to a personal loan?",
+      "answer": "No, broken period interest is not an additional recurring interest charge, and it doesn't occur with every\ninstallment of a personal loan.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 132,
+      "question": "Is broken period interest the same as GAP interest?",
+      "answer": "Yes, broken period interest and GAP interest are the same.",
+      "page_number": 12
+    },
+    {
+      "qa_index": 133,
+      "question": "Are there any hidden costs that I have to pay while applying for the loan and at time of closure?",
+      "answer": "Our application process is completely transparent. There no hidden cost that we charge. All costs are explicitly\nstated in the Key Fact Statement & in the welcome kit that you can download from app",
+      "page_number": 13
+    },
+    {
+      "qa_index": 134,
+      "question": "Can I apply for loan on someone else's behalf?",
+      "answer": "No, you cannot apply for a loan on someone else's behalf as per our lender partner policies.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 135,
+      "question": "If I do not possess Aadhar Card and have never applied for the same, can I still get loan through Paytm?",
+      "answer": "Unfortunately, we need to validate your Aadhar Card number to process the application further. You are required\nto hold a valid Aadhar card number in order to complete our loan application process.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 136,
+      "question": "If I do not possess a PAN Card and have never applied for it, can I still get loan through Paytm?",
+      "answer": "Unfortunately, we need to validate your PAN Card number to process the application further. You are required to\nhold a valid PAN card number in order to complete our loan application process.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 137,
+      "question": "What are the benefits of loan insurance?",
+      "answer": "Loan insurance provides financial coverage by repaying your outstanding loan amount in case of accidental\ndeath or permanent or partial disability. Additionally, loan insurance also provides \"EMI Protection\" cover by\nrepaying your EMIs in case of hospitalization. You can opt for loan insurance while applying for Personal loan on\nthe app",
+      "page_number": 13
+    },
+    {
+      "qa_index": 138,
+      "question": "Who is eligible to be covered under loan insurance plan?",
+      "answer": "All Indian customers of Paytm between 18-60 years of age are eligible to purchase loan insurance plan at the\ntime of applying for Personal Loan.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 139,
+      "question": "Is Loan Insurance mandatory?",
+      "answer": "No, loan insurance is not mandatory. However, it is highly recommended due the financial security it can offer.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 140,
+      "question": "Who will receive the insurance claim amount?",
+      "answer": "Claim amount will be paid to the lender to settle the outstanding loan amount or EMI and balance, if any, will be\npaid to the customer/nominee.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 141,
+      "question": "Is there a waiting period for loan insurance policy ?",
+      "answer": "Yes, there is a waiting of 30 days for EMI protection in case of hospitalization due to an illness. However, there is\nno waiting period for Personal accident or hospitalization due to an injury.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 142,
+      "question": "What is the validity for this policy?",
+      "answer": "The policy starts from the date of loan amount is transferred and is valid for the tenure of the loan.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 143,
+      "question": "What happens to my loan insurance in the event of loan foreclosure?",
+      "answer": "In the event of foreclosure, the cover continues until the end of the policy period, providing coverage against\naccidental death, permanent or partial disability.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 144,
+      "question": "How to cancel my loan insurance policy?",
+      "answer": "You may cancel the policy within 15 days from the date of loan disbursement by emailing us at\ncare@paytminsurance.co.in and receive 100% of your premium. For cancellation beyond 15 days, the premium\nwill be refunded on a pro-rata basis as per the policy T&Cs.\nThe refunded amount will be adjusted against your loan overdues.",
+      "page_number": 13
+    },
+    {
+      "qa_index": 145,
+      "question": "What is the process for loan insurance claims?",
+      "answer": "Claim intimation can be given by calling ABHIC’s call centre- 18002707000 or by\ne-mail-care.healthinsurance@adityabirlacapital.com or by writing to ABHIC’s office address along with the policy\ndetails within 45 days date of occurrence of the medical event. Post-discharge, claim documents shall be sent to\nABHIC on email to ABHICL PAClaims ABHICL.PAClaims@adityabirlacapital.com",
+      "page_number": 14
+    }
+  ],
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "Paytm Personal Loan FAQs\nSource: https://paytm.com/offer/personal-loan-faqs?utm_source=chatgpt.com\nRetrieved: 2026-11-29 05:40 UTC  |  Total Questions: 145 (RAG-cleaned)\nQ1. How can I reach Personal Loan customer support?\nYou can connect with us via the \"Help\" section in your personal loan application or passbook. You can also\nreach out to us via Paytm app's central help & support section -\nHelp & Support -> Credit Score & Loans -> Personal Loans\nQ2. How can I apply?\nWe are enabling more and more active Paytm customers to avail Quick and easy Personal Loan through Paytm!\nYou can check your loan eligibility by searching for \"Personal Loan\" on Paytm APP and clicking on the Personal\nLoan icon.\nYou must be between 23-60 years of age to be eligible for the loan.\nQ3. What are Details required to apply for personal loan? Is it simple?\nYes, it's simple and application can be completed while sipping Coffee!\n1. Start with your KYC and Occupation Details\n2. Select Bank Account for Loan Disbursal and EMI Repayment Setup\nQ4. Who are the lenders offering loans through Paytm?\nPaytm (One97 Communications Ltd) partners with various lenders to offer loan services to it's customers. The\nlender that is approving the Personal Loan offer is shown on the application screens, Loan Agreement as well as\nin the Loan documents clearly.\nThe Credit Information companies such as CIBIL, Experian will also show the Personal Loan with the same\nlender name.\nYou would receive the T&C document on your registered email address post activation of your Personal Loan\naccount. The T&C document mentions the contact details of the lender.\nAlternatively, you can find the detailed contact information of our registered lenders below -\nName – Hero FinCorp Limited\nWebsite – https://www.herofincorp.com/\nGRO Officer name – Rajib Sen\nPhone – 18001024145\nEmail – customer.care@herofincorp.com\nName –Aditya Birla Finance Limited\nWebsite –\nhttps://www.adityabirla.com/businesses/companies/aditya-birla-capital-abcl/aditya-birla-finance-limited\nGRO Officer name – Shruti Saraf\nPhone – 18002707000\nEmail – care.finance@adityabirlacapital.com\nWebsite – https://www.tatacapital.com\nGRO Officer name – Francyna Dias\nPhone – 1860-267-6060\nEmail – customercare@tatacapital.com\nQ5. How is my KYC conducted for Loan through Paytm?\nKYC is completed through the below steps",
+      "tables": [],
+      "char_count": 2339,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 2,
+      "text": "1. Identifying CKYC ID basis PAN, and then downloading the KYC Data from Central KYC Registry (CKYCR).\n2. Via Paperless Offline Aadhaar XML\nYou may also be asked to take a selfie during the loan application and other digital checks are performed to\nascertain the correctness of your identity.\nThe overall KYC process requires zero documentation and can be finished within few minutes.\nQ6. How much interest will be charged?\nInterest rate along with applicable EMIs is shown to you during the loan application before availing the Loan.\nQ7. Where will Paytm transfer my loan amount?\nYour loan would be transferred to your preferred Bank Account that you select during the loan application. The\nEMI repayment Enach needs to be set up from the same Bank account and will also be deducted from the same\nBank Account once loan is active. In case you are unable to set up the enach from your preferred Bank account\ndue to some issue like internet down time, you may try after some time or choose an alternate bank account\nQ8. What are the fees? Why should I pay them? Are there hidden fees?\nStandard charges that are applicable are as follows\n1. Processing Fee + GST\n2. Late Payment Fee - Only in cases of delayed EMI payments\n3. Bounce Charges - Only in cases of EMI instalment auto-debit bounce from linked Bank Account\nAmount received in your bank account is after Processing Fee deduction and GST Invoice for the same will be\nsent on your preferred e-mail ID.\nAll the Charges and Fees are shown clearly in the Loan Agreement\nQ9. What happens if I don't pay back OR miss EMI repayments on the Loan ?\nWe strongly urge customers to avoid missing their instalment payments.\n1. Paytm, on behalf of Lender, will remind you through multiple channels to make your instalment payment\nimmediately if you have missed. A legal re-course may also be taken.\n2. You will be charged additional interest for Non-payment as per the Loan agreement, which will increase your\nLoan balance. Till you pay the additional balance, your loan will not be considered closed, and will lower your\nCredit Score.\n3. Paytm may consider to not provide additional loan offers in future.\n4. Credit Score such as CIBIL, Experian will also reduce which will create difficulty for banks to give you even\nCredit Card or 2-Wheeler or House loan to you in future.\nQ10. What documents will be shared with me during the loan and on closure?\nPaytm, on behalf of lender, will provide you below documents 24X7 on the registered e-mail ID\n1. Welcome Letter (on loan activation)\n2. Loan Agreement (on loan activation)\n3. EMI Repayment Schedule (on loan activation)\n4. Statement of Loan Account\n5. GST Invoices for Charges paid\n6. No Objection Certificate (on loan closure)\nQ11. How to manage my data stored with Paytm for the Personal Loan account?\nFor any queries related to your Personal data, you can write to us at Consent.revoke@paytm.com with the\nsubject \"My Personal Data-Personal Loan\" from your Paytm registered email id. Kindly mention your registered\nphone number and query in the mail body.",
+      "tables": [],
+      "char_count": 3050,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 3,
+      "text": "If you want to delete your personal data stored with us for the Personal Loan product, kindly follow the below\nsteps: 1. Drop an email to our Customer Success team at Consent.revoke@paytm.com with the subject\n\"Remove my Personal Data-Personal Loan”.\n2. Mention your Paytm Phone number in the mail body. Kindly ensure to send this from your Paytm registered\nmail id only.\n3. If you wish to remove your data from all the loan products, follow the above steps and just change the subject\nto \"Remove my Personal Data-All Loan Products\".\n4. Our customer success team will get back to you with the next steps and the confirmation of data deletion.\nKindly note that the customers with the closed loan accounts only can avail this option. If your account is active\nand still want to delete your data, we request you to pay the remaining dues, close the account and then follow\nthe above steps. To foreclose the loan account, go to Personal Loan Passbook page, click Close now and\nproceed with the payment.\nQ12. When would my EMI repayments start after Loan Disbursal? Is Gap Day Interest applicable\nto me?\nFor Loans disbursed before Cut off date (i.e.15 th of month), First EMI date would start from next month on EMI\ndue date. Loan disbursed after Cut off date , First EMI date would start from next to next month on EMI due date.\nFor Loan disbursals between 1st-4th of Month and 16- End of Month, Gap day interest would be applicable as\nthe interest amount for this period is not included in scheduled EMIs repayments. An upfront Gap day interest is\ndeducted from the loan amount at the time of disbursement in these cases.\nDisbursement Date Schedule:\n• Disbursal 1–4 of month: Gap Day Interest = Yes | First EMI Date = Next Month EMI due date | Interest built in\nFirst EMI = Full Month\n• Disbursal 5–15 of month: Gap Day Interest = No | First EMI Date = Next Month EMI due date | Interest built in\nFirst EMI = From date of disbursal to Next emi due date\n• Disbursal 16–EoM of month: Gap Day Interest = Yes | First EMI Date = Next to Next Month EMI due date |\nInterest built in First EMI = Full Month\nQ13. How can I pay my missed EMI / Foreclose the Loan?\nIn case due to inadvertent circumstances your EMI is not cleared from your bank account via the auto debit\nEnach mandate on the due date, you can deposit it yourself through the Paynow Section of the loan pass book\nin the Paytm app itself using your net banking / debit card. Alternately the EMI mandate will be represented.\nYou may foreclose the loan as per the terms and conditions of the Lender, through the Paynow Section of the\nloan pass book in the Paytm app itself using your net banking / debit card.\nQ14. How can I change my Bank account used for repaying the Emi ?\nPresently we do not have the feature of facilitating change of bank account used to set up the EMI mandate. We\nurge you to continue servicing your EMI through your Bank account that was used to set up at the time of Loan\nDisbursement.\nQ15. I applied but my loan got rejected. why?\nWe regret to inform you that your application did not align with the requirements of our lender partner policy. We\nare unable to offer you a loan at this point in time.\nQ16. When can I re-apply for a loan?\nYou are welcome to re-apply for a loan after a span of 90 days. Please note that this time frame may be subject\nto modification in accordance with the lender partner’s policy.",
+      "tables": [],
+      "char_count": 3387,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 4,
+      "text": "Q17. How can I increase my chances of getting a personal loan?\nTo be eligible for a loan, you should be within the age group of 23-60 years. Additionally, your credit score, due\nrepayment track record and employment status significantly influence your potential for loan approval and better\nterms.\nQ18. How much loan can I get?\nPersonal Loan offers begin at a minimum of Rs. 10,000 and go up to Rs. 5 lakh. The specific amount you are\neligible for will be determined by factors such as your credit score, your eligibility for a loan, lender partner’s\npolicy, etc.\nQ19. What will I miss out if I close my loan early?\nPaytm's provides quick loans with fully digital experience. We recommend to continue loan with Paytm in order\nto get better offers at lower interest rate & higher loan amount. This will also allow you to save any additional\nforeclosure charges.\nQ20. When can I foreclose my loan?\nYour eligibility for foreclosure varies depending on the lender partner. Please check your loan documents for\ndetails.\nQ21. How can I foreclose my loan?\nIf you are eligible, you can go to the \"Close Loan\" icon in your passbook for foreclosing loan. You will have to\npay the entire principal outstanding amount in a single payment including additional foreclosure charges that\nmay be applicable as per your loan & interest till date.\nQ22. Do I have to pay any addition charges for foreclosure?\nYes, foreclosure charges will be levied on you that vary depending on factors including the loan amount and\ntenure. The foreclosure charges tend to be higher if you choose to close your loan earlier.\nQ23. What is loan foreclosure?\nLoan foreclosure is the full repayment of your remaining loan amount in one single payment instead of paying\nmultiple EMIs. Along with principal amount, additional amount is also charged at the time of foreclosure, as per\npolicy.\nQ24. What can I use a personal loan for?\nA personal loan can be used for almost any type of expense ranging from purchasing appliances, home\nimprovements, vacations, debt consolidation, medical bills, car repairs, down payments, and more.\nQ25. Any minimum amount that I can borrow?\nThe exact amount of the minimum personal loan amount varies from one lending institution to another. This can\nbe checked on Loan offer screen while applying.\nQ26. What is the tenure of a personal loan?\nPeronal loan tenure varies as per our lender partner policies. Currently, our lenders offer personal loan from 6\nmonths to 36 months. However, we recommend to visit loan offer screen to verify for your profile.\nQ27. Can I transfer an ongoing loan to Paytm?\nCurrently, we doesn't offer this functionality. We will notify once we have it.\nQ28. What are terms n conditions of Paytm personal loan?\nYou can read our T&C here (https://cif.paytm.com/kyc/tnc/get/150002323) .",
+      "tables": [],
+      "char_count": 2801,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 5,
+      "text": "Q29. Why choose a personal loan through Paytm instead of directly from a bank?\nPersonal Loan from a bank may involve extensive documentation and multiple branch visits. Paytm's 100%\ndigital & transparent process takes just around 5 minutes based on your details. The amount is directly\ndeposited into your account, immediate usability and convenience.\nQ30. Can someone from outside india apply for loan via Paytm?\nNo, Paytm doesn't offer this functionality. We will notify you once we have. it\nQ31. Do I have to provide any security, collateral or guarantors?\nNo, our application process doesn't require you to do so.\nQ32. I've recently started a new job. Can I still get a personal loan?\nCertainly, you can secure a personal loan after beginning a new job. Your loan will be approved if you meet our\nthe lender's eligibility criteria.\nQ33. Can I choose the loan repayment tenure?\nYes, you can select a loan tenure that suits your needs.\nQ34. Should I select lowest EMI for my loan?\nLow EMI could be due to a low interest rate or extended repayment term, or both. We advise to base your EMI\nchoice on your repayment ability.\nQ35. What are the benefits of having a higher credit score?\nA high credit score reflects good repayment behaviour & improves the chances of loan approval. Also, you can\npotentially get better terms like lower interest, higher amount, or waived charges due to your good credit rating.\nQ36. What is a credit score?\nA credit score is a number that reflects your creditworthiness and repayment capability. It helps lenders assess\nyour repayment capability when considering loans.\nQ37. How is my credit limit decided?\nYour credit limit depends on document authenticity and repayment history, traceable through your KYC\ndocuments. This is also governed by our partner policies.\nQ38. Is successful repayment only criteria to increase my maximum disbursal amount?\nYour repayment history on Paytm platform plays a key role in determining your maximum disbursal amount\nhowever other factors like salary, active loans etc also affects this.\nQ39. Are personal loan interest rates fixed or floating?\nOur lending partner charges loans at fixed rate of interest rate. Your EMI amount remains fixed therefore every\nmonth during the loan tenure, you will pay the exact same amount as EMI.\nQ40. What is Annual Percentage Rate (APR)?\nAPR represents the overall annual loan cost as a percentage, covering interest rate and additional charges like\nprocessing fees. It reveals the true borrowing expense, crucial for customers to comprehend their actual loan\nexpenditure.\nQ41. Is there a processing fee for the loan application?\nProcessing fees vary and will be mentioned during the application process.",
+      "tables": [],
+      "char_count": 2706,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 6,
+      "text": "Q42. In case of Top-up loan, do I need to pay any foreclosure charges to close my old parent\nloan account?\nNo, Foreclosure charges is levied on you for closing the parent loan account in case of Top-up loan request.\nQ43. Why do you need my bank account details?\nWe need your bank account details to transfer the loan amount\nQ44. Why do you need to verify my bank account?\nWe need to ensure that the bank account that you have provided belongs to you.\nQ45. Why do I need to set up mandate/auto pay?\nMandate set up is required to ensure user does not have to pay the EMI manually. It will be auto debited from\nuser's bank account every month automatically.\nQ46. I am not able to add my bank account. Why?\nPlease check for the following -\n1) Ensure you're the account holder\n2) Verify correct account number and IFSC\n3) Confirm if bank supports eNACH or UPI mandate facility\nQ47. I have entered the details for Mandate setup but bank server is not responding. What to do\nnow?\nPlease try after some time or try with a different bank account.\nQ48. Without setting up the mandate, how will my EMI payment occur?\nIf you skip the mandate setup, you will have to visit passbook section & select \"Pay Now\" to make payments\nevery month. Please note that advance payment functionality is only enabled between 1st -3rd of every month.\nQ49. Not able to setup mandate as I do not remember Internet banking User-ID & Password.\nWhat to do now?\nAuthentication details will be required to set up mandate. Please arrange the same and try later. We also allow\nother modes such setup via debit card or UPI. You can explore those as well\nQ50. Not able to setup mandate as I do not have card details for debit card. What to do now?\nAuthentication details will be required to set up mandate. Please arrange the same and try later. We also allow\nother modes such setup via internet banking or UPI. You can explore those as well.\nQ51. What amount will be deducted through auto debit?\nAuto debit amount will be equal to your EMI amount. But, if there is any outstanding amount on your loan then\nthe auto debit amount will be equal to the total loan outstanding amount.\nQ52. Can my bank account for loan disbursal and EMI repayment be different?\nNo, it has to be same as per our lender partner policies.\nQ53. How will I receive the loan amount?\nThe loan amount will be credited to your registered bank account.\nQ54. I applied for loan, but I didn't receive the loan amount immediately. why?\nIn some cases, the loan may take up to 48 hours to be transferred to your bank account. Please reach out to\ncustomer support if your loan is not disbursed even after 48hrs",
+      "tables": [],
+      "char_count": 2633,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 7,
+      "text": "Q55. How long does it take for personal loan to be disbursed?\nComplete our 100% digital application process. The loan amount is transferred instantly however in few cases it\nmay take upto to 24-48 hours.\nQ56. What documents do I need to apply for a loan?\nWe don't collect any physical documents but during loan process it is advisable to keep PAN & Aadhaar card\nnumbers handy.\nQ57. Can I apply for personal loan without income proof?\nPaytm allows you to apply for personal loans without income proof. However, you need to have an Aadhaar\nCard and a PAN Card at your disposal to apply for such instant loans.\nQ58. My mobile is not linked with Aadhaar. What to do now?\nAlthough an Aadhaar-linked mobile is preferred for completing your KYC. However we also offer alternate\nmodes of KYC verification.\nQ59. Can I apply for two or more loans simultaneously?\nYou can only avail one loan at a time.\nQ60. Can I change my loan terms?\nOnce a loan is approved and disbursed, the loan terms such as amount and repayment date cannot be\nchanged.\nQ61. Can I get my loan cancelled?\nWe allow users to cancel the loan within the cooling period as per our lender partner policies. For more\ninformation, you can download the loan agreement.\nQ62. How can I get my loan agreement/ repayment schedule/ interest certificates/statement of\naccounts/NOC?\nYou can access all loan-related documents online via our app. Visit Passbook section by selecting \"Personal\nloan\" icon on Paytm app.\nQ63. What happens if I don't pay the loan?\nLoan repayment defaults lower your credit scores, impacting future loan prospects. Defaults for significant days\nmight also lead to legal actions by lender.\nQ64. How can I repay my loan?\nRepay your loan through the Paytm app's Personal Loan section using online methods like Net Banking, Debit\nCard, UPI, or Paytm Wallet.\nQ65. How can I track my repayment schedule of the loan?\nYou can find it by logging into the Paytm app under Personal Loan icon. Also, repayment schedule is mentioned\nin the loan documents.\nQ66. Can I pay through cash?\nAs of now, we support online modes of repayment only.\nQ67. Is there a way in which I can make a partial payment on the due date, and pay the remaining\namount later?\nNo. The entire amount needs to be paid on or before the due date.",
+      "tables": [],
+      "char_count": 2274,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 8,
+      "text": "Q68. Can I reschedule or postpone my EMI date?\nNo. Paytm does not provide any option to reschedule or postpone your EMI date.\nQ69. Can I pay before the EMI date?\nYes, you can make an advance payments on the app.\nQ70. Why I am not able to change my bank account for top-up loan?\nAs per lender partner policy, if you are applying for a TopUp loan, amount will be credited in your existing bank\naccount.\nQ71. I am taking Top-up loan but why is my loan disbursed amount lower than the amount\nshown in loan offer screen?\nPaytm will close your parent loan account first. The balance outstanding will get adjusted in your sanctioned\namount & net disbursal will be done.\nQ72. What are Paytm Personal Loans Nodal Officer Details?\nFor grievances related to to your loan facility, you can reach out to the below mentioned nodal officers:\nName : Aditya Ranade\nEmail id: grievance-redressal_lending@paytm.com\nPhone No.: 0120-5083345\nDesignation: Nodal Grievance Redressal Officer\nQ73. Can I apply for loan from any location through Paytm?\nPaytm provides loans in all metro and major tier 1 and tier 2 cities. We are growing our network everyday.\nQ74. Is employment necessary to apply for credit on Paytm?\nPaytm provides personal loans to salaried and self employed individuals. You can go to personal loans icon on\nyour app and check your eligibility.\nQ75. Are there any late payment charges?\nYes, in case of late payment you will have to pay late fee. You can find the details of these charges in your loan\ndocuments.\nQ76. My CIBIL score is low. Can I get a personal loan?\nCIBIL Score plays an important role in determining your eligibility for availing a personal loan. Please go to\npersonal loans icon on your Paytm app to apply for one.\nQ77. I want to transfer my loan to a different organization. Can I do that?\nPaytm doesn't allow the functionality to transfer the loan through the app however you can close the current loan\nas per lender policies.\nQ78. What is the minimum salary required to get personal loan?\nEligibility for availing a personal loan depends on a number of factors including your salary, credit score and\nemployment status and not on any one.\nQ79. Can I apply for a personal loan jointly with my spouse?\nCurrently, Paytm doesn't accept joint loan applications.\nQ80. Can I get amount disbursed to someone else's account?\nNo, you can only get the loan amount disbursed to your registered personal bank account.",
+      "tables": [],
+      "char_count": 2420,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 9,
+      "text": "Q81. I have a joint bank account. Can I get loan amount transferred to that account?\nYes, it is possible to get the loan amount transferred to a bank account jointly held by you. However, you should\nbe the primary account holder of that joint bank account.\nQ82. How to get higher loan amount?\nLoan amount is calculated as per lender partner policy based on multiple factors such as location, age, credit\nhistory etc. Please go to personal loans icon to check your loan amount.\nQ83. Why are the processing fees charges deducted from my loan amount upfront?\nDue to the operational work in credit checks and loan approval, It is a standard practice to deduct the processing\nfee upfront from the loan amount.\nQ84. How much time does it take to complete personal loan documentation process?\nOur truly digital experiance allows you finish process just in few minutes.\nQ85. Why do I need to share my PAN card details?\nYour PAN card details are needed for identity and financial history verification.\nQ86. Why is mandate amount higher than my EMI amount?\nThis is to ensure we can reuse the mandate for best offers in future. Also, due to selected lender parters,\nrepayment of broken period interest is also deducted with the EMI amount. Please be assured Paytm will never\ncharge more than due amount.\nQ87. Why is mandate expiry longer than my loan tenure?\nThis is to ensure we can reuse the mandate for best offers in future. Please be assured Paytm will never charge\nmore than due amount.\nQ88. I was offered a top-up loan, but since I've paid off the parent loan, the offer is no more.\nWhy?\nTop-up loans require an existing active loan. Closing the parent loan removes the top-up offer. Instead, now you\ncan apply for a renewal loan with improved benefits.\nQ89. What happens if I miss EMI payments?\nMissing your EMIs could lead to bounce charges and harm your credit score. This may also hinder future credit\nopportunities. We advise you to always settle dues within due date.\nQ90. Can I change my loan tenure after the loan is sanctioned?\nYou can't change the loan tenure once the amount is disbursed.\nQ91. Do I need to verify my profile again while taking Top up loan?\nNo, you do not need to verify your profile again when taking a Top-up loan.\nQ92. What is a Top-up loan?\nTop up loan allows you to get extra amount on existing loan. It is currently invite-only & can be unlocked by\ncustomer with good repayment history.\nQ93. What happens to my existing loan in case of Top-up loan?\nThe existing loan account is closed by Top-up loan amount. We deduct outstanding amount of existing loan first\n& then transfer the remaining amount to your registered bank account.\nQ94. Do I have to pay any fees for Top-up?\nThere are no special fees & charges. Standard processing fees will be applicable to the loan",
+      "tables": [],
+      "char_count": 2794,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 10,
+      "text": "Q95. How to get eligible for Top-up loan?\nAn existing customer who makes timely EMI repayments continuously over a fair period of time gets eligible for a\nTop-up loan.\nQ96. What happens if my savings account doesn't have the minimum balance due at the time of\ndue date?\nOne should always keep enough balance on due date for payment. Low balance may lead to bounce charges. It\ncan also attract penalties and negatively impact your credit score.\nQ97. What happens if I skip one EMI? Can I pay it all at once in the next month?\nWe strongly advise to avoid missing EMIs as it impacts credit score & incurs additional charges.\nQ98. Money got deducted from bank but EMI is still due. What should I do?\nPlease wait for 5-7 working days. Any amount deducted from your account will be refunded in case we have not\nreceived it.\nQ99. My netbanking transaction limit is exhausted. Can I make multiple payments to close loan?\nCurrently, we do not offer this functionality. We will notify you once this is available.\nQ100. If I pay for an EMI by using the Pay Now button on the app, will you deduct the EMI\nthrough auto-debit as well?\nNo. If payment is made from 'Pay Now' functionality on the app then auto-debit will not happen for that month.\nQ101. You have asked me to share the Internet banking details in the application process. Is it\nsafe?\nWe never store any password related information that you share with us. Please be assured it is completely safe\nprocess\nQ102. If my salary account is changed to some other Bank. Can I modify the mandate and link\nnew account ?\nCurrently, option to modify the mandate is not available on the app. We will keep you posted once we make this\nfunctionality live. However, we recommend you to maintain sufficient balance in your account to avoid bounce\ncharges.\nQ103. I am stuck at bank details page. Why?\nPlease make sure that KYC name and bank name match. You can also try again after some time and If you are\nstill unable to move ahead, you can connect with us to get resolution.\nQ104. I have cancelled/ foreclosed my loan but my mandate is still active. Will my money be\ndeducted?\nNo, once your loan is closed/ cancelled, money will not be deducted from your account. You can cancel your\nmandate directly from your bank.\nQ105. I want to cancel my Mandate. How to do it?\nYou can cancel mandate with your bank directly. Currently, Paytm cannot cancel the mandate on your behalf.\nQ106. I tried to foreclose the loan but not able to pay entire amount in single payment. Why?\nThis usually happens if there is a transaction limit applicable at your Bank's end. Please update this limit & try\nagain.",
+      "tables": [],
+      "char_count": 2623,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 11,
+      "text": "Q107. When can I do prepayment / advance EMI payment?\nAdvance EMI payment functionality is enabled from 1st - 3rd of every month. Please select \"Personal loan\" icon\nto visit passbook section & explore advance payment functionality.\nQ108. What is EMI?\nEMI refers to Equated Monthly Instalment. It simply means refers to a fixed amount paid by you (borrower) to\nlender at a specific date every month. EMI enables you to pay a portion of your total outstanding loan principal\nand interest every month so that by end of the loan tenure your loan is fully repaid.\nQ109. Can a personal loan increase my credit score?\nYes. A personal loan can help you enhance your credit score. This strategy can be helpful when you are\nplanning to avail of a bigger loan amount or have a limited credit history.\nQ110. Will there be a credit report enquiry when I apply for this loan?\nYes, there will be a credit report enquiry made whenever you borrow from our lender partners via Paytm. This\nenquiry will only be made after you submit the loan application.\nQ111. How does my credit score get affected by this loan?\nYour credit score gets affected only if you’re not able to pay back the loan EMIs on time or if you miss payments\naltogether. With consistent repayments, your credit score will only improve.\nQ112. Why is work email required?\nThis information is required as per our lender partner polciies to verify your employment.\nQ113. I am not able to fill my current address, what should I do?\nEnter your complete address, including house number and street name (if applicable). Please use standard\ncharacters, no special keyboards. Ensure it matches your official documents.\nQ114. Do I have to complete my profile in one go?\nCompleting your profile in one go is recommended. If some documents or information are missing, you can\nreturn later to add them and resume from where you left.\nQ115. Will you be contacting my employers?\nNo. We only ask for this information as per our lender partner polciies. Your official email ID verification is a way\nof verifying your employment.\nQ116. I don't have a work email. Can I use my personal email?\nNo. This information is required as per our lender partner polciies to verify your employment.\nQ117. Mandate setup is complete but application is rejected at last step. Why?\nAs per our lender partners policies, one final assessment is done right before transferring money in your bank\naccount.\nQ118. What is Video KYC?\nUsers can do the KYC verification now remotely on a video call, this will be done via specialized banking staff.\nQ119. What do I need before starting Video KYC?\nTo do Video KYC, please ensure you have a stable internet connection, good lighting, your original PAN card,\nand you're in India.",
+      "tables": [],
+      "char_count": 2731,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 12,
+      "text": "Q120. What if I get disconnected during Video KYC?\nIf you get dropped off / disconnected, due to some reason while doing VKYC, you can reinitiate the journey from\nthe same screen within 72 hours post EKYC completion provided the application is valid. Post 72 hours, you will\nbe required to repeat EKYC & complete VKYC till such a time the application is valid.\nQ121. What details do I need to confirm during VKYC?\nYou need to verify and confirm your KYC/Application details during VKYC.\nQ122. Can I record and upload videos as part of video KYC?\nNo. Real time video call should happen in the process of video KYC verification.\nQ123. I have recieved a call from Paytm employee for KYC verification. What should I do?\nIf you have received a call for KYC verification from a person posing as Paytm employee, do not respond to any\nquery asking for your personal details, it might result in a fraud. Paytm never calls you to share your personal\ndetails. Further, to know about the KYC status of your account, you can visit the 'Profile' section on your Paytm\napp.\nQ124. Why do I need KYC verification?\nKYC Verification is required to confirm the identity of the customer and subsequently avoid any identity theft or\nrelated frauds.\nQ125. What is the difference between VKYC & selfie asked at the time of KYC process?\nVideo KYC or vKYC is the process where an agent verifies your identity through video call on the app, whereas\nuploading selfie is a process of matching the selfie with government records. You only have to upload your selfie\nfor verification.\nQ126. Is VKYC mandatory?\nRequirement to complete VKYC is dependent on the lender partner providing the loan.\nQ127. What happens if my KYC verification fails?\nPaytm allows you to verify KYC in 3 different ways. However, if your KYC fails even after all the three attempts,\nyou will not be eligible to get a personal loan through us.\nQ128. Can I get a loan without KYC?\nKYC Verification is mandatory for availing a personal loan through Paytm.\nQ129. How do you calculate broken period interest?\nBroken period interest is calculated on the time period between your loan disbursement and the first EMI date.\nQ130. How is broken period interest deducted from my loan?\nBroken period deduction is basis on lender partner polciies. Some partners may deduct the interest from loan\nsanctioned amount while others may charge from 1st EMI. Please refer to loan documents for more information.\nQ131. Does \"broken period interest\" refer to an additional recurring interest charge applied to a\npersonal loan?\nNo, broken period interest is not an additional recurring interest charge, and it doesn't occur with every\ninstallment of a personal loan.\nQ132. Is broken period interest the same as GAP interest?\nYes, broken period interest and GAP interest are the same.",
+      "tables": [],
+      "char_count": 2803,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 13,
+      "text": "Q133. Are there any hidden costs that I have to pay while applying for the loan and at time of\nclosure?\nOur application process is completely transparent. There no hidden cost that we charge. All costs are explicitly\nstated in the Key Fact Statement & in the welcome kit that you can download from app\nQ134. Can I apply for loan on someone else's behalf?\nNo, you cannot apply for a loan on someone else's behalf as per our lender partner policies.\nQ135. If I do not possess Aadhar Card and have never applied for the same, can I still get loan\nthrough Paytm?\nUnfortunately, we need to validate your Aadhar Card number to process the application further. You are required\nto hold a valid Aadhar card number in order to complete our loan application process.\nQ136. If I do not possess a PAN Card and have never applied for it, can I still get loan through\nPaytm?\nUnfortunately, we need to validate your PAN Card number to process the application further. You are required to\nhold a valid PAN card number in order to complete our loan application process.\nQ137. What are the benefits of loan insurance?\nLoan insurance provides financial coverage by repaying your outstanding loan amount in case of accidental\ndeath or permanent or partial disability. Additionally, loan insurance also provides \"EMI Protection\" cover by\nrepaying your EMIs in case of hospitalization. You can opt for loan insurance while applying for Personal loan on\nthe app\nQ138. Who is eligible to be covered under loan insurance plan?\nAll Indian customers of Paytm between 18-60 years of age are eligible to purchase loan insurance plan at the\ntime of applying for Personal Loan.\nQ139. Is Loan Insurance mandatory?\nNo, loan insurance is not mandatory. However, it is highly recommended due the financial security it can offer.\nQ140. Who will receive the insurance claim amount?\nClaim amount will be paid to the lender to settle the outstanding loan amount or EMI and balance, if any, will be\npaid to the customer/nominee.\nQ141. Is there a waiting period for loan insurance policy ?\nYes, there is a waiting of 30 days for EMI protection in case of hospitalization due to an illness. However, there is\nno waiting period for Personal accident or hospitalization due to an injury.\nQ142. What is the validity for this policy?\nThe policy starts from the date of loan amount is transferred and is valid for the tenure of the loan.\nQ143. What happens to my loan insurance in the event of loan foreclosure?\nIn the event of foreclosure, the cover continues until the end of the policy period, providing coverage against\naccidental death, permanent or partial disability.\nQ144. How to cancel my loan insurance policy?\nYou may cancel the policy within 15 days from the date of loan disbursement by emailing us at\ncare@paytminsurance.co.in and receive 100% of your premium. For cancellation beyond 15 days, the premium\nwill be refunded on a pro-rata basis as per the policy T&Cs.\nThe refunded amount will be adjusted against your loan overdues.",
+      "tables": [],
+      "char_count": 2998,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    },
+    {
+      "page_number": 14,
+      "text": "Q145. What is the process for loan insurance claims?\nClaim intimation can be given by calling ABHIC’s call centre- 18002707000 or by\ne-mail-care.healthinsurance@adityabirlacapital.com or by writing to ABHIC’s office address along with the policy\ndetails within 45 days date of occurrence of the medical event. Post-discharge, claim documents shall be sent to\nABHIC on email to ABHICL PAClaims ABHICL.PAClaims@adityabirlacapital.com",
+      "tables": [],
+      "char_count": 431,
+      "is_empty": false,
+      "needs_ocr": false,
+      "is_broken": false
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "total_questions": 84,
+  "positive_questions": 79,
+  "abstention_and_isolation_tests": 5,
+  "hinglish_questions": 16,
+  "recall_at_5": 1.0,
+  "precision_at_5": 0.762,
+  "mrr": 0.943,
+  "hinglish_recall_at_5": 1.0,
+  "citation_correctness": 1.0,
+  "abstention_and_isolation_accuracy": 1.0,
+  "forbidden_doc_violations": 0,
+  "avg_e2e_latency_ms": 173.46
+}
