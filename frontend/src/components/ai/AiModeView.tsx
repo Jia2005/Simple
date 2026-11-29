@@ -1,34 +1,31 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import {
   ArrowRight,
-  Bot,
-  Send,
   Sparkles,
-  Trash2,
   User,
-  Users,
-  Store,
 } from 'lucide-react-native';
 import Animated, {
+  FadeInUp,
   SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withSequence,
   withTiming,
-} from 'react-native-reanimated';import {
+} from 'react-native-reanimated';
+import {
   buildAiAssistantReply,
   calculateMonthlyEmi,
   getLocalizedAiReply,
@@ -54,44 +51,69 @@ import {
   saveLoanSessionDraft,
 } from '@/services/persistence';
 import { useAppStore } from '@/store/useAppStore';
-import { radius, spacing, typography, useThemeColors } from '@/theme';
 import { haptics } from '@/utils/haptics';
+import { ChatInputBar } from './ChatInputBar';
 import { DynamicComponentRegistry, type RegistryCallbacks } from './DynamicComponentRegistry';
-import { VoiceOrbBar } from './VoiceOrbBar';
+import { LoanSaathiHero } from './LoanSaathiHero';
+import { QuickActionsBar } from './QuickActionsBar';
 
-// ─── DeepSeek Color Palette ─────────────────────────────────────────────────
+// ─── Paytm AI Color Tokens ──────────────────────────────────────────────────
 const DS = {
-  navy: '#001F5B',
-  navyDark: '#000F3A',
-  blue: '#4F8EF7',
-  blueLight: '#7AABFF',
-  accent: '#1F3D6B',
-  surface: '#F0F4FF',
-  surfaceLight: '#E8F0FE',
-  text: '#0D1B3E',
-  textMuted: 'rgba(13,27,62,0.5)',
-  success: '#00C896',
-  error: '#FF4B6E',
-  amber: '#F59E0B',
+  navy: '#061B5A',
+  navyDark: '#04123E',
+  blue: '#0066E6',
+  blueBright: '#00B8F5',
+  accent: '#082D82',
+  surface: '#F3F8FF',
+  surfaceLight: '#EBF4FF',
+  text: '#061B5A',
+  textMuted: '#647696',
   white: '#FFFFFF',
-  userBubble: '#002070',
-  botBubble: '#FFFFFF',
-  glassOverlay: 'rgba(0,31,91,0.06)',
 };
 
-const LOAN_PROMPTS_CUSTOMER = [
-  'Check my loan eligibility',
-  'Compare EMI for ₹2 lakh',
-  'How does KYC work?',
-  'What are my existing loans?',
-  'Help me with a wedding loan',
-];
-const LOAN_PROMPTS_MERCHANT = [
-  'I need a business loan',
-  'Working capital for my shop',
-  'Expand my business — need funds',
-  'What merchant loan offers do I have?',
-];
+/** Small circular Paytm badge avatar for AI messages */
+function PaytmAiAvatar() {
+  return (
+    <View style={styles.paytmAvatar}>
+      <Text style={styles.paytmAvatarText} numberOfLines={1}>
+        <Text style={styles.paytmPay}>Pay</Text>
+        <Text style={styles.paytmTm}>tm</Text>
+      </Text>
+    </View>
+  );
+}
+
+/** Splits first sentence to bold key lead-in copy inside rich AI response cards */
+function FormattedAiText({
+  text,
+  isTyping,
+  emphasizeLead,
+}: {
+  text: string;
+  isTyping: boolean;
+  emphasizeLead?: boolean;
+}) {
+  if (!emphasizeLead || isTyping) {
+    return (
+      <Text style={[styles.bubbleText, { color: DS.text }]}>
+        {text}
+        {isTyping && <Text style={{ color: DS.blue, fontWeight: '800' }}> ▍</Text>}
+      </Text>
+    );
+  }
+
+  const match = text.match(/^([^.!?]+[.!?])(\s+[\s\S]*)$/);
+  if (!match) {
+    return <Text style={[styles.bubbleText, { color: DS.text }]}>{text}</Text>;
+  }
+
+  return (
+    <Text style={[styles.bubbleText, { color: DS.text }]}>
+      <Text style={styles.bubbleTextLead}>{match[1]}</Text>
+      {match[2]}
+    </Text>
+  );
+}
 
 // ─── Typing dots animation ────────────────────────────────────────────────────
 function TypingDots() {
@@ -152,6 +174,7 @@ function StreamingMessageContent({
   msgId,
   text,
   shouldStream,
+  emphasizeLead = false,
   onDone,
   onTick,
   children,
@@ -159,6 +182,7 @@ function StreamingMessageContent({
   msgId: string;
   text: string;
   shouldStream: boolean;
+  emphasizeLead?: boolean;
   onDone: (id: string) => void;
   onTick: () => void;
   children: React.ReactNode;
@@ -210,10 +234,11 @@ function StreamingMessageContent({
   return (
     <>
       {Boolean(text) && (
-        <Text style={[styles.bubbleText, { color: DS.text }]}>
-          {shownText}
-          {isTyping && <Text style={{ color: DS.blue, fontWeight: '800' }}> ▍</Text>}
-        </Text>
+        <FormattedAiText
+          text={shownText}
+          isTyping={isTyping}
+          emphasizeLead={emphasizeLead}
+        />
       )}
       {showComponents && children}
     </>
@@ -221,7 +246,6 @@ function StreamingMessageContent({
 }
 
 export function AiModeView() {
-  const { colors } = useThemeColors();
   const { t, language } = useTranslation();
   const aiMessages = useAppStore((s) => s.aiMessages);
   const addAiMessage = useAppStore((s) => s.addAiMessage);
@@ -242,8 +266,22 @@ export function AiModeView() {
   const [workflowStep, setWorkflowStep] = useState<string>('IDLE');
   const [loanMode, setLoanMode] = useState<'customer' | 'merchant'>('customer');
   const [lastRetryAction, setLastRetryAction] = useState<(() => void) | null>(null);
-  const [inputFocused, setInputFocused] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, () => {
+      setKeyboardOpen(true);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardOpen(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
   const streamedIdsRef = useRef<Set<string>>(new Set(['ai-welcome']));
   const initialMountRef = useRef(true);
 
@@ -1028,473 +1066,368 @@ export function AiModeView() {
     .reverse()
     .find((m) => m.uiComponents && m.uiComponents.length > 0)?.id;
 
-  const activePrompts = loanMode === 'customer' ? LOAN_PROMPTS_CUSTOMER : LOAN_PROMPTS_MERCHANT;
+  const handleClearChat = useCallback(() => {
+    clearAiChat();
+    setApplicationId(null);
+    setConversationId(null);
+    setWorkflowStep('IDLE');
+    void clearLoanSessionDraft();
+    showToast(t('ai.chatReset'), 'info');
+  }, [clearAiChat, showToast, t]);
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={72}
+    <LinearGradient
+      colors={['#F3F8FF', '#EAF3FF', '#F5F9FF']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.pageBg}
     >
-      {/* ── Top Banner ──────────────────────────────────────────── */}
-      <LinearGradient
-        colors={[DS.navy, DS.navyDark]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.banner}
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={72}
       >
-        {/* Left: Bot badge + title */}
-        <View style={styles.bannerLeft}>
-          <View style={styles.botBadge}>
-            <Sparkles size={15} color={DS.blue} />
-          </View>
-          <View>
-            <Text style={styles.bannerTitle}>LoanSaathi AI</Text>
-            <Text style={styles.bannerSub}>
-              {applicationId
-                ? `App ${applicationId.slice(-6)} · ${workflowStep.replace(/_/g, ' ')}`
-                : 'AI-powered loan assistant'}
-            </Text>
-          </View>
-        </View>
+        {/* ── LoanSaathi AI Hero Banner ───────────────────────────── */}
+        <LoanSaathiHero
+          loanMode={loanMode}
+          onChangeLoanMode={setLoanMode}
+          onClearChat={handleClearChat}
+          applicationId={applicationId}
+          workflowStep={workflowStep}
+          clearLabel={t('ai.clearChat')}
+        />
 
-        {/* Centre: Customer/Merchant toggle */}
-        <View style={styles.modeToggle}>
-          <Pressable
-            onPress={() => { haptics.light(); setLoanMode('customer'); }}
-            style={[styles.modeBtn, loanMode === 'customer' && styles.modeBtnActive]}
-          >
-            <User size={12} color={loanMode === 'customer' ? DS.navy : DS.blueLight} />
-            <Text style={[styles.modeBtnText, loanMode === 'customer' && styles.modeBtnTextActive]}>
-              Customer
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => { haptics.light(); setLoanMode('merchant'); }}
-            style={[styles.modeBtn, loanMode === 'merchant' && styles.modeBtnActive]}
-          >
-            <Store size={12} color={loanMode === 'merchant' ? DS.navy : DS.blueLight} />
-            <Text style={[styles.modeBtnText, loanMode === 'merchant' && styles.modeBtnTextActive]}>
-              Merchant
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* Right: Clear button */}
-        <Pressable
-          onPress={() => {
-            haptics.light();
-            clearAiChat();
-            setApplicationId(null);
-            setConversationId(null);
-            setWorkflowStep('IDLE');
-            void clearLoanSessionDraft();
-            showToast(t('ai.chatReset'), 'info');
-          }}
-          style={styles.clearBtn}
-          accessibilityRole="button"
-          accessibilityLabel={t('ai.clearChat')}
+        {/* ── Messages Feed (independently scrollable) ────────────── */}
+        <ScrollView
+          ref={scrollRef}
+          style={styles.scroll}
+          contentContainerStyle={styles.messagesContent}
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
+          showsVerticalScrollIndicator={true}
+          bounces
         >
-          <Trash2 size={14} color="rgba(255,255,255,0.7)" />
-        </Pressable>
-      </LinearGradient>
+          {aiMessages.map((msg) => {
+            const isUser = msg.role === 'user';
+            const resolvedIntent = msg.intent;
+            const localized = resolvedIntent ? getLocalizedAiReply(resolvedIntent, language) : null;
+            const displayText =
+              localized && !msg.uiComponents?.length ? localized.text : msg.text;
+            const displayActions =
+              localized && !msg.uiComponents?.length ? localized.actions : msg.actions;
+            const hasRichCard = !isUser && Boolean(msg.uiComponents && msg.uiComponents.length > 0);
 
-      {/* ── Voice Orb ────────────────────────────────────────────── */}
-      <VoiceOrbBar
-        language={language}
-        lastAssistantText={lastAssistantText}
-        onTranscribedText={(spokenText) => sendPrompt(spokenText)}
-        onError={(errMsg) => showToast(errMsg, 'info')}
-      />
-
-      {/* ── Messages Feed ─────────────────────────────────────────── */}
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scroll}
-        contentContainerStyle={styles.messagesContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {aiMessages.map((msg) => {
-          const isUser = msg.role === 'user';
-          const resolvedIntent = msg.intent;
-          const localized = resolvedIntent ? getLocalizedAiReply(resolvedIntent, language) : null;
-          const displayText =
-            localized && !msg.uiComponents?.length ? localized.text : msg.text;
-          const displayActions =
-            localized && !msg.uiComponents?.length ? localized.actions : msg.actions;
-
-          return (
-            <View
-              key={msg.id}
-              style={[styles.msgRow, isUser ? styles.msgRowUser : styles.msgRowAssistant]}
-            >
-              {!isUser && (
-                <LinearGradient
-                  colors={[DS.navy, DS.accent]}
-                  style={styles.avatarBot}
+            if (hasRichCard) {
+              return (
+                <Animated.View
+                  key={msg.id}
+                  entering={FadeInUp.duration(260)}
+                  style={styles.richCardWrap}
                 >
-                  <Bot size={14} color={DS.blue} />
-                </LinearGradient>
-              )}
+                  <View style={styles.richCard}>
+                    <View style={styles.richCardTextRow}>
+                      <View style={styles.richSparkleIcon}>
+                        <Sparkles size={16} color="#0088FF" strokeWidth={2.2} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <StreamingMessageContent
+                          msgId={msg.id}
+                          text={displayText || ''}
+                          shouldStream={!streamedIdsRef.current.has(msg.id)}
+                          emphasizeLead
+                          onDone={markStreamDone}
+                          onTick={scrollToEnd}
+                        >
+                          <View />
+                        </StreamingMessageContent>
+                      </View>
+                    </View>
 
-              <View
-                style={[
-                  styles.bubble,
-                  isUser ? styles.bubbleUser : styles.bubbleBot,
-                ]}
+                    {/* Dynamic components inside the elevated AI response card */}
+                    <View style={styles.dynamicStack}>
+                      {msg.uiComponents!.map((comp) => (
+                        <DynamicComponentRegistry
+                          key={comp.id}
+                          component={comp}
+                          callbacks={registryCallbacks}
+                          disabled={msg.id !== latestUiMessageId || thinking}
+                        />
+                      ))}
+                    </View>
+                  </View>
+                </Animated.View>
+              );
+            }
+
+            return (
+              <Animated.View
+                key={msg.id}
+                entering={FadeInUp.duration(220)}
+                style={[styles.msgRow, isUser ? styles.msgRowUser : styles.msgRowAssistant]}
               >
+                {!isUser && <PaytmAiAvatar />}
+
                 {isUser ? (
-                  <>
+                  <LinearGradient
+                    colors={['#0B3B91', '#061B5A']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={[styles.bubble, styles.bubbleUser]}
+                  >
                     {Boolean(displayText) && (
                       <Text style={[styles.bubbleText, { color: DS.white }]}>
                         {displayText}
                       </Text>
                     )}
-                  </>
+                    <Text style={[styles.timeLabel, { color: 'rgba(219, 234, 254, 0.72)' }]}>
+                      {msg.timestamp}
+                    </Text>
+                  </LinearGradient>
                 ) : (
-                  <StreamingMessageContent
-                    msgId={msg.id}
-                    text={displayText || ''}
-                    shouldStream={!streamedIdsRef.current.has(msg.id)}
-                    onDone={markStreamDone}
-                    onTick={scrollToEnd}
-                  >
-                    {/* Dynamic components (immersive, auto-locked once superseded or while sending) */}
-                    {msg.uiComponents && msg.uiComponents.length > 0 && (
-                      <View style={styles.dynamicStack}>
-                        {msg.uiComponents.map((comp) => (
-                          <DynamicComponentRegistry
-                            key={comp.id}
-                            component={comp}
-                            callbacks={registryCallbacks}
-                            disabled={msg.id !== latestUiMessageId || thinking}
-                          />
-                        ))}
-                      </View>
-                    )}
+                  <View style={[styles.bubble, styles.bubbleBot]}>
+                    <StreamingMessageContent
+                      msgId={msg.id}
+                      text={displayText || ''}
+                      shouldStream={!streamedIdsRef.current.has(msg.id)}
+                      onDone={markStreamDone}
+                      onTick={scrollToEnd}
+                    >
+                      {displayActions && displayActions.length > 0 && (
+                        <View style={styles.actionsList}>
+                          {displayActions.map((act) => (
+                            <Pressable
+                              key={`${msg.id}-${act.route}-${act.label}`}
+                              onPress={() => {
+                                haptics.medium();
+                                router.push(act.route);
+                              }}
+                              style={({ pressed }) => [
+                                styles.actionCard,
+                                pressed && { opacity: 0.75 },
+                              ]}
+                              accessibilityRole="button"
+                            >
+                              <View style={{ flex: 1, gap: 1 }}>
+                                <Text style={styles.actionLabel}>{act.label}</Text>
+                                {act.subtitle && (
+                                  <Text style={styles.actionSub}>{act.subtitle}</Text>
+                                )}
+                              </View>
+                              <ArrowRight size={14} color={DS.blue} />
+                            </Pressable>
+                          ))}
+                        </View>
+                      )}
+                    </StreamingMessageContent>
 
-                    {/* Action cards */}
-                    {displayActions && displayActions.length > 0 && (
-                      <View style={styles.actionsList}>
-                        {displayActions.map((act) => (
-                          <Pressable
-                            key={`${msg.id}-${act.route}-${act.label}`}
-                            onPress={() => {
-                              haptics.medium();
-                              router.push(act.route);
-                            }}
-                            style={({ pressed }) => [
-                              styles.actionCard,
-                              pressed && { opacity: 0.75 },
-                            ]}
-                            accessibilityRole="button"
-                          >
-                            <View style={{ flex: 1, gap: 1 }}>
-                              <Text style={styles.actionLabel}>{act.label}</Text>
-                              {act.subtitle && (
-                                <Text style={styles.actionSub}>{act.subtitle}</Text>
-                              )}
-                            </View>
-                            <ArrowRight size={14} color={DS.blue} />
-                          </Pressable>
-                        ))}
-                      </View>
-                    )}
-                  </StreamingMessageContent>
+                    <Text style={[styles.timeLabel, { color: DS.textMuted }]}>
+                      {msg.timestamp}
+                    </Text>
+                  </View>
                 )}
 
-                <Text style={[styles.timeLabel, { color: isUser ? 'rgba(255,255,255,0.5)' : DS.textMuted }]}>
-                  {msg.timestamp}
-                </Text>
+                {isUser && (
+                  <View style={styles.avatarUser}>
+                    <User size={13} color={DS.white} strokeWidth={2.2} />
+                  </View>
+                )}
+              </Animated.View>
+            );
+          })}
+
+          {thinking && (
+            <View style={[styles.msgRow, styles.msgRowAssistant]}>
+              <PaytmAiAvatar />
+              <View style={[styles.bubble, styles.bubbleBot]}>
+                <TypingDots />
               </View>
-
-              {isUser && (
-                <View style={styles.avatarUser}>
-                  <User size={12} color={DS.white} />
-                </View>
-              )}
             </View>
-          );
-        })}
-
-        {thinking && (
-          <View style={[styles.msgRow, styles.msgRowAssistant]}>
-            <LinearGradient colors={[DS.navy, DS.accent]} style={styles.avatarBot}>
-              <Bot size={14} color={DS.blue} />
-            </LinearGradient>
-            <View style={[styles.bubble, styles.bubbleBot]}>
-              <TypingDots />
-            </View>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* ── Bottom: Quick Chips + Composer ───────────────────────── */}
-      <View style={styles.bottomBar}>
-        {/* Quick prompt chips */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipsRow}
-        >
-          {activePrompts.map((prompt) => (
-            <Pressable
-              key={prompt}
-              onPress={() => sendPrompt(prompt)}
-              style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}
-            >
-              <Text style={styles.chipText}>{prompt}</Text>
-            </Pressable>
-          ))}
+          )}
         </ScrollView>
 
-        {/* Composer */}
-        <View style={[styles.composerRow, inputFocused && styles.composerFocused]}>
-          <TextInput
+        {/* ── Quick Actions + Integrated Voice/Text Composer ──────── */}
+        <View style={styles.bottomDock}>
+          {!keyboardOpen && (
+            <QuickActionsBar loanMode={loanMode} onSendPrompt={sendPrompt} />
+          )}
+          <ChatInputBar
             value={input}
             onChangeText={setInput}
+            onSend={() => sendPrompt(input)}
             placeholder={
               loanMode === 'customer'
                 ? 'Ask about loans, documents, EMI...'
                 : 'Ask about merchant financing...'
             }
-            placeholderTextColor={DS.textMuted}
-            onSubmitEditing={() => sendPrompt(input)}
-            returnKeyType="send"
-            onFocus={() => setInputFocused(true)}
-            onBlur={() => setInputFocused(false)}
-            style={styles.composerInput}
-            multiline={false}
+            disabled={thinking}
+            sendLabel={t('ai.sendMessage')}
+            language={language}
+            lastAssistantText={lastAssistantText}
+            onError={(errMsg) => showToast(errMsg, 'info')}
           />
-          <Pressable
-            onPress={() => sendPrompt(input)}
-            disabled={!input.trim() || thinking}
-            style={[
-              styles.sendBtn,
-              { backgroundColor: input.trim() && !thinking ? DS.blue : 'rgba(79,142,247,0.3)' },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={t('ai.sendMessage')}
-          >
-            <Send size={16} color={DS.white} />
-          </Pressable>
         </View>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: DS.surface },
+  pageBg: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+    minHeight: 0,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+  },
 
-  // Banner
-  banner: {
+  // Messages feed
+  scroll: {
+    flex: 1,
+    minHeight: 0,
+  },
+  messagesContent: {
+    flexGrow: 1,
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    paddingBottom: 24,
+    gap: 11,
+  },
+  msgRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    alignItems: 'flex-end',
     gap: 8,
   },
-  bannerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
-  botBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(79,142,247,0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(79,142,247,0.35)',
-  },
-  bannerTitle: {
-    color: DS.white,
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: 0.2,
-  },
-  bannerSub: {
-    color: 'rgba(255,255,255,0.55)',
-    fontSize: 11,
-    fontWeight: '500',
-  },
-
-  // Mode toggle
-  modeToggle: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 20,
-    padding: 3,
-  },
-  modeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 16,
-  },
-  modeBtnActive: {
-    backgroundColor: DS.blue,
-  },
-  modeBtnText: {
-    color: DS.blueLight,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  modeBtnTextActive: { color: DS.navy },
-
-  clearBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  // Messages
-  scroll: { flex: 1 },
-  messagesContent: {
-    paddingHorizontal: 14,
-    paddingTop: 16,
-    paddingBottom: 20,
-    gap: 12,
-  },
-  msgRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   msgRowUser: { justifyContent: 'flex-end' },
   msgRowAssistant: { justifyContent: 'flex-start' },
 
-  avatarBot: {
+  paytmAvatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E1ECFA',
+    shadowColor: '#0B3B91',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 2,
+    flexShrink: 0,
+  },
+  paytmAvatarText: {
+    fontSize: 9.5,
+    fontWeight: '900',
+    letterSpacing: -0.3,
+  },
+  paytmPay: {
+    color: '#061B5A',
+  },
+  paytmTm: {
+    color: '#00B8F5',
+  },
+  avatarUser: {
     width: 28,
     height: 28,
     borderRadius: 14,
+    backgroundColor: '#061B5A',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-  },
-  avatarUser: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: DS.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+    shadowColor: '#061B5A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 2,
   },
 
   bubble: {
-    maxWidth: '86%',
+    maxWidth: '82%',
     borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    gap: 8,
+    paddingHorizontal: 15,
+    paddingVertical: 11,
+    gap: 5,
   },
   bubbleUser: {
-    backgroundColor: DS.userBubble,
-    borderBottomRightRadius: 4,
-    // subtle shadow
-    shadowColor: DS.navy,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 3,
+    borderBottomRightRadius: 6,
+    shadowColor: '#061B5A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+    elevation: 4,
   },
   bubbleBot: {
-    backgroundColor: DS.white,
-    borderBottomLeftRadius: 4,
+    backgroundColor: '#FFFFFF',
+    borderBottomLeftRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(79,142,247,0.15)',
-    shadowColor: DS.navy,
-    shadowOffset: { width: 0, height: 1 },
+    borderColor: '#E4EEFC',
+    shadowColor: '#0B3B91',
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
-    shadowRadius: 4,
+    shadowRadius: 8,
     elevation: 2,
   },
   bubbleText: {
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 20.5,
     fontWeight: '500',
   },
-  dynamicStack: { gap: 10, marginTop: 2 },
+  bubbleTextLead: {
+    fontWeight: '800',
+    color: '#061B5A',
+  },
 
-  actionsList: { gap: 6, marginTop: 2 },
+  // Rich AI Response Card (holds assistant copy + Document Verification / Loan cards)
+  richCardWrap: {
+    width: '100%',
+  },
+  richCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 15,
+    gap: 13,
+    borderWidth: 1,
+    borderColor: '#E1ECFA',
+    shadowColor: '#0B3B91',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  richCardTextRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 9,
+  },
+  richSparkleIcon: {
+    marginTop: 2,
+  },
+  dynamicStack: { gap: 10 },
+
+  actionsList: { gap: 6, marginTop: 4 },
   actionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: DS.surfaceLight,
+    backgroundColor: '#EEF5FF',
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(79,142,247,0.2)',
+    borderColor: '#D4E6FF',
     gap: 8,
   },
   actionLabel: { color: DS.navy, fontSize: 13, fontWeight: '700' },
   actionSub: { color: DS.textMuted, fontSize: 11 },
 
-  timeLabel: { fontSize: 10, alignSelf: 'flex-end' },
+  timeLabel: { fontSize: 10.5, alignSelf: 'flex-end', fontWeight: '500' },
 
-  // Bottom bar
-  bottomBar: {
-    backgroundColor: DS.white,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(79,142,247,0.12)',
-    paddingTop: 8,
-    paddingBottom: Platform.OS === 'ios' ? 12 : 8,
-    gap: 8,
-  },
-  chipsRow: {
-    paddingHorizontal: 14,
-    gap: 8,
-  },
-  chip: {
-    backgroundColor: DS.surfaceLight,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(79,142,247,0.25)',
-  },
-  chipText: {
-    color: DS.navy,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  composerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 14,
-    backgroundColor: DS.surface,
-    borderRadius: 26,
-    borderWidth: 1.5,
-    borderColor: 'rgba(79,142,247,0.2)',
-    paddingHorizontal: 4,
-    paddingVertical: 4,
-    gap: 6,
-  },
-  composerFocused: {
-    borderColor: DS.blue,
-    shadowColor: DS.blue,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  composerInput: {
-    flex: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    color: DS.text,
-    fontSize: 14,
-    fontWeight: '500',
-    maxHeight: 100,
-  },
-  sendBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+  // Bottom dock (Compact Quick Actions + Floating Input)
+  bottomDock: {
+    flexShrink: 0,
+    paddingTop: 4,
   },
 });

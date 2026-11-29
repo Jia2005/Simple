@@ -66,9 +66,17 @@ export default function HomeScreen() {
   };
 
   return (
-    <ScreenContainer edges={['top', 'left', 'right']} backgroundColor="#F6F7F9">
+    <ScreenContainer
+      edges={['top', 'left', 'right']}
+      backgroundColor={appMode === 'ai' ? '#F3F8FF' : '#F6F7F9'}
+    >
       {/* Paytm Top Bar: Avatar + Paytm left, Language + Classic|AI + Search + Bell right */}
-      <View style={[styles.topBar, { backgroundColor: colors.background }]}>
+      <View
+        style={[
+          styles.topBar,
+          { backgroundColor: appMode === 'ai' ? '#F3F8FF' : colors.background },
+        ]}
+      >
         <View style={styles.topLeft}>
           <Pressable
             onPress={() => {

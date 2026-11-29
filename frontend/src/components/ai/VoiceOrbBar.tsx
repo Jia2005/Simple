@@ -18,18 +18,7 @@ import Animated, {
 import { Mic, MicOff, Volume2, VolumeX } from 'lucide-react-native';
 import type { AppLanguage } from '@/i18n';
 import { synthesizeVoiceSpeech, transcribeVoiceAudio } from '@/services/loanApi';
-
-const DS = {
-  navy: '#001F5B',
-  blue: '#4F8EF7',
-  blueLight: '#7AABFF',
-  success: '#00C896',
-  error: '#FF4B6E',
-  amber: '#F59E0B',
-  white: '#FFFFFF',
-  surface: '#F0F4FF',
-  textMuted: 'rgba(13,27,62,0.5)',
-};
+import { haptics } from '@/utils/haptics';
 
 export type VoiceOrbState = 'idle' | 'listening' | 'processing' | 'speaking';
 
@@ -50,7 +39,6 @@ export function VoiceOrbBar({
   const recorderState = useAudioRecorderState(recorder);
   const player = useAudioPlayer(audioSource);
 
-  // Pulsing ring animation
   const ring1 = useSharedValue(1);
   const ring2 = useSharedValue(1);
   const orbScale = useSharedValue(1);
@@ -58,52 +46,53 @@ export function VoiceOrbBar({
   useEffect(() => {
     if (orbState === 'listening') {
       ring1.value = withRepeat(
-        withSequence(withTiming(1.6, { duration: 600 }), withTiming(1, { duration: 600 })),
+        withSequence(withTiming(1.55, { duration: 600 }), withTiming(1, { duration: 600 })),
         -1,
         false
       );
       ring2.value = withRepeat(
-        withSequence(withTiming(1, { duration: 600 }), withTiming(1.5, { duration: 600 })),
+        withSequence(withTiming(1, { duration: 600 }), withTiming(1.45, { duration: 600 })),
         -1,
         false
       );
       orbScale.value = withRepeat(
-        withSequence(withTiming(1.08, { duration: 500 }), withTiming(1, { duration: 500 })),
+        withSequence(withTiming(1.07, { duration: 500 }), withTiming(1, { duration: 500 })),
         -1,
         true
       );
     } else if (orbState === 'speaking') {
       ring1.value = withRepeat(
-        withSequence(withTiming(1.4, { duration: 400 }), withTiming(1, { duration: 400 })),
+        withSequence(withTiming(1.38, { duration: 420 }), withTiming(1, { duration: 420 })),
         -1,
         true
       );
       ring2.value = withTiming(1, { duration: 200 });
       orbScale.value = withRepeat(
-        withSequence(withTiming(1.05, { duration: 300 }), withTiming(1, { duration: 300 })),
+        withSequence(withTiming(1.05, { duration: 320 }), withTiming(1, { duration: 320 })),
         -1,
         true
       );
     } else {
-      ring1.value = withTiming(1, { duration: 300 });
-      ring2.value = withTiming(1, { duration: 300 });
+      ring1.value = withTiming(1, { duration: 260 });
+      ring2.value = withTiming(1, { duration: 260 });
       orbScale.value = withTiming(1, { duration: 200 });
     }
   }, [orbState, ring1, ring2, orbScale]);
 
   const ring1Style = useAnimatedStyle(() => ({
     transform: [{ scale: ring1.value }],
-    opacity: orbState === 'listening' ? 0.4 : orbState === 'speaking' ? 0.3 : 0,
+    opacity: orbState === 'listening' ? 0.42 : orbState === 'speaking' ? 0.32 : 0,
   }));
   const ring2Style = useAnimatedStyle(() => ({
     transform: [{ scale: ring2.value }],
-    opacity: orbState === 'listening' ? 0.25 : 0,
+    opacity: orbState === 'listening' ? 0.24 : 0,
   }));
   const orbStyle = useAnimatedStyle(() => ({
     transform: [{ scale: orbScale.value }],
   }));
 
   const toggleRecording = async () => {
+    haptics.light();
     if (orbState === 'speaking') {
       player.pause();
       setOrbState('idle');
@@ -115,7 +104,10 @@ export function VoiceOrbBar({
       try {
         await recorder.stop();
         const uri = recorder.uri;
-        if (!uri) { setOrbState('idle'); return; }
+        if (!uri) {
+          setOrbState('idle');
+          return;
+        }
         const stt = await transcribeVoiceAudio(uri, language);
         setOrbState('idle');
         if (stt.text) {
@@ -132,8 +124,14 @@ export function VoiceOrbBar({
 
     try {
       const perm = await AudioModule.requestRecordingPermissionsAsync();
-      if (!perm.granted) { onError?.('Microphone permission denied.'); return; }
-      await AudioModule.setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      if (!perm.granted) {
+        onError?.('Microphone permission denied.');
+        return;
+      }
+      await AudioModule.setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      });
       await recorder.prepareToRecordAsync();
       recorder.record();
       setOrbState('listening');
@@ -145,6 +143,7 @@ export function VoiceOrbBar({
 
   const handleSpeakOrInterrupt = async () => {
     if (!lastAssistantText) return;
+    haptics.light();
     if (orbState === 'speaking') {
       player.pause();
       setOrbState('idle');
@@ -163,14 +162,16 @@ export function VoiceOrbBar({
     }
   };
 
-  const orbColor =
+  const orbColors: [string, string] =
     orbState === 'listening'
-      ? DS.error
+      ? ['#FF4B6E', '#D9264E']
       : orbState === 'speaking'
-        ? DS.success
+        ? ['#00C896', '#009E76']
         : orbState === 'processing'
-          ? DS.amber
-          : DS.blue;
+          ? ['#F59E0B', '#D97706']
+          : ['#1890FF', '#0052CC'];
+
+  const ringColor = orbColors[0];
 
   const statusText =
     orbState === 'listening'
@@ -178,71 +179,116 @@ export function VoiceOrbBar({
       : orbState === 'processing'
         ? 'Processing voice…'
         : orbState === 'speaking'
-          ? 'Speaking… Tap to interrupt'
+          ? 'Speaking… Tap to stop'
           : 'Tap mic to speak in Hindi, Marathi or English';
 
   return (
-    <View style={styles.bar}>
-      {/* Orb with pulsing rings */}
-      <View style={styles.orbWrap}>
-        <Animated.View style={[styles.ring, styles.ring2, { borderColor: orbColor }, ring2Style]} />
-        <Animated.View style={[styles.ring, styles.ring1, { borderColor: orbColor }, ring1Style]} />
-        <Animated.View style={orbStyle}>
-          <Pressable
-            onPress={() => void toggleRecording()}
-            style={[styles.orb, { backgroundColor: orbColor }]}
-            accessibilityRole="button"
-            accessibilityLabel="Voice assistant"
-          >
-            {orbState === 'listening' ? (
-              <MicOff size={15} color={DS.white} />
-            ) : (
-              <Mic size={15} color={DS.white} />
-            )}
-          </Pressable>
-        </Animated.View>
-      </View>
+    <View style={styles.row}>
+      {/* Left: Rounded white voice input pill */}
+      <Pressable
+        onPress={() => void toggleRecording()}
+        style={({ pressed }) => [
+          styles.voicePill,
+          orbState === 'listening' && styles.voicePillListening,
+          pressed && styles.pressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel="Tap microphone to speak"
+      >
+        <View style={styles.orbWrap}>
+          <Animated.View style={[styles.ring, styles.ring2, { borderColor: ringColor }, ring2Style]} />
+          <Animated.View style={[styles.ring, styles.ring1, { borderColor: ringColor }, ring1Style]} />
+          <Animated.View style={orbStyle}>
+            <LinearGradient
+              colors={orbColors}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.orb}
+            >
+              {orbState === 'listening' ? (
+                <MicOff size={16} color="#FFFFFF" strokeWidth={2.2} />
+              ) : (
+                <Mic size={16} color="#FFFFFF" strokeWidth={2.2} />
+              )}
+            </LinearGradient>
+          </Animated.View>
+        </View>
 
-      <Text style={styles.status} numberOfLines={1}>{statusText}</Text>
-
-      {Boolean(lastAssistantText) && (
-        <Pressable
-          onPress={() => void handleSpeakOrInterrupt()}
+        <Text
           style={[
-            styles.speakBtn,
-            orbState === 'speaking' && { backgroundColor: 'rgba(255,75,110,0.1)', borderColor: DS.error },
+            styles.statusText,
+            orbState === 'listening' && styles.statusListening,
           ]}
-          accessibilityRole="button"
-          accessibilityLabel="Replay or stop voice"
+          numberOfLines={1}
         >
-          {orbState === 'speaking' ? (
-            <VolumeX size={13} color={DS.error} />
-          ) : (
-            <Volume2 size={13} color={DS.blue} />
-          )}
-          <Text style={[styles.speakBtnText, orbState === 'speaking' && { color: DS.error }]}>
-            {orbState === 'speaking' ? 'Stop' : 'Speak'}
-          </Text>
-        </Pressable>
-      )}
+          {statusText}
+        </Text>
+      </Pressable>
+
+      {/* Right: Separate rounded Speak pill */}
+      <Pressable
+        onPress={() => void handleSpeakOrInterrupt()}
+        disabled={!lastAssistantText}
+        style={({ pressed }) => [
+          styles.speakPill,
+          orbState === 'speaking' && styles.speakPillActive,
+          !lastAssistantText && styles.disabled,
+          pressed && styles.pressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={orbState === 'speaking' ? 'Stop speaking' : 'Speak last response'}
+      >
+        {orbState === 'speaking' ? (
+          <VolumeX size={15} color="#FF4B6E" strokeWidth={2.2} />
+        ) : (
+          <Volume2 size={15} color="#0066E6" strokeWidth={2.2} />
+        )}
+        <Text
+          style={[
+            styles.speakText,
+            orbState === 'speaking' && { color: '#FF4B6E' },
+          ]}
+        >
+          {orbState === 'speaking' ? 'Stop' : 'Speak'}
+        </Text>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: DS.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(79,142,247,0.1)',
+    paddingVertical: 6,
+  },
+  voicePill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 28,
+    paddingLeft: 5,
+    paddingRight: 14,
+    paddingVertical: 5,
+    borderWidth: 1,
+    borderColor: '#DCE8FA',
+    shadowColor: '#0B3B91',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  voicePillListening: {
+    borderColor: 'rgba(255, 75, 110, 0.45)',
+    backgroundColor: '#FFF7F9',
   },
   orbWrap: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -251,40 +297,61 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     borderWidth: 2,
   },
-  ring1: { width: 46, height: 46 },
-  ring2: { width: 56, height: 56 },
+  ring1: { width: 44, height: 44 },
+  ring2: { width: 52, height: 52 },
   orb: {
     width: 36,
     height: 36,
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowColor: '#0052CC',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
   },
-  status: {
+  statusText: {
     flex: 1,
-    color: DS.textMuted,
-    fontSize: 12,
+    color: '#5B6B8A',
+    fontSize: 12.5,
     fontWeight: '500',
   },
-  speakBtn: {
+  statusListening: {
+    color: '#D9264E',
+    fontWeight: '600',
+  },
+  speakPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(79,142,247,0.25)',
-    backgroundColor: 'rgba(79,142,247,0.06)',
+    borderColor: '#D6E6FF',
+    shadowColor: '#0B3B91',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
   },
-  speakBtnText: {
-    color: DS.blue,
-    fontSize: 11,
+  speakPillActive: {
+    borderColor: 'rgba(255, 75, 110, 0.45)',
+    backgroundColor: '#FFF5F7',
+  },
+  speakText: {
+    color: '#0052CC',
+    fontSize: 13,
     fontWeight: '700',
+  },
+  disabled: {
+    opacity: 0.5,
+  },
+  pressed: {
+    opacity: 0.82,
+    transform: [{ scale: 0.98 }],
   },
 });

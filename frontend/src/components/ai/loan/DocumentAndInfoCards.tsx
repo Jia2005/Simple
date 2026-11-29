@@ -17,13 +17,17 @@ import {
   CheckCircle2,
   ChevronRight,
   FileText,
+  FileUp,
   Home,
   Image as ImageIcon,
+  Lock,
   Mail,
   MapPin,
   ShieldCheck,
+  UploadCloud,
   User,
   X,
+  Zap,
 } from 'lucide-react-native';
 
 const DS = {
@@ -252,6 +256,9 @@ export function PersonalDocumentUploadCard({
   const [aadhaarMasked, setAadhaarMasked] = useState<string>(props.aadhaar_masked || 'XXXX XXXX 4821');
   const [error, setError] = useState<string | null>(null);
   const [busyDoc, setBusyDoc] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<boolean>(
+    Boolean(props.masked_pan || props.aadhaar_demo_ack)
+  );
 
   const pickDoc = async (docType: 'pan' | 'aadhaar', mode: 'camera' | 'gallery' | 'file' | 'demo') => {
     setError(null);
@@ -311,98 +318,253 @@ export function PersonalDocumentUploadCard({
   const canSubmit = panOk && aadhaarAck && name.trim().length > 1;
 
   return (
-    <View style={cardStyles.card}>
-      <LinearGradient colors={[DS.navy, DS.accent]} style={cardStyles.header}>
-        <ShieldCheck size={18} color={DS.blue} />
-        <Text style={cardStyles.headerTitle}>Document Verification</Text>
-        <Text style={cardStyles.headerSub}>PAN + Aadhaar (Demo)</Text>
-      </LinearGradient>
-
-      <View style={cardStyles.body}>
-        {/* PAN */}
-        <DocSection
-          title="PAN Card"
-          subtitle="Upload, capture, or use demo document"
-          verified={panOk}
-          busy={busyDoc === 'pan'}
-          onCamera={() => void pickDoc('pan', 'camera')}
-          onGallery={() => void pickDoc('pan', 'gallery')}
-          onFile={() => void pickDoc('pan', 'file')}
-          onDemo={() => void pickDoc('pan', 'demo')}
-        />
-
-        <StyledInput
-          label="Applicant Name (from PAN)"
-          value={name}
-          onChange={setName}
-          placeholder="Full name as on PAN"
-          icon={<User size={14} color={DS.blue} />}
-        />
-        <StyledInput
-          label="PAN Number"
-          value={pan}
-          onChange={(v) => setPan(v.toUpperCase())}
-          placeholder="ABCDE1234F"
-          error={pan.length > 0 && !panOk}
-          autoCapitalize="characters"
-          icon={<FileText size={14} color={DS.blue} />}
-        />
-        {pan.length > 0 && !panOk && (
-          <Text style={cardStyles.errorText}>PAN must be in ABCDE1234F format</Text>
-        )}
-
-        <View style={cardStyles.divider} />
-
-        {/* Aadhaar */}
-        <DocSection
-          title="Aadhaar (Demo)"
-          subtitle="Synthetic/redacted demo document only — no real Aadhaar stored"
-          verified={aadhaarAck}
-          busy={busyDoc === 'aadhaar'}
-          onCamera={() => void pickDoc('aadhaar', 'camera')}
-          onGallery={() => void pickDoc('aadhaar', 'gallery')}
-          onFile={() => void pickDoc('aadhaar', 'file')}
-          onDemo={() => void pickDoc('aadhaar', 'demo')}
-        />
-
-        {aadhaarAck && (
-          <View style={cardStyles.verifiedRow}>
-            <CheckCircle2 size={14} color={DS.success} />
-            <Text style={cardStyles.verifiedText}>Aadhaar demo acknowledged · {aadhaarMasked}</Text>
+    <View style={docCardStyles.outer}>
+      {/* Top Document Verification Panel (Reference-inspired) */}
+      <LinearGradient
+        colors={['#E6F2FF', '#F3F8FF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={docCardStyles.heroPanel}
+      >
+        <View style={docCardStyles.heroRow}>
+          <View style={docCardStyles.docIconWrap}>
+            <FileUp size={28} color="#0066E6" strokeWidth={2} />
           </View>
-        )}
-
-        {error && (
-          <View style={cardStyles.errorBox}>
-            <X size={14} color={DS.error} />
-            <Text style={cardStyles.errorBoxText}>{error}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={docCardStyles.heroTitle}>Document Verification</Text>
+            <Text style={docCardStyles.heroSub}>
+              {panOk && aadhaarAck
+                ? 'PAN + Aadhaar ready to confirm'
+                : 'PAN + Aadhaar (Demo)'}
+            </Text>
           </View>
-        )}
+          {panOk && aadhaarAck && <CheckCircle2 size={20} color={DS.success} />}
+        </View>
 
         <Pressable
-          onPress={() => canSubmit && onConfirmDocuments({
-            applicant_name: name.trim(),
-            pan_number: pan.trim().toUpperCase(),
-            aadhaar_demo_ack: true,
-            aadhaar_masked: aadhaarMasked,
-          })}
-          style={[cardStyles.confirmBtn, !canSubmit && { opacity: 0.4 }]}
-          disabled={!canSubmit}
+          onPress={() => setExpanded((prev) => !prev)}
+          style={({ pressed }) => [
+            docCardStyles.uploadCtaWrap,
+            pressed && { opacity: 0.88, transform: [{ scale: 0.985 }] },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={expanded ? 'Hide document upload options' : 'Upload Documents'}
         >
           <LinearGradient
-            colors={canSubmit ? [DS.blue, '#3A77E8'] : ['#aaa', '#888']}
+            colors={['#1E88FF', '#0052CC']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
-            style={cardStyles.confirmBtnGrad}
+            style={docCardStyles.uploadCta}
           >
-            <Text style={cardStyles.confirmBtnText}>Confirm Documents & Continue</Text>
-            <ChevronRight size={16} color={DS.white} />
+            <UploadCloud size={18} color="#FFFFFF" strokeWidth={2.2} />
+            <Text style={docCardStyles.uploadCtaText}>
+              {expanded ? 'Hide Upload Options' : 'Upload Documents'}
+            </Text>
           </LinearGradient>
         </Pressable>
+      </LinearGradient>
+
+      {/* Expandable Full Upload & Verification Controls (preserves 100% existing functionality) */}
+      {expanded && (
+        <View style={cardStyles.body}>
+          {/* PAN */}
+          <DocSection
+            title="PAN Card"
+            subtitle="Upload, capture, or use demo document"
+            verified={panOk}
+            busy={busyDoc === 'pan'}
+            onCamera={() => void pickDoc('pan', 'camera')}
+            onGallery={() => void pickDoc('pan', 'gallery')}
+            onFile={() => void pickDoc('pan', 'file')}
+            onDemo={() => void pickDoc('pan', 'demo')}
+          />
+
+          <StyledInput
+            label="Applicant Name (from PAN)"
+            value={name}
+            onChange={setName}
+            placeholder="Full name as on PAN"
+            icon={<User size={14} color={DS.blue} />}
+          />
+          <StyledInput
+            label="PAN Number"
+            value={pan}
+            onChange={(v) => setPan(v.toUpperCase())}
+            placeholder="ABCDE1234F"
+            error={pan.length > 0 && !panOk}
+            autoCapitalize="characters"
+            icon={<FileText size={14} color={DS.blue} />}
+          />
+          {pan.length > 0 && !panOk && (
+            <Text style={cardStyles.errorText}>PAN must be in ABCDE1234F format</Text>
+          )}
+
+          <View style={cardStyles.divider} />
+
+          {/* Aadhaar */}
+          <DocSection
+            title="Aadhaar (Demo)"
+            subtitle="Synthetic/redacted demo document only — no real Aadhaar stored"
+            verified={aadhaarAck}
+            busy={busyDoc === 'aadhaar'}
+            onCamera={() => void pickDoc('aadhaar', 'camera')}
+            onGallery={() => void pickDoc('aadhaar', 'gallery')}
+            onFile={() => void pickDoc('aadhaar', 'file')}
+            onDemo={() => void pickDoc('aadhaar', 'demo')}
+          />
+
+          {aadhaarAck && (
+            <View style={cardStyles.verifiedRow}>
+              <CheckCircle2 size={14} color={DS.success} />
+              <Text style={cardStyles.verifiedText}>Aadhaar demo acknowledged · {aadhaarMasked}</Text>
+            </View>
+          )}
+
+          {error && (
+            <View style={cardStyles.errorBox}>
+              <X size={14} color={DS.error} />
+              <Text style={cardStyles.errorBoxText}>{error}</Text>
+            </View>
+          )}
+
+          <Pressable
+            onPress={() => canSubmit && onConfirmDocuments({
+              applicant_name: name.trim(),
+              pan_number: pan.trim().toUpperCase(),
+              aadhaar_demo_ack: true,
+              aadhaar_masked: aadhaarMasked,
+            })}
+            style={[cardStyles.confirmBtn, !canSubmit && { opacity: 0.45 }]}
+            disabled={!canSubmit}
+          >
+            <LinearGradient
+              colors={canSubmit ? ['#1E88FF', '#0052CC'] : ['#9BB6E0', '#87A4D4']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={cardStyles.confirmBtnGrad}
+            >
+              <Text style={cardStyles.confirmBtnText}>Confirm Documents & Continue</Text>
+              <ChevronRight size={16} color={DS.white} />
+            </LinearGradient>
+          </Pressable>
+        </View>
+      )}
+
+      {/* 3 Compact Trust Indicators */}
+      <View style={docCardStyles.trustRow}>
+        <View style={docCardStyles.trustItem}>
+          <ShieldCheck size={13} color="#0066E6" strokeWidth={2.2} />
+          <Text style={docCardStyles.trustText}>100% Secure</Text>
+        </View>
+        <View style={docCardStyles.trustSep} />
+        <View style={docCardStyles.trustItem}>
+          <Zap size={13} color="#0066E6" strokeWidth={2.2} />
+          <Text style={docCardStyles.trustText}>Fast Process</Text>
+        </View>
+        <View style={docCardStyles.trustSep} />
+        <View style={docCardStyles.trustItem}>
+          <Lock size={13} color="#0066E6" strokeWidth={2.2} />
+          <Text style={docCardStyles.trustText}>Your Data Safe</Text>
+        </View>
       </View>
     </View>
   );
 }
+
+const docCardStyles = StyleSheet.create({
+  outer: {
+    borderRadius: 18,
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E1ECFA',
+  },
+  heroPanel: {
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    paddingBottom: 14,
+    gap: 13,
+  },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 6,
+  },
+  docIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderWidth: 1,
+    borderColor: '#D4E6FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroTitle: {
+    color: '#061B5A',
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  heroSub: {
+    color: '#4E6285',
+    fontSize: 12.5,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  uploadCtaWrap: {
+    borderRadius: 999,
+    overflow: 'hidden',
+    shadowColor: '#0052CC',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.28,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  uploadCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+  },
+  uploadCtaText: {
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontWeight: '700',
+    letterSpacing: 0.1,
+  },
+  trustRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    backgroundColor: '#F8FBFF',
+    borderTopWidth: 1,
+    borderTopColor: '#EAF2FC',
+  },
+  trustItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  trustText: {
+    color: '#3B5074',
+    fontSize: 10.5,
+    fontWeight: '600',
+  },
+  trustSep: {
+    width: 1,
+    height: 12,
+    backgroundColor: '#D9E6F7',
+  },
+});
 
 // ─── EmploymentTypeSelectorCard ────────────────────────────────────────────────
 export function EmploymentTypeSelectorCard({
