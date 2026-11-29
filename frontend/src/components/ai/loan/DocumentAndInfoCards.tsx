@@ -644,8 +644,14 @@ export function EmploymentDetailsFormCard({
   onSubmit: (patch: Record<string, any>) => void;
 }) {
   const mode = props.mode || 'employment_combined';
-  const [empType, setEmpType] = useState<'SALARIED' | 'SELF_EMPLOYED'>(
-    props.employment_type === 'SELF_EMPLOYED' ? 'SELF_EMPLOYED' : 'SALARIED'
+  const [empType, setEmpType] = useState<'SALARIED' | 'SELF_EMPLOYED' | null>(
+    props.employment_type === 'SELF_EMPLOYED'
+      ? 'SELF_EMPLOYED'
+      : props.employment_type === 'SALARIED'
+        ? 'SALARIED'
+        : mode === 'employment_combined'
+          ? null
+          : 'SALARIED'
   );
   const isSalaried = empType === 'SALARIED';
 
@@ -665,7 +671,7 @@ export function EmploymentDetailsFormCard({
       if (!emailOk) return;
       patch.email = email.trim();
     }
-    if (mode === 'employment_combined') {
+    if (mode === 'employment_combined' && empType) {
       patch.employment_type = empType;
     }
     if (mode === 'employment' || mode === 'employment_combined' || mode === 'full') {
@@ -679,7 +685,10 @@ export function EmploymentDetailsFormCard({
 
   const empFieldsOk =
     Number(income.replace(/,/g, '')) > 0 &&
-    (isSalaried ? company.trim().length > 0 : bizName.trim().length > 0 && bizType.trim().length > 0);
+    empType !== null &&
+    (isSalaried
+      ? company.trim().length > 0
+      : bizName.trim().length > 0 && bizType.trim().length > 0);
 
   const isValid =
     mode === 'email_only'
@@ -735,7 +744,8 @@ export function EmploymentDetailsFormCard({
           </View>
         )}
 
-        {(mode === 'employment' || mode === 'employment_combined' || mode === 'full') && isSalaried && (
+        {(mode === 'employment' || mode === 'employment_combined' || mode === 'full') &&
+          empType !== null && isSalaried && (
           <StyledInput
             label="Employer / Company Name"
             value={company}
@@ -745,7 +755,8 @@ export function EmploymentDetailsFormCard({
           />
         )}
 
-        {(mode === 'employment' || mode === 'employment_combined' || mode === 'full') && !isSalaried && (
+        {(mode === 'employment' || mode === 'employment_combined' || mode === 'full') &&
+          empType !== null && !isSalaried && (
           <>
             <StyledInput
               label="Business Name"
@@ -764,7 +775,8 @@ export function EmploymentDetailsFormCard({
           </>
         )}
 
-        {(mode === 'employment' || mode === 'employment_combined' || mode === 'full') && (
+        {(mode === 'employment' || mode === 'employment_combined' || mode === 'full') &&
+          empType !== null && (
           <StyledInput
             label="Annual Income (₹)"
             value={income}

@@ -4,6 +4,23 @@ from fastapi.testclient import TestClient
 import pytest
 from app.main import app
 from app.services.loan_calculator import calculate_loan_breakdown, calculate_reducing_balance_emi
+from app.services.orchestrator import _parse_employment_type
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("I am self-employed", "SELF_EMPLOYED"),
+        ("I am employed at a company", "SALARIED"),
+        ("I run my own business", "SELF_EMPLOYED"),
+        ("मैं नौकरी करता हूँ", "SALARIED"),
+        ("मी स्वयंरोजगार आहे", "SELF_EMPLOYED"),
+        ("I am not self-employed", None),
+        ("I am a student", None),
+    ],
+)
+def test_parse_spoken_employment_type(message, expected):
+    assert _parse_employment_type(message) == expected
 
 
 def test_reducing_balance_emi_formula():

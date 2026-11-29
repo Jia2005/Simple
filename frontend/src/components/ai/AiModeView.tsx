@@ -1221,9 +1221,9 @@ export function AiModeView() {
     onRetryLastAction: lastRetryAction ?? undefined,
   };
 
-  const lastAssistantText = [...aiMessages]
+  const latestAssistantMessage = [...aiMessages]
     .reverse()
-    .find((m) => m.role === 'assistant')?.text;
+    .find((m) => m.role === 'assistant');
 
   const latestUiMessageId = [...aiMessages]
     .reverse()
@@ -1570,6 +1570,11 @@ export function AiModeView() {
         onChangeLanguage={setLanguage}
         onClose={() => setVoiceModeOpen(false)}
         onProcessVoiceTurn={handleLiveVoiceTurn}
+        assistantMessage={
+          latestAssistantMessage
+            ? { id: latestAssistantMessage.id, text: latestAssistantMessage.text }
+            : null
+        }
         components={liveVoiceComponents}
         registryCallbacks={registryCallbacks}
         componentsDisabled={thinking}

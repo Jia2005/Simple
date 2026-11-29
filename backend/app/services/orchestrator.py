@@ -15,6 +15,7 @@ from app.services.loan_workflow import (
     evaluate_workflow_state,
     recompute_financials_if_configured,
     record_event,
+    _msg,
 )
 from app.services.seed import DEMO_USER_ID
 
@@ -109,6 +110,46 @@ def _parse_amount_rupees(text: str) -> float | None:
     return None
 
 
+def _parse_employment_type(text: str) -> str | None:
+    normalized = text.lower()
+    self_employed_patterns = (
+        r"\bself[\s-]*employed\b",
+        r"\bfreelanc(?:er|ing)?\b",
+        r"\bentrepreneur\b",
+        r"\bbusiness owner\b",
+        r"\bown business\b",
+        r"\b(?:in|run|manage)\s+(?:my\s+)?business\b",
+        r"\bcontractor\b",
+        r"स्वयंरोजगार|स्वरोजगार|अपना व्यवसाय|खुद का व्यवसाय|व्यवसाय करता|व्यवसाय करती|धंदा|स्वतःचा व्यवसाय",
+    )
+    salaried_patterns = (
+        r"\bsalaried\b",
+        r"\bsalary\b",
+        r"(?<!self-)(?<!self )\bemployed\b",
+        r"\bemployee\b",
+        r"\bjob\b",
+        r"\bwork(?:ing)? (?:for|at)\b",
+        r"वेतनभोगी|नौकरी|नोकरी|पगारदार|पगारावर",
+    )
+    negative_prefix = re.compile(
+        r"(?:\bnot\b|\bnever\b|\bdon't\b|\bdo not\b|नहीं|नाही)\s*$"
+    )
+
+    def has_positive_match(patterns: tuple[str, ...]) -> bool:
+        for pattern in patterns:
+            for match in re.finditer(pattern, normalized):
+                prefix = normalized[max(0, match.start() - 24):match.start()]
+                if not negative_prefix.search(prefix):
+                    return True
+        return False
+
+    self_employed = has_positive_match(self_employed_patterns)
+    salaried = has_positive_match(salaried_patterns)
+    if self_employed == salaried:
+        return None
+    return "SELF_EMPLOYED" if self_employed else "SALARIED"
+
+
 def _apply_natural_language_edit(
     db: Session,
     app: PersonalLoanApplication,
@@ -127,11 +168,13 @@ def _apply_natural_language_edit(
             "Return ONLY JSON with keys:\n"
             '{"updates": {"requested_amount": number|null, "tenure_months": number|null, '
             '"email": string|null, "residential_address": string|null, "pin_code": string|null, '
-            '"loan_purpose": string|null, "employer_name": string|null, "business_name": string|null, '
+            '"loan_purpose": string|null, "employment_type": "SALARIED"|"SELF_EMPLOYED"|null, '
+            '"employer_name": string|null, "business_name": string|null, "business_type": string|null, '
             '"annual_income": number|null}, '
             '"missing_value_field": "email"|"address"|"purpose"|null}\n'
             "Rules:\n"
             "- Convert lakhs (e.g. 1.5 lakh -> 150000).\n"
+            "- Understand English, Hindi, or Marathi. Employment type must be exactly SALARIED or SELF_EMPLOYED.\n"
             "- Only populate fields explicitly changed by the user; leave others null.\n"
             "- If the user asks to change email/address/purpose WITHOUT giving the new value, set missing_value_field."
         ),
@@ -173,6 +216,11 @@ def _apply_natural_language_edit(
                 app.loan_purpose = updates["loan_purpose"].strip()
                 updated_fields.append(f"loan purpose to {app.loan_purpose}")
 
+            employment_type = _parse_employment_type(message)
+            if employment_type and employment_type != app.employment_type:
+                app.employment_type = employment_type
+                updated_fields.append("employment type")
+
             if isinstance(updates.get("employer_name"), str) and updates["employer_name"].strip():
                 app.employer_name = updates["employer_name"].strip()
                 updated_fields.append("employer name")
@@ -180,6 +228,10 @@ def _apply_natural_language_edit(
             if isinstance(updates.get("business_name"), str) and updates["business_name"].strip():
                 app.business_name = updates["business_name"].strip()
                 updated_fields.append("business name")
+
+            if isinstance(updates.get("business_type"), str) and updates["business_type"].strip():
+                app.business_type = updates["business_type"].strip()
+                updated_fields.append("business type")
 
             if isinstance(updates.get("annual_income"), (int, float)) and float(updates["annual_income"]) > 0:
                 app.annual_income = float(updates["annual_income"])
@@ -200,9 +252,21 @@ def _apply_natural_language_edit(
                 db.commit()
                 return True, "Sure, pick or type your updated loan purpose below."
 
+    income_context = any(
+        word in q for word in ("income", "salary", "earn", "annual", "उत्पन्न", "आय")
+    )
+    if income_context and not any(field.startswith("annual income") for field in updated_fields):
+        income = _parse_amount_rupees(message)
+        if income and income > 0:
+            app.annual_income = income
+            updated_fields.append(f"annual income to ₹{int(income):,}")
+
     # 2. Deterministic regex fallback if AI returned nothing
     if not updated_fields:
-        if any(w in q for w in ("amount", "loan", "lakh", "lac", "₹", "राशि", "रक्कम")) and not ("tenure" in q or "month" in q):
+        if (
+            any(w in q for w in ("amount", "loan", "₹", "राशि", "रक्कम"))
+            or ("lakh" in q or "lac" in q or "लाख" in q) and not income_context
+        ) and not ("tenure" in q or "month" in q):
             amt = _parse_amount_rupees(message)
             if amt is not None:
                 try:
@@ -212,6 +276,11 @@ def _apply_natural_language_edit(
                 app.requested_amount = amt
                 recompute_financials_if_configured(db, app)
                 updated_fields.append(f"loan amount to ₹{int(amt):,}")
+
+        employment_type = _parse_employment_type(message)
+        if employment_type and employment_type != app.employment_type:
+            app.employment_type = employment_type
+            updated_fields.append("employment type")
 
         tenure_match = re.search(r"\b(6|12|18|24|36)\s*(?:month|months|mo|महीने|महिने)?\b", q)
         if tenure_match and any(w in q for w in ("month", "tenure", "instead", "महीने", "महिने", "अवधि")):
@@ -429,7 +498,38 @@ def process_conversation_turn(
                 "requires_user_input": True,
             }
     elif intent == "CONTINUE_PERSONAL_LOAN" and active_app:
-        wf = evaluate_workflow_state(db, active_app, language=language)
+        if active_app.workflow_step == "APPLICANT_INFO":
+            if active_app.email and not active_app.employment_type:
+                employment_type = _parse_employment_type(message)
+                if employment_type:
+                    active_app.employment_type = employment_type
+                    record_event(
+                        db,
+                        active_app.id,
+                        "FIELD_UPDATED_VOICE",
+                        active_app.workflow_step,
+                        active_app.workflow_step,
+                        {"fields": ["employment type"]},
+                    )
+                    db.commit()
+                    if re.search(
+                        r"\d|lakh|lac|income|earn|company|business|employer|"
+                        r"उत्पन्न|आय|कमाता|कमाती|कंपनी|व्यवसाय",
+                        message,
+                        re.IGNORECASE,
+                    ):
+                        _apply_natural_language_edit(db, active_app, message, language)
+            else:
+                _apply_natural_language_edit(db, active_app, message, language)
+
+        wf = evaluate_workflow_state(
+            db,
+            active_app,
+            language=language,
+            use_ai=active_app.workflow_step != "APPLICANT_INFO",
+        )
+        if active_app.email and not active_app.employment_type:
+            wf["assistant_message"] = _msg(language, "employment_type")
         conv.workflow_state = wf["workflow_state"]
         db.commit()
         result = {

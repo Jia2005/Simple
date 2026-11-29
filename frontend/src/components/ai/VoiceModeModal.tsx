@@ -60,6 +60,7 @@ interface VoiceModeModalProps {
     spokenText: string,
     language: AppLanguage
   ) => Promise<VoiceTurnResult | null>;
+  assistantMessage: { id: string; text: string } | null;
   components: UiComponentPayload[];
   registryCallbacks: RegistryCallbacks;
   componentsDisabled?: boolean;
@@ -104,6 +105,7 @@ export function VoiceModeModal({
   onChangeLanguage,
   onClose,
   onProcessVoiceTurn,
+  assistantMessage,
   components,
   registryCallbacks,
   componentsDisabled = false,
@@ -126,6 +128,9 @@ export function VoiceModeModal({
   const playbackFinishedRef = useRef<(() => void) | null>(null);
   const voiceTurnIndexRef = useRef(0);
   const turnGenerationRef = useRef(0);
+  const voiceTurnInProgressRef = useRef(false);
+  const lastAssistantMessageIdRef = useRef<string | null>(null);
+  const wasVisibleRef = useRef(false);
   const onErrorRef = useRef(onError);
   const onProcessVoiceTurnRef = useRef(onProcessVoiceTurn);
   const onChangeLanguageRef = useRef(onChangeLanguage);
@@ -153,6 +158,17 @@ export function VoiceModeModal({
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+
+  useEffect(() => {
+    if (!visible) {
+      wasVisibleRef.current = false;
+      return;
+    }
+    if (!wasVisibleRef.current) {
+      wasVisibleRef.current = true;
+      lastAssistantMessageIdRef.current = assistantMessage?.id ?? null;
+    }
+  }, [assistantMessage?.id, visible]);
 
   useEffect(() => {
     if (!pendingPlayback || !playerStatus.isLoaded || !activeSessionRef.current) return;
@@ -284,6 +300,52 @@ export function VoiceModeModal({
     playAssistantSpeechRef.current = playAssistantSpeech;
   }, [playAssistantSpeech, startListening]);
 
+  const speakExternalAssistantMessage = useCallback(async (text: string) => {
+    if (!activeSessionRef.current || !text.trim()) return;
+    turnGenerationRef.current += 1;
+    playbackFinishedRef.current?.();
+    playbackFinishedRef.current = null;
+    if (recorderState.isRecording) {
+      await recorder.stop();
+    }
+    try {
+      player.pause();
+    } catch {
+      // The player may already be stopped.
+    }
+    setPendingPlayback(false);
+    const speechLanguage = getTextLanguage(text, languageRef.current);
+    languageRef.current = speechLanguage;
+    if (speechLanguage !== language) {
+      onChangeLanguageRef.current?.(speechLanguage);
+    }
+    setAiCaption(text);
+    stateRef.current = 'thinking';
+    setState('thinking');
+    setStatusNote('One moment — let me guide you through this step…');
+    await playAssistantSpeechRef.current(text, speechLanguage);
+  }, [language, player, recorder, recorderState.isRecording]);
+
+  useEffect(() => {
+    if (!visible || !activeSessionRef.current || !assistantMessage) return;
+    if (assistantMessage.id === lastAssistantMessageIdRef.current) return;
+    lastAssistantMessageIdRef.current = assistantMessage.id;
+    const text = assistantMessage.text.trim();
+    if (
+      !text ||
+      voiceTurnInProgressRef.current ||
+      text === aiCaption.trim()
+    ) return;
+    void speakExternalAssistantMessage(text).catch((error) => {
+      if (!activeSessionRef.current) return;
+      const message = error instanceof Error ? error.message : 'Voice response failed.';
+      stateRef.current = 'idle';
+      setState('idle');
+      setStatusNote(message);
+      onErrorRef.current?.(message);
+    });
+  }, [aiCaption, assistantMessage, speakExternalAssistantMessage, visible]);
+
   const getNaturalLeadIn = useCallback((
     spoken: string,
     turnIndex: number,
@@ -366,6 +428,7 @@ export function VoiceModeModal({
     setStatusNote('I’m on it…');
     const leadIn = getNaturalLeadIn(text, voiceTurnIndexRef.current++, turnLanguage);
     setAiCaption(leadIn.trim());
+    voiceTurnInProgressRef.current = true;
 
     try {
       let replyFailed = false;
@@ -411,6 +474,8 @@ export function VoiceModeModal({
       stateRef.current = 'idle';
       setState('idle');
       onErrorRef.current?.(error instanceof Error ? error.message : 'Voice response failed.');
+    } finally {
+      voiceTurnInProgressRef.current = false;
     }
   }, [getNaturalLeadIn]);
 

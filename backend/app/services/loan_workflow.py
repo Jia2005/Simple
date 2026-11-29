@@ -306,7 +306,10 @@ def _evaluate_workflow_state_core(
         _log_transition(db, app.id, prev_step, app.workflow_step)
         return {
             "workflow_state": "APPLICANT_INFO",
-            "assistant_message": _msg(language, "employment_details"),
+            "assistant_message": _msg(
+                language,
+                "employment_details" if app.employment_type else "employment_type",
+            ),
             "ui_components": [
                 {
                     "id": f"empform-{app.id}",
@@ -314,7 +317,7 @@ def _evaluate_workflow_state_core(
                     "props": {
                         "application_id": app.id,
                         "mode": "employment_combined",
-                        "employment_type": app.employment_type or "SALARIED",
+                        "employment_type": app.employment_type,
                         "email": app.email or "",
                         "employer_name": app.employer_name or "",
                         "business_name": app.business_name or "",

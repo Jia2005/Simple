@@ -488,6 +488,7 @@ function renderComponent(
     case 'employment_details_form':
       return (
         <EmploymentDetailsFormCard
+          key={`${component.id}-${props.employment_type ?? 'unselected'}`}
           props={props}
           onSubmit={(patch) => callbacks.onPatchLoan(patch, 'Saved applicant details')}
         />
