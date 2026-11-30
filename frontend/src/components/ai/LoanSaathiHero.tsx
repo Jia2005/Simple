@@ -18,7 +18,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { Sparkles, Store, Trash2, User } from 'lucide-react-native';
+import { Sparkles, Trash2 } from 'lucide-react-native';
 import { haptics } from '@/utils/haptics';
 
 interface LoanSaathiHeroProps {
@@ -211,70 +211,8 @@ export function LoanSaathiHero({
           <LoanSaathiMascot />
         </View>
 
-        {/* Bottom Controls: Customer / Merchant Segmented Toggle + Clear Chat */}
-        <View style={styles.controlsRow}>
-          <View style={styles.segmentWrap}>
-            <Pressable
-              onPress={() => {
-                haptics.light();
-                onChangeLoanMode('customer');
-              }}
-              style={({ pressed }) => [
-                styles.segmentBtn,
-                loanMode === 'customer' && styles.segmentBtnActive,
-                pressed && styles.pressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: loanMode === 'customer' }}
-              accessibilityLabel="Customer loan mode"
-            >
-              <User
-                size={14}
-                strokeWidth={2.2}
-                color={loanMode === 'customer' ? '#062068' : 'rgba(255,255,255,0.85)'}
-              />
-              <Text
-                style={[
-                  styles.segmentText,
-                  loanMode === 'customer' && styles.segmentTextActive,
-                ]}
-              >
-                Customer
-              </Text>
-            </Pressable>
-
-            <View style={styles.segmentDivider} />
-
-            <Pressable
-              onPress={() => {
-                haptics.light();
-                onChangeLoanMode('merchant');
-              }}
-              style={({ pressed }) => [
-                styles.segmentBtn,
-                loanMode === 'merchant' && styles.segmentBtnActive,
-                pressed && styles.pressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: loanMode === 'merchant' }}
-              accessibilityLabel="Merchant loan mode"
-            >
-              <Store
-                size={14}
-                strokeWidth={2.2}
-                color={loanMode === 'merchant' ? '#062068' : 'rgba(255,255,255,0.85)'}
-              />
-              <Text
-                style={[
-                  styles.segmentText,
-                  loanMode === 'merchant' && styles.segmentTextActive,
-                ]}
-              >
-                Merchant
-              </Text>
-            </Pressable>
-          </View>
-
+        {/* Bottom Controls: Clear Chat (Customer mode by default) */}
+        <View style={[styles.controlsRow, { justifyContent: 'flex-end' }]}>
           <Pressable
             onPress={() => {
               haptics.light();

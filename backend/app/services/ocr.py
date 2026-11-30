@@ -206,10 +206,11 @@ def extract_fields_with_vision(doc_type: str, filename: str, content: bytes) -> 
                     logger.warning("OpenRouter Vision HTTP %s in %dms: %s", resp.status_code, ms, resp.text[:200])
                     continue
                 raw = resp.json()["choices"][0]["message"]["content"].strip()
-                # Strip markdown fences if model wraps JSON
+                # Extract JSON object even if model wraps it in markdown fences or prose
                 raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL).strip()
-                if raw:
-                    parsed = json.loads(raw)
+                m_json = re.search(r"\{[\s\S]*\}", raw)
+                if m_json:
+                    parsed = json.loads(m_json.group(0))
                     logger.info("Vision OCR succeeded via OpenRouter (%s) in %dms", OPENROUTER_VISION_MODEL, ms)
                     break
             except Exception as exc:

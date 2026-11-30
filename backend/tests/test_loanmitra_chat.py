@@ -111,3 +111,45 @@ def test_11_conversational_e2e_scenarios():
     assert del_res["deleted"] is True
     r12 = post_loanmitra_chat(LoanMitraChatRequest(conversation_id=conv_id, customer_id=cid, message="I need a personal loan", use_llm=False))
     assert r12["journey_stage"] == "awaiting_amount"
+
+    # 13. Spoken word amount ("two lakh rupees") + purpose in one sentence -> kyc_pending directly
+    conv_voice = f"e2e_voice_{uuid.uuid4().hex[:8]}"
+    rv = post_loanmitra_chat(LoanMitraChatRequest(
+        conversation_id=conv_voice,
+        customer_id=cid,
+        message="I want to opt for a personal loan for my sister's wedding. I am looking for two lakh rupees.",
+        use_llm=False,
+    ))
+    assert rv["journey_stage"] == "kyc_pending"
+    assert "200,000" in rv["message"]
+    assert any(c["type"] == "kyc_pan_aadhaar_card" for c in rv["components"])
+
+    # 14. Voice KYC confirmation without action_id advances cleanly to consent_pending (no hallucination)
+    rv2 = post_loanmitra_chat(LoanMitraChatRequest(
+        conversation_id=conv_voice,
+        customer_id=cid,
+        message="I have uploaded my details",
+        use_llm=False,
+    ))
+    assert rv2["intent"] == "submit_kyc"
+    assert rv2["journey_stage"] in ("consent_pending", "existing_loan_detected")
+
+    # 15. Customized offer -> bank_pending -> selfie_pending -> handoff via voice/actions
+    post_loanmitra_chat(LoanMitraChatRequest(conversation_id=conv_voice, customer_id=cid, message="Grant consent", action_id="grant_consent", use_llm=False))
+    post_loanmitra_chat(LoanMitraChatRequest(conversation_id=conv_voice, customer_id=cid, message="Estimate capacity", action_id="estimate_capacity", use_llm=False))
+    rv_bank = post_loanmitra_chat(LoanMitraChatRequest(conversation_id=conv_voice, customer_id=cid, message="Go with customized offer", action_id="proceed_customized_offer", use_llm=False))
+    assert rv_bank["journey_stage"] == "bank_pending"
+    assert any(c["type"] == "bank_account_selector" for c in rv_bank["components"])
+    rv_selfie = post_loanmitra_chat(LoanMitraChatRequest(conversation_id=conv_voice, customer_id=cid, message="Use my primary account", use_llm=False))
+    assert rv_selfie["journey_stage"] == "selfie_pending"
+    assert any(c["type"] == "selfie_kyc_card" for c in rv_selfie["components"])
+    rv_done = post_loanmitra_chat(LoanMitraChatRequest(conversation_id=conv_voice, customer_id=cid, message="Done", use_llm=False))
+    assert rv_done["journey_stage"] == "handoff"
+    disp_v = next(c for c in rv_done["components"] if c["type"] == "disbursement_success")
+    assert disp_v["data"]["bank_name"] == "HDFC Bank"
+    assert disp_v["data"]["sanctioned_amount"] == 200000.0
+
+    # 16. "Thank you" -> farewell intent
+    rv_bye = post_loanmitra_chat(LoanMitraChatRequest(conversation_id=conv_voice, customer_id=cid, message="Thank you", use_llm=False))
+    assert rv_bye["intent"] == "farewell"
+    assert "You're welcome" in rv_bye["message"]

@@ -24,6 +24,7 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import Animated, {
+  FadeInUp,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -48,6 +49,8 @@ import {
 } from '@/services/loanApi';
 import { haptics } from '@/utils/haptics';
 import { DynamicComponentRegistry, type RegistryCallbacks } from './DynamicComponentRegistry';
+import { LoanMitraDynamicComponents } from './LoanMitraDynamicComponents';
+import type { DynamicComponentItem } from '@/services/loanMitraApi';
 
 type LiveVoiceState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'muted';
 
@@ -62,6 +65,9 @@ interface VoiceModeModalProps {
   ) => Promise<VoiceTurnResult | null>;
   assistantMessage: { id: string; text: string } | null;
   components: UiComponentPayload[];
+  dynamicComponents?: DynamicComponentItem[];
+  onDynamicAction?: (actionId: string, label: string) => Promise<string | null> | void;
+  onSelectOfferAudit?: (offerId: string) => Promise<string | null> | void;
   registryCallbacks: RegistryCallbacks;
   componentsDisabled?: boolean;
   onError?: (msg: string) => void;
@@ -107,6 +113,9 @@ export function VoiceModeModal({
   onProcessVoiceTurn,
   assistantMessage,
   components,
+  dynamicComponents = [],
+  onDynamicAction,
+  onSelectOfferAudit,
   registryCallbacks,
   componentsDisabled = false,
   onError,
@@ -115,6 +124,7 @@ export function VoiceModeModal({
   const [muted, setMuted] = useState(false);
   const [userCaption, setUserCaption] = useState('');
   const [aiCaption, setAiCaption] = useState('Hi! I’m LoanSaathi. What can I help you with today?');
+  const [displayedAiCaption, setDisplayedAiCaption] = useState('Hi! I’m LoanSaathi. What can I help you with today?');
   const [statusNote, setStatusNote] = useState('Tap the orb or start speaking');
   const [pendingPlayback, setPendingPlayback] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -122,6 +132,7 @@ export function VoiceModeModal({
 
   const activeSessionRef = useRef(false);
   const mutedRef = useRef(false);
+  const autoMutedForResponseRef = useRef(false);
   const stateRef = useRef<LiveVoiceState>('idle');
   const silenceTicksRef = useRef(0);
   const heardSpeechRef = useRef(false);
@@ -136,14 +147,16 @@ export function VoiceModeModal({
   const onErrorRef = useRef(onError);
   const onProcessVoiceTurnRef = useRef(onProcessVoiceTurn);
   const onChangeLanguageRef = useRef(onChangeLanguage);
+  const onCloseRef = useRef(onClose);
   const languageRef = useRef(language);
 
   useEffect(() => {
     onErrorRef.current = onError;
     onProcessVoiceTurnRef.current = onProcessVoiceTurn;
     onChangeLanguageRef.current = onChangeLanguage;
+    onCloseRef.current = onClose;
     languageRef.current = language;
-  }, [language, onChangeLanguage, onError, onProcessVoiceTurn]);
+  }, [language, onChangeLanguage, onClose, onError, onProcessVoiceTurn]);
 
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
@@ -186,6 +199,27 @@ export function VoiceModeModal({
       speechPlaybackStartedRef.current = true;
     }
   }, [playerStatus.playing, state]);
+
+  // Word-by-word ChatGPT-style streaming subtitles
+  useEffect(() => {
+    const words = aiCaption.trim().split(/\s+/).filter(Boolean);
+    if (words.length <= 1) {
+      setDisplayedAiCaption(aiCaption);
+      return;
+    }
+    setDisplayedAiCaption(words[0]);
+    let idx = 1;
+    const timer = setInterval(() => {
+      idx += 1;
+      if (idx >= words.length) {
+        setDisplayedAiCaption(aiCaption);
+        clearInterval(timer);
+      } else {
+        setDisplayedAiCaption(words.slice(0, idx).join(' '));
+      }
+    }, 48);
+    return () => clearInterval(timer);
+  }, [aiCaption]);
 
   // Orb animations
   const orbScale = useSharedValue(1);
@@ -326,6 +360,9 @@ export function VoiceModeModal({
     setPendingPlayback(false);
     const speechLanguage = languageRef.current;
     languageRef.current = speechLanguage;
+    autoMutedForResponseRef.current = true;
+    setMuted(true);
+    mutedRef.current = true;
     setAiCaption(text);
     stateRef.current = 'thinking';
     setState('thinking');
@@ -472,6 +509,26 @@ export function VoiceModeModal({
       }
 
       setAiCaption(reply.text);
+      const isFarewell = /you'?re welcome|best of luck|take care/i.test(reply.text);
+      if (isFarewell) {
+        autoMutedForResponseRef.current = false;
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, 6000);
+          playbackFinishedRef.current = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+          void playAssistantSpeechRef.current(reply.text, turnLanguage).catch(() => {
+            clearTimeout(timer);
+            playbackFinishedRef.current = null;
+            resolve();
+          });
+        });
+        if (activeSessionRef.current) {
+          onCloseRef.current();
+        }
+        return;
+      }
       await playAssistantSpeechRef.current(reply.text, turnLanguage);
     } catch (error) {
       if (!activeSessionRef.current) return;
@@ -491,6 +548,10 @@ export function VoiceModeModal({
     stateRef.current = 'thinking';
     setState('thinking');
     setStatusNote('Processing your voice…');
+    // Dynamically mute mic while AI response is loading & speaking
+    autoMutedForResponseRef.current = true;
+    setMuted(true);
+    mutedRef.current = true;
     try {
       await recorder.stop();
       const uri = recorder.uri;
@@ -501,7 +562,7 @@ export function VoiceModeModal({
         return;
       }
 
-      const stt = await transcribeVoiceAudio(uri, 'auto');
+      const stt = await transcribeVoiceAudio(uri, languageRef.current);
       if (!activeSessionRef.current) return;
 
       const spoken = stt.text?.trim();
@@ -515,20 +576,8 @@ export function VoiceModeModal({
         return;
       }
 
-      let turnLanguage = languageRef.current;
-      if (!voiceLanguageLockedRef.current) {
-        const preferredLanguage = languageRef.current;
-        turnLanguage = getDetectedLanguage(
-          stt.language_code,
-          spoken,
-          preferredLanguage
-        );
-        languageRef.current = turnLanguage;
-        voiceLanguageLockedRef.current = true;
-        if (turnLanguage !== preferredLanguage) {
-          onChangeLanguageRef.current?.(turnLanguage);
-        }
-      }
+      // Stick strictly to the user-selected language unless the user taps a language pill
+      const turnLanguage = languageRef.current;
       setUserCaption(spoken);
       await processUserTurn(spoken, turnLanguage);
     } catch (error) {
@@ -618,6 +667,11 @@ export function VoiceModeModal({
       resolve();
       return;
     }
+    if (autoMutedForResponseRef.current) {
+      autoMutedForResponseRef.current = false;
+      setMuted(false);
+      mutedRef.current = false;
+    }
     if (!mutedRef.current) {
       void startListening();
     } else {
@@ -703,12 +757,24 @@ export function VoiceModeModal({
     setMuted(nextMuted);
     mutedRef.current = nextMuted;
     if (nextMuted) {
+      autoMutedForResponseRef.current = false;
       if (recorderState.isRecording) {
         await recorder.stop().catch(() => undefined);
       }
       setState('muted');
       setStatusNote('Microphone muted');
     } else {
+      // Unmuting interrupts any in-flight loading/streaming/speech and listens for new request
+      autoMutedForResponseRef.current = false;
+      turnGenerationRef.current += 1;
+      playbackFinishedRef.current?.();
+      playbackFinishedRef.current = null;
+      setPendingPlayback(false);
+      try {
+        player.pause();
+      } catch {
+        // ignore
+      }
       void startListening();
     }
   };
@@ -881,49 +947,48 @@ export function VoiceModeModal({
                 )}
                 <View style={styles.captionBlock}>
                   <Text style={styles.captionRoleAi}>LoanSaathi AI</Text>
-                  <Text style={styles.captionAi}>{aiCaption}</Text>
+                  <Text style={styles.captionAi}>{displayedAiCaption}</Text>
                 </View>
               </View>
 
+              {dynamicComponents.length > 0 && (
+                <Animated.View entering={FadeInUp.duration(320)} style={styles.inCallComponent}>
+                  <LoanMitraDynamicComponents
+                    components={dynamicComponents}
+                    disabled={componentsDisabled || state === 'thinking'}
+                    onUploadFile={registryCallbacks.onUploadFile}
+                    onAction={(actionId, label) => {
+                      if (!onDynamicAction) return;
+                      setUserCaption(label);
+                      void Promise.resolve(onDynamicAction(actionId, label)).then((replyText) => {
+                        if (replyText && activeSessionRef.current) {
+                          void speakExternalAssistantMessage(replyText);
+                        }
+                      });
+                    }}
+                    onSimulateChange={() => undefined}
+                    onSelectOfferAudit={(oid) => {
+                      if (!onSelectOfferAudit) return;
+                      void Promise.resolve(onSelectOfferAudit(oid)).then((replyText) => {
+                        if (replyText && activeSessionRef.current) {
+                          void speakExternalAssistantMessage(replyText);
+                        }
+                      });
+                    }}
+                  />
+                </Animated.View>
+              )}
+
               {components.map((component) => (
-                <View key={component.id} style={styles.inCallComponent}>
+                <Animated.View key={component.id} entering={FadeInUp.duration(320)} style={styles.inCallComponent}>
                   <DynamicComponentRegistry
                     component={component}
                     callbacks={registryCallbacks}
                     disabled={componentsDisabled || state === 'thinking'}
                   />
-                </View>
+                </Animated.View>
               ))}
             </ScrollView>
-
-            <View style={styles.composerRow}>
-              <TextInput
-                value={manualInput}
-                onChangeText={setManualInput}
-                onFocus={handleComposerFocus}
-                onSubmitEditing={handleSendText}
-                placeholder="Type a message or customer detail…"
-                placeholderTextColor="#64748B"
-                returnKeyType="send"
-                editable={state !== 'thinking' && !componentsDisabled}
-                style={styles.composerInput}
-                accessibilityLabel="Type a message during the voice call"
-              />
-              <Pressable
-                onPress={handleSendText}
-                disabled={!manualInput.trim() || state === 'thinking' || componentsDisabled}
-                style={({ pressed }) => [
-                  styles.sendButton,
-                  (!manualInput.trim() || state === 'thinking' || componentsDisabled) &&
-                    styles.sendButtonDisabled,
-                  pressed && styles.pressed,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="Send typed message"
-              >
-                <Send size={18} color="#FFFFFF" strokeWidth={2.2} />
-              </Pressable>
-            </View>
 
             <View style={styles.bottomControls}>
               <Pressable

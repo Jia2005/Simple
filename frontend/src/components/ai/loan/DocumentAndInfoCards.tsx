@@ -280,7 +280,7 @@ export function PersonalDocumentUploadCard({
       if (mode === 'camera') {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
         if (!perm.granted) { setError('Camera permission denied. Use Gallery, File Upload, or Demo.'); setBusyDoc(null); return; }
-        const res = await ImagePicker.launchCameraAsync({ quality: 0.7 });
+        const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 });
         if (res.canceled || !res.assets?.[0]) { setBusyDoc(null); return; }
         uri = res.assets[0].uri;
         fileName = res.assets[0].fileName || fileName;
@@ -299,13 +299,23 @@ export function PersonalDocumentUploadCard({
         mimeType = res.assets[0].mimeType || 'application/pdf';
       }
 
+      if (mode !== 'file' && !/\.(png|jpe?g|webp)$/i.test(fileName)) {
+        fileName = `${docType}_capture.jpg`;
+        mimeType = 'image/jpeg';
+      }
+
       const extracted = await onUploadFile(docType, uri, fileName, mimeType);
+      if (!extracted) {
+        setError(`Could not extract ${docType.toUpperCase()} details. Please retry with a clearer photo or enter manually.`);
+        setBusyDoc(null);
+        return;
+      }
       if (docType === 'pan') {
-        if (extracted?.name) setName(extracted.name);
-        if (extracted?.pan_number) setPan(String(extracted.pan_number).toUpperCase());
+        if (extracted.name) setName(extracted.name);
+        if (extracted.pan_number) setPan(String(extracted.pan_number).toUpperCase());
       } else {
         setAadhaarAck(true);
-        setAadhaarMasked(extracted?.aadhaar_number || 'XXXX XXXX 4821');
+        setAadhaarMasked(extracted.aadhaar_number || 'XXXX XXXX 4821');
       }
     } catch {
       setError(`Could not process ${docType.toUpperCase()} document. Try Demo Doc or correct the field below.`);

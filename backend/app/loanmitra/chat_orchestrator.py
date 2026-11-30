@@ -129,6 +129,58 @@ def _get_conv(conversation_id: str, customer_id: str) -> dict[str, Any]:
     return _CONVERSATIONS[conversation_id]
 
 
+_WORD_NUMS = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+    "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+}
+_WORD_SCALES = {
+    "hundred": 100,
+    "thousand": 1000,
+    "k": 1000,
+    "lakh": 100000,
+    "lakhs": 100000,
+    "lac": 100000,
+    "lacs": 100000,
+    "crore": 10000000,
+    "crores": 10000000,
+}
+
+
+def _extract_spoken_amount(text: str) -> float | None:
+    low = re.sub(r"[,₹]", " ", text.lower())
+    low = re.sub(r"\band\s+a\s+half\b", " .5 ", low)
+    low = re.sub(r"\bhalf\b", " .5 ", low)
+    tokens = re.findall(r"[a-z]+|\d+(?:\.\d+)?|\.\d+", low)
+    total = 0.0
+    current = 0.0
+    matched_scale = False
+    for tok in tokens:
+        if re.fullmatch(r"\d+(?:\.\d+)?|\.\d+", tok):
+            current += float(tok)
+        elif tok in _WORD_NUMS:
+            current += _WORD_NUMS[tok]
+        elif tok in _WORD_SCALES:
+            scale = _WORD_SCALES[tok]
+            if current == 0:
+                current = 1.0
+            total += current * scale
+            current = 0.0
+            matched_scale = True
+        elif tok in ("a", "an", "and"):
+            continue
+        else:
+            if matched_scale:
+                break
+            total = 0.0
+            current = 0.0
+    val = total + current
+    return val if matched_scale and val >= 1000 else None
+
+
 def _extract_amount(text: str) -> float | None:
     cleaned = re.sub(r"\b[A-Z]{5}\d{4}[A-Z]\b", " ", text, flags=re.I)
     cleaned = re.sub(r"\b(?:XXXX[\s-]?){2}\d{4}\b", " ", cleaned, flags=re.I)
@@ -142,7 +194,7 @@ def _extract_amount(text: str) -> float | None:
     m_num = re.search(r"(?:rs\.?|₹|inr)?\s*\b(\d[\d,]{2,})\b", cleaned, re.I)
     if m_num:
         return float(m_num.group(1).replace(",", ""))
-    return None
+    return _extract_spoken_amount(cleaned)
 
 
 def _extract_tenure(text: str) -> int | None:
@@ -237,28 +289,32 @@ def _classify_conversational_intent(
             return "paytm_policy_question"
         return "general_financial_question"
 
+    # Farewell / thank-you → end session (word-boundary safe so "ty" doesn't match "capacity")
+    if (
+        q in ("ty", "thx", "bye", "goodbye")
+        or any(k in q for k in ("thank you", "thanks", "thank u", "that's all", "all done"))
+        or re.search(r"\b(?:bye|goodbye|thx)\b", q)
+    ):
+        return "farewell"
+
     # Greetings / acknowledgements (NEVER trigger RAG)
-    if q in ("hi", "hello", "hey", "hii", "hlo", "good morning", "good afternoon", "good evening", "thanks", "thank you", "thx", "ty"):
+    if q in ("hi", "hello", "hey", "hii", "hlo", "good morning", "good afternoon", "good evening"):
         return "greeting_or_ack"
 
     # Natural-language "no / skip" inside assessment choice
     if q in ("no", "nope", "nah", "skip") and stage in ("existing_loan_detected", "assessment", "awaiting_purpose"):
         return "skip_assessment"
 
-    # PAN / Aadhaar input during kyc_pending
-    if stage == "kyc_pending" and (
-        re.search(r"\b[A-Z]{5}\d{4}[A-Z]\b", msg, re.I)
-        or re.search(r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b", msg)
-        or any(k in q for k in ("pan", "aadhar", "aadhaar", "verify"))
-    ):
+    # PAN / Aadhaar input during kyc_pending — ANY message during this stage advances KYC
+    if stage == "kyc_pending":
         return "submit_kyc"
 
-    # Bank account selection during bank_pending
-    if stage == "bank_pending" and any(k in q for k in ("bank", "hdfc", "icici", "sbi", "axis", "account", "ok", "yes", "confirm")):
+    # Bank account selection during bank_pending — ANY message advances (VA/chat)
+    if stage == "bank_pending":
         return "select_bank"
 
-    # Selfie / final submit during selfie_pending
-    if stage == "selfie_pending" and any(k in q for k in ("selfie", "submit", "confirm", "done", "ok", "yes", "capture", "photo")):
+    # Selfie / final submit during selfie_pending — ANY message advances (VA/chat)
+    if stage == "selfie_pending":
         return "submit_selfie"
 
     # Natural-language affirmations ("yes", "ok", "sure", "go ahead") advance the active stage instead of hitting RAG
@@ -395,6 +451,12 @@ def handle_loanmitra_chat(
             "No problem—I’ve paused the loan journey and kept your conversation history intact. "
             "Feel free to ask any financial, RBI, or KFS question anytime, or say 'Continue' to resume."
         )
+        return _finalize(state, intent, reply, components, citations, tools_invoked, rag_debug, used_llm, used_fallback)
+
+    # 1a. Farewell → end session gracefully
+    if intent == "farewell":
+        state["journey_stage"] = "idle"
+        reply = f"You're welcome, {cust['name']}! Best of luck with your loan journey. Take care! 🙏"
         return _finalize(state, intent, reply, components, citations, tools_invoked, rag_debug, used_llm, used_fallback)
 
     # 1b. Greetings / acknowledgements (never call RAG)
@@ -605,7 +667,10 @@ def handle_loanmitra_chat(
             return _finalize(state, intent, reply, components, citations, tools_invoked, rag_debug, used_llm, used_fallback)
 
     # 6. Grant Consent -> Reconstruct profile & detect existing loans (optional assessment!)
-    if intent == "grant_consent" or (intent == "start_loan_application" and state["consent_status"]):
+    if intent == "grant_consent" or (
+        intent in ("start_loan_application", "provide_loan_amount", "provide_borrowing_purpose_initial", "submit_kyc")
+        and state["consent_status"]
+    ):
         state["consent_status"] = True
         tools_invoked.append("reconstruct_financial_profile")
         profile = reconstruct_financial_profile(cust)
@@ -769,6 +834,9 @@ def handle_loanmitra_chat(
 
         if intent == "select_bank":
             state["bank_selected"] = True
+            # If bank label wasn't set by action_id prefix, default to primary HDFC account
+            if not state.get("selected_bank_label"):
+                state["selected_bank_label"] = "bank_hdfc_4821"
 
         if not state.get("bank_selected") and intent != "submit_selfie":
             state["journey_stage"] = "bank_pending"

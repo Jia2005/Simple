@@ -38,6 +38,13 @@ interface Props {
   onAction: (actionId: string, label: string) => void;
   onSimulateChange: (overrides: Record<string, number>) => void;
   onSelectOfferAudit: (offerId: string) => void;
+  onUploadFile?: (
+    docType: "pan" | "aadhaar" | "passbook",
+    uri: string,
+    name: string,
+    mimeType: string
+  ) => Promise<Record<string, any> | null>;
+  disabled?: boolean;
 }
 
 function fmtInr(val?: number | null) {
@@ -162,6 +169,8 @@ export function LoanMitraDynamicComponents({
   components,
   onAction,
   onSelectOfferAudit,
+  onUploadFile,
+  disabled = false,
 }: Props) {
   const [expandedHealth, setExpandedHealth] = useState(false);
 
@@ -174,40 +183,64 @@ export function LoanMitraDynamicComponents({
 
         if (comp.type === "kyc_pan_aadhaar_card") {
           return (
-            <PersonalDocumentUploadCard
+            <View
               key={key}
-              props={{
-                applicant_name: comp.data.customer_name,
-              }}
-              onUploadFile={async (docType) =>
-                docType === "pan"
-                  ? { name: comp.data.customer_name, pan_number: comp.data.default_pan || "ABCDE1234F" }
-                  : { aadhaar_number: comp.data.default_aadhaar || "XXXX XXXX 4821" }
-              }
-              onConfirmDocuments={(docData) => {
-                onAction(
-                  `submit_kyc:${docData.pan_number}:${docData.aadhaar_masked}`,
-                  `Uploaded & verified PAN (${docData.pan_number}) & Aadhaar (${docData.aadhaar_masked})`
-                );
-              }}
-            />
+              pointerEvents={disabled ? "none" : "auto"}
+              style={disabled ? styles.disabledCardWrap : undefined}
+            >
+              <PersonalDocumentUploadCard
+                props={{
+                  applicant_name: comp.data.customer_name,
+                }}
+                onUploadFile={async (docType, uri, name, mimeType) => {
+                  if (onUploadFile) {
+                    return await onUploadFile(docType, uri, name, mimeType);
+                  }
+                  return docType === "pan"
+                    ? { name: comp.data.customer_name, pan_number: comp.data.default_pan || "ABCDE1234F" }
+                    : { aadhaar_number: comp.data.default_aadhaar || "XXXX XXXX 4821" };
+                }}
+                onConfirmDocuments={(docData) => {
+                  if (disabled) return;
+                  onAction(
+                    `submit_kyc:${docData.pan_number}:${docData.aadhaar_masked}`,
+                    `Uploaded & verified PAN (${docData.pan_number}) & Aadhaar (${docData.aadhaar_masked})`
+                  );
+                }}
+              />
+            </View>
           );
         }
 
         if (comp.type === "bank_account_selector") {
           return (
-            <BankAccountSelectorCard
+            <View
               key={key}
-              props={{ accounts: comp.data.accounts || [] }}
-              onSelectLinked={(id) => onAction(`select_bank:${id}`, "Selected bank account for disbursement")}
-              onSubmitManual={(payload) =>
-                onAction(
-                  `select_bank:${payload?.bank_name || "Bank"}`,
-                  `Added bank account ${payload?.bank_name || ""}`.trim()
-                )
-              }
-              onUploadBankDoc={async () => ({ bank_name: "HDFC Bank", account_number: "XXXX4821" })}
-            />
+              pointerEvents={disabled ? "none" : "auto"}
+              style={disabled ? styles.disabledCardWrap : undefined}
+            >
+              <BankAccountSelectorCard
+                props={{ accounts: comp.data.accounts || [] }}
+                onSelectLinked={(id) => {
+                  if (disabled) return;
+                  onAction(`select_bank:${id}`, "Selected bank account for disbursement");
+                }}
+                onSubmitManual={(payload) => {
+                  if (disabled) return;
+                  onAction(
+                    `select_bank:${payload?.bank_name || "Bank"}`,
+                    `Added bank account ${payload?.bank_name || ""}`.trim()
+                  );
+                }}
+                onUploadBankDoc={async (uri, name, mimeType) => {
+                  if (onUploadFile) {
+                    const res = await onUploadFile("passbook", uri, name, mimeType);
+                    if (res) return res;
+                  }
+                  return { bank_name: "HDFC Bank", account_number: "XXXX4821" };
+                }}
+              />
+            </View>
           );
         }
 
@@ -217,17 +250,22 @@ export function LoanMitraDynamicComponents({
 
         if (comp.type === "selfie_kyc_card") {
           return (
-            <SelfieCaptureCard
+            <View
               key={key}
-              props={{
-                selfie_status: "NOT_STARTED",
-              }}
-              onCapture={async (simulateFailure) => {
-                if (simulateFailure) return false;
-                onAction("submit_selfie", "Selfie captured & submitted loan application");
-                return true;
-              }}
-            />
+              pointerEvents={disabled ? "none" : "auto"}
+              style={disabled ? styles.disabledCardWrap : undefined}
+            >
+              <SelfieCaptureCard
+                props={{
+                  selfie_status: "NOT_STARTED",
+                }}
+                onCapture={async (simulateFailure) => {
+                  if (disabled || simulateFailure) return false;
+                  onAction("submit_selfie", "Selfie captured & submitted loan application");
+                  return true;
+                }}
+              />
+            </View>
           );
         }
 
@@ -429,10 +467,13 @@ export function LoanMitraDynamicComponents({
                 </View>
               </View>
               <View style={styles.cardBody}>
-                {offers.map((o) => (
-                  <View key={o.offer_id} style={styles.offerCard}>
+                {offers.map((o, oIdx) => {
+                  const accentColors = ["#0284C7", "#059669", "#7C3AED"];
+                  const accent = accentColors[oIdx % accentColors.length];
+                  return (
+                  <View key={o.offer_id} style={[styles.offerCard, { borderLeftWidth: 3.5, borderLeftColor: accent }]}>
                     <View style={styles.offerTop}>
-                      <View style={styles.lenderAvatar}>
+                      <View style={[styles.lenderAvatar, { backgroundColor: accent }]}>
                         <Text style={styles.lenderAvatarTxt}>{String(o.lender_name || "L").slice(0, 2).toUpperCase()}</Text>
                       </View>
                       <View style={{ flex: 1 }}>
@@ -469,11 +510,12 @@ export function LoanMitraDynamicComponents({
 
                     <View style={styles.chipRow}>
                       <Pressable
+                        disabled={disabled}
                         onPress={() => onAction(`select_lender:${o.offer_id}`, `Select ${o.lender_name} and start process`)}
-                        style={styles.selectOfferBtn}
+                        style={[styles.selectOfferBtn, disabled && styles.btnDisabled]}
                       >
-                        <Text style={styles.selectOfferBtnTxt}>Select & Start</Text>
-                        <ArrowRight size={12} color="#FFFFFF" />
+                        <Text style={[styles.selectOfferBtnTxt, disabled && styles.btnDisabledTxt]}>Select & Start</Text>
+                        <ArrowRight size={12} color={disabled ? "#94A3B8" : "#FFFFFF"} />
                       </Pressable>
                       <Pressable
                         onPress={() =>
@@ -487,12 +529,17 @@ export function LoanMitraDynamicComponents({
                         <FileText size={12} color="#002970" />
                         <Text style={styles.pillBtnTxt}>KFS PDF</Text>
                       </Pressable>
-                      <Pressable onPress={() => onSelectOfferAudit(o.offer_id)} style={styles.pillBtn}>
-                        <Text style={styles.pillBtnTxt}>Audit Catches</Text>
+                      <Pressable
+                        disabled={disabled}
+                        onPress={() => onSelectOfferAudit(o.offer_id)}
+                        style={[styles.pillBtn, disabled && styles.btnDisabled]}
+                      >
+                        <Text style={[styles.pillBtnTxt, disabled && styles.btnDisabledTxt]}>Audit Catches</Text>
                       </Pressable>
                     </View>
                   </View>
-                ))}
+                  );
+                })}
               </View>
             </View>
           );
@@ -566,11 +613,13 @@ export function LoanMitraDynamicComponents({
                 return (
                   <Pressable
                     key={a.id}
+                    disabled={disabled}
                     onPress={() => onAction(a.id, a.label)}
                     style={[
                       styles.actionBtn,
                       !isPrimary && !isCancel && styles.actionBtnSecondary,
                       isCancel && styles.actionBtnMuted,
+                      disabled && styles.btnDisabled,
                     ]}
                   >
                     <Text
@@ -578,6 +627,7 @@ export function LoanMitraDynamicComponents({
                         styles.actionBtnTxt,
                         !isPrimary && !isCancel && styles.actionBtnSecondaryTxt,
                         isCancel && styles.actionBtnMutedTxt,
+                        disabled && styles.btnDisabledTxt,
                       ]}
                     >
                       {a.label}
@@ -810,10 +860,31 @@ const styles = StyleSheet.create({
     borderColor: "#BFDBFE",
   },
   pillBtnTxt: { fontSize: 11, fontWeight: "700", color: "#002970" },
-  actionBtn: { backgroundColor: "#002970", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, maxWidth: "100%" },
-  actionBtnTxt: { color: "#FFFFFF", fontSize: 11.5, fontWeight: "800", flexShrink: 1 },
-  actionBtnSecondary: { backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#93C5FD" },
+  actionBtn: {
+    backgroundColor: "#002970",
+    paddingHorizontal: 14,
+    paddingVertical: 9.5,
+    borderRadius: 12,
+    maxWidth: "100%",
+    shadowColor: "#002970",
+    shadowOpacity: 0.14,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  actionBtnTxt: { color: "#FFFFFF", fontSize: 12, fontWeight: "800", flexShrink: 1 },
+  actionBtnSecondary: { backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#93C5FD", shadowOpacity: 0, elevation: 0 },
   actionBtnSecondaryTxt: { color: "#002970" },
-  actionBtnMuted: { backgroundColor: "#F1F5F9", borderWidth: 1, borderColor: "#CBD5E1" },
+  actionBtnMuted: { backgroundColor: "#F1F5F9", borderWidth: 1, borderColor: "#CBD5E1", shadowOpacity: 0, elevation: 0 },
   actionBtnMutedTxt: { color: "#475569" },
+  disabledCardWrap: { opacity: 0.48 },
+  btnDisabled: {
+    backgroundColor: "#E2E8F0",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    shadowOpacity: 0,
+    elevation: 0,
+    opacity: 0.72,
+  },
+  btnDisabledTxt: { color: "#94A3B8" },
 });

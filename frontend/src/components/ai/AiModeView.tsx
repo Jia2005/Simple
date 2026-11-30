@@ -63,7 +63,6 @@ import { ChatInputBar } from './ChatInputBar';
 import { DynamicComponentRegistry, type RegistryCallbacks } from './DynamicComponentRegistry';
 import { LoanSaathiHero } from './LoanSaathiHero';
 import { LoanMitraDynamicComponents } from './LoanMitraDynamicComponents';
-import { QuickActionsBar } from './QuickActionsBar';
 import { RagLayeredAnswerCards } from './RagLayeredAnswerCards';
 import { VoiceModeModal } from './VoiceModeModal';
 import {
@@ -699,14 +698,14 @@ export function AiModeView() {
       : 'cust_imran';
 
   const dispatchLoanMitraTurn = useCallback(
-    (
+    async (
       text: string,
       actionId?: string,
       simOverrides?: Record<string, number>,
       offerIdOverride?: string,
-    ) => {
+    ): Promise<string | null> => {
       const trimmed = text.trim();
-      if (!trimmed || thinking) return;
+      if (!trimmed || thinking) return null;
 
       haptics.light();
       addAiMessage({ role: 'user', text: trimmed });
@@ -714,44 +713,44 @@ export function AiModeView() {
       setThinking(true);
       scrollToEnd();
 
-      void (async () => {
-        try {
-          if (!isBackendConfigured()) {
-            handleLocalFallbackPrompt(trimmed);
-            return;
-          }
-          const offerToUse = offerIdOverride || selectedDemoOffer;
-          if (offerIdOverride) setSelectedDemoOffer(offerIdOverride);
-          const chatRes = await sendLoanMitraChat({
-            conversation_id: conversationId || `conv_${activeCustomerId}`,
-            customer_id: activeCustomerId,
-            message: trimmed,
-            action_id: actionId ?? null,
-            selected_offer_id: offerToUse,
-            sim_overrides: simOverrides ?? null,
-          });
-          setDynamicRepliesByText((prev) => ({ ...prev, [chatRes.message]: chatRes }));
-          addAiMessage({
-            role: 'assistant',
-            text: chatRes.message,
-            applicationId,
-          });
-          haptics.selection();
-        } catch (err) {
-          const errText =
-            err instanceof Error
-              ? `Could not reach LoanMitra backend (${err.message}). Your conversation history is preserved—please retry.`
-              : 'Could not reach LoanMitra backend. Please retry.';
-          addAiMessage({
-            role: 'assistant',
-            text: errText,
-            applicationId,
-          });
-        } finally {
-          setThinking(false);
-          scrollToEnd();
+      try {
+        if (!isBackendConfigured()) {
+          handleLocalFallbackPrompt(trimmed);
+          return null;
         }
-      })();
+        const offerToUse = offerIdOverride || selectedDemoOffer;
+        if (offerIdOverride) setSelectedDemoOffer(offerIdOverride);
+        const chatRes = await sendLoanMitraChat({
+          conversation_id: conversationId || `conv_${activeCustomerId}`,
+          customer_id: activeCustomerId,
+          message: trimmed,
+          action_id: actionId ?? null,
+          selected_offer_id: offerToUse,
+          sim_overrides: simOverrides ?? null,
+        });
+        setDynamicRepliesByText((prev) => ({ ...prev, [chatRes.message]: chatRes }));
+        addAiMessage({
+          role: 'assistant',
+          text: chatRes.message,
+          applicationId,
+        });
+        haptics.selection();
+        return chatRes.message;
+      } catch (err) {
+        const errText =
+          err instanceof Error
+            ? `Could not reach LoanMitra backend (${err.message}). Your conversation history is preserved—please retry.`
+            : 'Could not reach LoanMitra backend. Please retry.';
+        addAiMessage({
+          role: 'assistant',
+          text: errText,
+          applicationId,
+        });
+        return errText;
+      } finally {
+        setThinking(false);
+        scrollToEnd();
+      }
     },
     [
       activeCustomerId,
@@ -1338,36 +1337,26 @@ export function AiModeView() {
       }
 
       try {
-        const convId = await ensureConversation(turnLanguage);
-        const reply = await sendConversationTurn(
-          convId,
-          requestText,
-          turnLanguage,
-          applicationId
-        );
-        await persistProgress(
-          reply.conversation_id,
-          reply.application_id ?? applicationId,
-          reply.workflow_state,
-          turnLanguage
-        );
-        return addAssistantResponse(
-          reply.assistant_message,
-          reply.ui_components || [],
-          reply.application_id,
-          reply.actions
-        );
+        const chatRes = await sendLoanMitraChat({
+          conversation_id: conversationId || `conv_${activeCustomerId}`,
+          customer_id: activeCustomerId,
+          message: requestText,
+          selected_offer_id: selectedDemoOffer,
+        });
+        setDynamicRepliesByText((prev) => ({ ...prev, [chatRes.message]: chatRes }));
+        return addAssistantResponse(chatRes.message, [], applicationId);
       } catch {
         const localReply = buildAiAssistantReply(requestText, turnLanguage);
         return addAssistantResponse(localReply.text);
       }
     },
     [
+      activeCustomerId,
       addAiMessage,
       applicationId,
-      ensureConversation,
-      persistProgress,
+      conversationId,
       scrollToEnd,
+      selectedDemoOffer,
       updateUserProfile,
       user.phone,
     ]
@@ -1382,8 +1371,8 @@ export function AiModeView() {
     >
       <KeyboardAvoidingView
         style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={72}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 115 : 20}
       >
         {/* ── LoanSaathi AI Hero Banner ───────────────────────────── */}
         <LoanSaathiHero
@@ -1514,6 +1503,8 @@ export function AiModeView() {
                         <>
                           <LoanMitraDynamicComponents
                             components={dynamicRepliesByText[msg.text].components}
+                            disabled={msg.id !== latestAssistantMessage?.id || thinking}
+                            onUploadFile={registryCallbacks.onUploadFile}
                             onAction={(actionId, label) => dispatchLoanMitraTurn(label, actionId)}
                             onSimulateChange={(overrides) =>
                               dispatchLoanMitraTurn(
@@ -1617,11 +1608,8 @@ export function AiModeView() {
           )}
         </ScrollView>
 
-        {/* ── Quick Actions + ChatGPT-Style Dynamic Composer ─────── */}
+        {/* ── ChatGPT-Style Dynamic Composer ─────── */}
         <View style={styles.bottomDock}>
-          {!keyboardOpen && (
-            <QuickActionsBar loanMode={loanMode} onSendPrompt={sendPrompt} />
-          )}
           <ChatInputBar
             value={input}
             onChangeText={setInput}
@@ -1664,6 +1652,15 @@ export function AiModeView() {
             : null
         }
         components={liveVoiceComponents}
+        dynamicComponents={
+          latestAssistantMessage
+            ? dynamicRepliesByText[latestAssistantMessage.text]?.components ?? []
+            : []
+        }
+        onDynamicAction={(actionId, label) => dispatchLoanMitraTurn(label, actionId)}
+        onSelectOfferAudit={(oid) =>
+          dispatchLoanMitraTurn('Are there any hidden charges?', 'audit_offer', undefined, oid)
+        }
         registryCallbacks={registryCallbacks}
         componentsDisabled={thinking}
         onError={(errMsg) => showToast(errMsg, 'info')}
